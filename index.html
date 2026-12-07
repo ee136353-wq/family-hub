@@ -2,7 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#17365d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="بيتنا">
+  <link id="pwaManifest" rel="manifest" href="">
   <title>بيتنا | تسجيل الدخول</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -23,53 +28,167 @@
 
     /* واجهة المنصة الرئيسية */
     #appContainer { display: none; }
-    header { background: linear-gradient(135deg, #17365d, #2563eb); color: white; padding: 20px 25px; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
-    header h1 { font-size: 24px; margin-bottom: 5px; }
-    .sync-status { font-size: 12px; background: rgba(255,255,255,0.15); padding: 3px 10px; border-radius: 20px; display: inline-block; margin-top: 4px; }
-    .user-badge-bar { background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 10px; display: flex; align-items: center; gap: 12px; }
-    .logout-btn { background: #dc2626; color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    header { background: linear-gradient(135deg, #17365d, #2563eb); color: white; padding: 18px 22px; position: relative; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    header h1 { font-size: 22px; margin-bottom: 4px; }
+    .sync-status { font-size: 11px; background: rgba(255,255,255,0.15); padding: 3px 10px; border-radius: 20px; display: inline-block; margin-top: 4px; }
+    .user-badge-bar { background: rgba(255,255,255,0.18); padding: 8px 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+    .logout-btn { background: #dc2626; color: white; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; }
     .logout-btn:hover { background: #b91c1c; }
 
-    select, input[type="text"], input[type="password"] { padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
+    /* جرس الإشعارات وقائمته */
+    .notif-bell-btn { background: rgba(255,255,255,0.22); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 7px 11px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; position: relative; }
+    .notif-badge { position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 999px; display: none; border: 2px solid #17365d; }
+    .notif-dropdown { display: none; position: absolute; top: 48px; left: 0; width: 330px; max-width: 90vw; background: white; color: #1e293b; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.22); z-index: 999; border: 1px solid #cbd5e1; overflow: hidden; }
+    .notif-dropdown-header { background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; color: #17365d; }
+    .notif-dropdown-list { max-height: 300px; overflow-y: auto; }
+    .notif-item { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 13px; line-height: 1.5; }
+    .notif-item.unread { background: #eff6ff; border-right: 4px solid #2563eb; }
+    .notif-item-time { display: block; font-size: 11px; color: #64748b; margin-top: 3px; }
+    .enable-push-btn { background: #16a34a; color: white; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold; }
+    .install-app-btn { background: #f59e0b; color: #0f172a; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold; }
+
+    /* الإشعارات المنبثقة (Toast) */
+    .toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
+    .toast-card { background: #17365d; color: white; padding: 14px 16px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.28); border-right: 5px solid #22c55e; font-size: 13px; line-height: 1.5; animation: slideIn 0.3s ease; }
+    .toast-card.urgent-toast { background: #991b1b; border-right-color: #fde047; }
+    .toast-card strong { display: block; font-size: 14px; margin-bottom: 3px; color: #fde047; }
+    @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* شاشة الاتصال الوارد (Incoming Call Overlay مثل واتساب) */
+    .incoming-call-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #0f172a, #1e3a8a, #17365d);
+      z-index: 3500;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+      padding: 25px;
+    }
+    .caller-avatar-ring {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 54px;
+      margin-bottom: 20px;
+      animation: pulseRing 1.4s infinite;
+      border: 3px solid #22c55e;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 24px rgba(34, 197, 94, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .incoming-call-title { font-size: 26px; font-weight: bold; margin-bottom: 8px; }
+    .incoming-call-sub { font-size: 16px; color: #cbd5e1; margin-bottom: 40px; }
+    .incoming-call-actions { display: flex; gap: 36px; justify-content: center; align-items: center; }
+    .call-action-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: none;
+      font-size: 30px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+      transition: 0.2s;
+    }
+    .call-action-circle:hover { transform: scale(1.08); }
+    .btn-accept-call { background: #16a34a; }
+    .btn-decline-call { background: #dc2626; }
+    .call-action-label { font-size: 13px; font-weight: bold; margin-top: 8px; color: white; }
+
+    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"] { padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
     select { font-weight: bold; cursor: pointer; background: white; color: #0f172a; }
 
-    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px; }
-    .nav-btn { background: rgba(255,255,255,0.15); color: white; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
+    .nav-tabs { display: flex; gap: 7px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px; }
+    .nav-btn { background: rgba(255,255,255,0.15); color: white; border: none; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; transition: 0.2s; }
     .nav-btn.active { background: #ffffff; color: #17365d; }
+    .nav-btn.dad-only-btn { background: #f59e0b; color: #0f172a; }
+    .nav-btn.dad-only-btn.active { background: #ffffff; color: #b45309; }
+    .nav-btn.dev-only-btn { background: #10b981; color: #ffffff; }
+    .nav-btn.dev-only-btn.active { background: #ffffff; color: #047857; }
 
-    main { max-width: 1050px; margin: 25px auto; padding: 0 15px; }
+    main { max-width: 1120px; margin: 22px auto; padding: 0 14px; }
     .tab-section { display: none; }
     .tab-section.active { display: block; }
 
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
-    .card { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-right: 5px solid #2563eb; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 22px; }
+    .card { background: white; padding: 18px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-right: 5px solid #2563eb; }
     .card.points { border-right-color: #16a34a; }
-    .card h2 { font-size: 32px; margin: 10px 0 5px; color: #0f172a; }
-    .box { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 25px; }
+    .card.expense { border-right-color: #dc2626; }
+    .card.balance { border-right-color: #f59e0b; }
+    .card h2 { font-size: 28px; margin: 8px 0 4px; color: #0f172a; }
+    .box { background: white; padding: 20px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 22px; }
     .box h3 { margin-bottom: 15px; color: #17365d; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
     .admin-panel { background: #eff6ff; border: 2px dashed #3b82f6; }
+    .dev-panel { background: #ecfdf5; border: 2px dashed #10b981; }
     .dad-personal-box { border-top: 4px solid #16a34a; }
     .form-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-    .form-row input { flex: 2; min-width: 200px; }
+    .form-row input[type="text"], .form-row input[type="number"] { flex: 2; min-width: 160px; }
 
-    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 14px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; flex-wrap: wrap; gap: 12px; }
+    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 13px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
     .task-item.done { background: #f0fdf4; border-color: #bbf7d0; }
     .task-item.pending-review { background: #fffbeb; border-color: #fde68a; }
     .task-item.done .task-title { text-decoration: line-through; color: #64748b; }
-    .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 8px; }
-    .member-tag { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-left: 8px; }
+    .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
+    .member-tag { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-left: 6px; }
     .proof-text-box { background: #f8fafc; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; color: #334155; margin-top: 6px; display: inline-block; }
     .proof-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .proof-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 2px solid #2563eb; cursor: pointer; }
 
-    button.btn { background: #16a34a; color: white; border: none; padding: 9px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    button.btn { background: #16a34a; color: white; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
     button.btn-blue { background: #2563eb; }
     button.btn-red { background: #dc2626; }
     button.btn-gray { background: #64748b; }
+    button.btn-amber { background: #d97706; }
+    button.btn-purple { background: #7c3aed; }
     button:disabled { background: #94a3b8; cursor: default; }
 
-    .files-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+    /* متجر المكافآت */
+    .rewards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 15px; }
+    .reward-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 16px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .reward-card h4 { color: #17365d; font-size: 16px; }
+    .reward-cost { background: #fef3c7; color: #b45309; font-weight: bold; padding: 5px 12px; border-radius: 20px; display: inline-block; font-size: 14px; margin: 0 auto; }
+    .reward-limit-badge { background: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: bold; padding: 3px 10px; border-radius: 12px; display: inline-block; margin: 0 auto; }
+
+    /* ركن العبادات */
+    .worship-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .worship-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .worship-card.completed { background: #f0fdf4; border-color: #86efac; }
+
+    /* شات العائلة المتطور */
+    .chat-box { background: #efeae2; border: 1px solid #cbd5e1; border-radius: 12px; height: 380px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .chat-msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; background: white; border: 1px solid #e2e8f0; align-self: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .chat-msg.mine { background: #dcf8c6; border-color: #bbf7d0; align-self: flex-end; }
+    .chat-msg.urgent-call { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; align-self: center; max-width: 95%; text-align: center; font-weight: bold; }
+    .chat-msg.call-invite { background: #eff6ff; border: 2px solid #2563eb; color: #1e3a8a; align-self: center; max-width: 95%; text-align: center; }
+    .chat-meta { font-size: 11px; color: #64748b; margin-bottom: 4px; font-weight: bold; }
+    .chat-img-preview { max-width: 230px; max-height: 230px; border-radius: 10px; margin-top: 6px; cursor: pointer; display: block; border: 1px solid #cbd5e1; }
+    .location-card { background: #f0fdf4; border: 1px solid #86efac; padding: 8px 12px; border-radius: 8px; margin-top: 6px; display: inline-block; }
+    .location-card a { color: #15803d; font-weight: bold; text-decoration: none; font-size: 13px; }
+    .chat-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chat-tool-btn { background: #f1f5f9; border: 1px solid #cbd5e1; color: #1e293b; padding: 9px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .chat-tool-btn:hover { background: #e2e8f0; }
+
+    /* إطار المكالمة المباشرة */
+    .call-modal-box { background: white; width: 100%; max-width: 880px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+    .call-modal-header { background: #17365d; color: white; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* ملفات العائلة */
+    .files-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
     .file-folder { background: white; border-radius: 14px; padding: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-top: 5px solid #2563eb; }
     .file-folder.complaints { border-top-color: #dc2626; }
     .file-folder.positives { border-top-color: #16a34a; }
@@ -85,20 +204,70 @@
     .majority-status { font-size: 12px; font-weight: bold; padding: 4px 8px; border-radius: 6px; display: inline-block; }
     .private-lock { background: #fef2f2; border: 1px dashed #fca5a5; color: #991b1b; padding: 14px; border-radius: 10px; font-size: 13px; text-align: center; line-height: 1.6; }
 
-    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
-    .xo-board { display: grid; grid-template-columns: repeat(3, 80px); gap: 8px; justify-content: center; margin: 15px auto; }
-    .xo-cell { width: 80px; height: 80px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; font-size: 32px; font-weight: bold; color: #17365d; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .xo-cell:hover { background: #dbeafe; }
+    /* جدول مصروفات الأب */
+    .budget-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .budget-table th, .budget-table td { padding: 11px 12px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    .budget-table th { background: #f8fafc; color: #17365d; }
+    .amount-badge { background: #fee2e2; color: #dc2626; padding: 3px 9px; border-radius: 6px; font-weight: bold; }
+
+    /* تنسيق الألعاب */
+    .games-section-title { background: #17365d; color: white; padding: 12px 18px; border-radius: 12px; margin-bottom: 18px; font-size: 16px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 25px; }
+    .xo-board { display: grid; grid-template-columns: repeat(3, 82px); gap: 8px; justify-content: center; margin: 15px auto; }
+    .xo-cell { width: 82px; height: 82px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; font-size: 32px; font-weight: bold; color: #17365d; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .xo-cell:hover:not(.disabled-cell) { background: #dbeafe; }
+    .xo-cell.disabled-cell { cursor: not-allowed; opacity: 0.85; }
+    .xo-players-banner { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 14px; }
+    .rps-choices { display: flex; justify-content: center; gap: 12px; margin: 18px 0; flex-wrap: wrap; }
+    .rps-btn { background: #eff6ff; border: 2px solid #93c5fd; border-radius: 14px; padding: 14px 18px; font-size: 24px; cursor: pointer; transition: 0.2s; }
+    .rps-btn:hover { background: #dbeafe; transform: translateY(-2px); }
+
+    /* سباق النرد الجماعي */
+    .race-track { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin: 12px 0; text-align: right; }
+    .race-lane { margin-bottom: 10px; }
+    .race-lane-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+    .race-bar-bg { background: #e2e8f0; height: 18px; border-radius: 999px; overflow: hidden; position: relative; }
+    .race-bar-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); transition: width 0.4s ease; border-radius: 999px; }
+    .rank-pill { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+
+    /* لعبة الألوان Simon Says */
+    .simon-grid { display: grid; grid-template-columns: repeat(2, 95px); gap: 12px; justify-content: center; margin: 15px auto; }
+    .simon-pad { width: 95px; height: 95px; border-radius: 16px; border: 3px solid rgba(0,0,0,0.15); cursor: pointer; opacity: 0.72; transition: 0.15s; }
+    .simon-pad.active-flash { opacity: 1; transform: scale(1.06); box-shadow: 0 0 20px rgba(0,0,0,0.35); }
+    .pad-red { background: #ef4444; }
+    .pad-blue { background: #3b82f6; }
+    .pad-green { background: #22c55e; }
+    .pad-yellow { background: #eab308; }
 
     .leaderboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     .leader-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 14px; border-radius: 10px; text-align: center; }
     .leader-card strong { display: block; font-size: 16px; margin-bottom: 5px; color: #17365d; }
     .leader-card span { color: #16a34a; font-weight: bold; font-size: 18px; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 1000; padding: 15px; }
     .modal img { max-width: 90%; max-height: 85vh; border-radius: 12px; }
   </style>
 </head>
 <body>
+
+  <!-- حاوية الإشعارات المنبثقة -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- شاشة الاتصال الوارد ملء الشاشة (مثل واتساب) -->
+  <div id="incomingCallOverlay" class="incoming-call-overlay">
+    <div class="caller-avatar-ring" id="incomingCallIcon">📞</div>
+    <div class="incoming-call-title" id="incomingCallerName">مكالمة واردة من العائلة</div>
+    <div class="incoming-call-sub" id="incomingCallType">مكالمة صوتية جماعية • بيتنا</div>
+    <div class="incoming-call-actions">
+      <div>
+        <button class="call-action-circle btn-accept-call" onclick="acceptIncomingCall()">📞</button>
+        <div class="call-action-label">رد وانضمام</div>
+      </div>
+      <div>
+        <button class="call-action-circle btn-decline-call" onclick="declineIncomingCall()">✖️</button>
+        <div class="call-action-label">رفض</div>
+      </div>
+    </div>
+  </div>
 
   <!-- شاشة تسجيل الدخول الآمنة -->
   <div id="loginScreen" class="login-wrapper">
@@ -131,16 +300,38 @@
           <span id="syncIndicator" class="sync-status">🔄 جاري الاتصال بالسحابة...</span>
         </div>
         <div class="user-badge-bar">
+          <button class="install-app-btn" onclick="showInstallGuide()">📱 تثبيت كتطبيق</button>
+          <button id="enablePushBtn" class="enable-push-btn" onclick="requestBrowserNotifications()">🔔 تفعيل الإشعارات</button>
+          <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifDropdown()">
+            🔔 الإشعارات
+            <span class="notif-badge" id="notifBadge">0</span>
+          </button>
           <span id="loggedUserLabel" style="font-weight:bold;">👤 الحساب: إياد</span>
-          <button class="logout-btn" id="logoutBtn">تسجيل الخروج 🚪</button>
+          <button class="logout-btn" id="logoutBtn">خروج 🚪</button>
+
+          <!-- قائمة سجل الإشعارات -->
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-dropdown-header">
+              <span>🔔 سجل إشعاراتك</span>
+              <button style="background:none; border:none; color:#2563eb; cursor:pointer; font-size:12px; font-weight:bold;" onclick="clearMyNotifications()">مسح الكل</button>
+            </div>
+            <div class="notif-dropdown-list" id="notifDropdownList"></div>
+          </div>
         </div>
       </div>
 
       <div class="nav-tabs">
         <button class="nav-btn active" onclick="switchTab('tasksTab', this)">✅ المهام والنقاط</button>
-        <button class="nav-btn" onclick="switchTab('filesTab', this)">📁 ملفات العائلة (الشكاوى والإيجابيات والاقتراحات)</button>
-        <button class="nav-btn" onclick="switchTab('gamesTab', this)">🎮 صالة الألعاب والتحديات</button>
-        <button class="nav-btn" onclick="switchTab('settingsTab', this)">🔑 تغيير كلمة المرور</button>
+        <button class="nav-btn" onclick="switchTab('rewardsTab', this)">🎁 متجر المكافآت</button>
+        <button class="nav-btn" onclick="switchTab('shoppingTab', this)">🛒 طلبات البيت</button>
+        <button class="nav-btn" onclick="switchTab('scheduleTab', this)">📅 الجدول والمناسبات</button>
+        <button class="nav-btn" onclick="switchTab('worshipTab', this)">🕌 العبادات والأذكار</button>
+        <button class="nav-btn" onclick="switchTab('chatTab', this)">💬 شات العائلة</button>
+        <button class="nav-btn" onclick="switchTab('filesTab', this)">📁 ملفات العائلة</button>
+        <button class="nav-btn" onclick="switchTab('gamesTab', this)">🎮 صالة الألعاب</button>
+        <button class="nav-btn dad-only-btn" id="dadBudgetNavBtn" style="display: none;" onclick="switchTab('budgetTab', this)">💰 ميزانية البيت (الأب)</button>
+        <button class="nav-btn dev-only-btn" id="eyadDevNavBtn" style="display: none;" onclick="switchTab('devTab', this)">🛠️ لوحة المطور (إياد)</button>
+        <button class="nav-btn" onclick="switchTab('settingsTab', this)">🔑 كلمة المرور</button>
       </div>
     </header>
 
@@ -159,8 +350,10 @@
               <option value="mona">إلى: منى</option>
             </select>
             <select id="taskPoints">
-              <option value="10">واجب / مهمة رئيسية (+10 نقاط)</option>
-              <option value="5">مهمة منزلية (+5 نقاط)</option>
+              <option value="5">مهمة بسيطة (+5 نقاط)</option>
+              <option value="10">مهمة متوسطة (+10 نقاط)</option>
+              <option value="15">مهمة كبيرة (+15 نقطة)</option>
+              <option value="20">تحدي / إنجاز خاص (+20 نقطة)</option>
             </select>
             <button class="btn btn-blue" id="addTaskBtn">إرسال المهمة +</button>
           </div>
@@ -168,9 +361,9 @@
 
         <div class="stats">
           <div class="card points">
-            <span>نقاط الأسبوع 🏆</span>
+            <span>رصيد نقاطك 🏆</span>
             <h2 id="pointsDisplay">0</h2>
-            <p id="pointsSub">نقطة مجمعة</p>
+            <p id="pointsSub">نقطة متاحة للاستبدال</p>
           </div>
           <div class="card">
             <span>المهام المتبقية ✅</span>
@@ -195,7 +388,139 @@
         </div>
       </div>
 
-      <!-- 2. قسم ملفات العائلة -->
+      <!-- 2. قسم متجر المكافآت والجوائز -->
+      <div id="rewardsTab" class="tab-section">
+        <div class="box admin-panel" id="dadAddRewardBox" style="display: none;">
+          <h3>👑 إضافة جائزة خاصة لمتجر العائلة (حصري لأ. أيمن فقط)</h3>
+          <p style="font-size:12px; color:#334155; margin-bottom:10px;">
+            اكتب الجائزة (مبلغ مالي أو مكافأة خاصة) وحدد النقاط المطلوبة وعدد مرات الاستبدال المسموحة (بعد نفاد العدد تُحذف الجائزة تلقائياً من المتجر):
+          </p>
+          <div class="form-row">
+            <input type="text" id="newRewardTitle" placeholder="وصف الجائزة (مثال: 100 جنيه مكافأة، خروجة خاصة، هدية...)">
+            <select id="newRewardCost">
+              <option value="25">25 نقطة</option>
+              <option value="50">50 نقطة</option>
+              <option value="75">75 نقطة</option>
+              <option value="100">100 نقطة</option>
+              <option value="150">150 نقطة</option>
+              <option value="200">200 نقطة</option>
+              <option value="300">300 نقطة</option>
+              <option value="500">500 نقطة</option>
+            </select>
+            <select id="newRewardLimit">
+              <option value="1">متاحة لـ 1 فرد فقط (مرة واحدة)</option>
+              <option value="2">متاحة لـ 2 أفراد فقط</option>
+              <option value="3">متاحة لـ 3 أفراد فقط</option>
+              <option value="4">متاحة لـ 4 أفراد فقط</option>
+              <option value="5">متاحة لـ 5 أفراد</option>
+            </select>
+            <button class="btn btn-blue" onclick="addNewRewardItem()">طرح الجائزة في المتجر +</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:15px;">
+            <h3 style="border:none; margin:0; padding:0;">🎁 متجر المكافآت (الجوائز المتاحة حالياً)</h3>
+            <span class="badge" style="font-size:14px; padding:6px 12px;" id="storeUserPointsBadge">رصيدك: 0 نقطة</span>
+          </div>
+          <div class="rewards-grid" id="rewardsCatalogGrid"></div>
+        </div>
+
+        <div class="box">
+          <h3>📜 سجل الجوائز المستبدلة</h3>
+          <div id="redeemedHistoryList"></div>
+        </div>
+      </div>
+
+      <!-- 3. قسم قائمة طلبات البيت -->
+      <div id="shoppingTab" class="tab-section">
+        <div class="box">
+          <h3>🛒 إضافة طلب ناقص للبيت (يصل إشعار فوري لجميع أفراد العائلة)</h3>
+          <div class="form-row">
+            <select id="shopCategory">
+              <option value="🛒 سوبر ماركت">🛒 سوبر ماركت</option>
+              <option value="🥬 خضار وفاكهة">🥬 خضار وفاكهة</option>
+              <option value="💊 صيدلية">💊 صيدلية</option>
+              <option value="🏠 مستلزمات منزلية">🏠 مستلزمات منزلية</option>
+            </select>
+            <input type="text" id="shopItemInput" placeholder="اكتب الطلب الناقص هنا (مثال: لبن، عيش، دواء كذا...)" onkeypress="if(event.key==='Enter') addShoppingItem()">
+            <button class="btn btn-blue" onclick="addShoppingItem()">إضافة وإرسال تنبيه 🔔</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:15px;">
+            <h3 style="border:none; margin:0; padding:0;">📋 قائمة المشتريات المطلوبة حالياً</h3>
+            <button class="btn btn-gray" onclick="clearPurchasedItems()">مسح الطلبات المشتراة 🧹</button>
+          </div>
+          <div id="shoppingListContainer"></div>
+        </div>
+      </div>
+
+      <!-- 4. قسم جدول العائلة والمناسبات -->
+      <div id="scheduleTab" class="tab-section">
+        <div class="box">
+          <h3>📅 إضافة موعد عائلي أو مناسبة سعيدة</h3>
+          <div class="form-row">
+            <select id="eventTypeSelect">
+              <option value="event">📌 موعد / جدول أسبوعي (امتحان، تمرين، زيارة...)</option>
+              <option value="birthday">🎂 مناسبة / عيد ميلاد (بعدّاد تنازلي)</option>
+            </select>
+            <input type="text" id="eventTitleInput" placeholder="عنوان الموعد أو المناسبة...">
+            <input type="date" id="eventDateInput">
+            <button class="btn btn-blue" onclick="addFamilyEvent()">حفظ في الجدول 📅</button>
+          </div>
+        </div>
+
+        <div class="files-grid">
+          <div class="box" style="border-top: 4px solid #f59e0b;">
+            <h3>🎂 العدّاد التنازلي للمناسبات وأعياد الميلاد</h3>
+            <div id="birthdaysListContainer"></div>
+          </div>
+
+          <div class="box" style="border-top: 4px solid #2563eb;">
+            <h3>📌 جدول ومواعيد العائلة القادمة</h3>
+            <div id="eventsListContainer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. قسم ركن العبادات والأذكار -->
+      <div id="worshipTab" class="tab-section">
+        <div class="box">
+          <h3>🕌 ركن العبادات والتشجيع اليومي (+5 نقاط لكل إنجاز)</h3>
+          <p style="color:#64748b; font-size:13px; margin-bottom:15px;">
+            تتجدد القائمة تلقائياً مع بداية كل يوم جديد لتشجيع العائلة على المحافظة على الصلاة والأذكار.
+          </p>
+          <div class="worship-grid" id="worshipGridContainer"></div>
+        </div>
+      </div>
+
+      <!-- 6. قسم شات العائلة المتطور -->
+      <div id="chatTab" class="tab-section">
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px;">
+            <h3 style="border:none; margin:0; padding:0;">💬 شات العائلة المباشر</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-blue" onclick="startFamilyCall(false)">📞 مكالمة صوتية</button>
+              <button class="btn btn-purple" onclick="startFamilyCall(true)">📹 مكالمة فيديو</button>
+              <button class="btn btn-red" onclick="sendUrgentFamilyCall()">📢 نداء عاجل</button>
+            </div>
+          </div>
+
+          <div class="chat-box" id="familyChatBox"></div>
+
+          <div class="chat-toolbar">
+            <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="sendChatImage(this)">
+            <button class="chat-tool-btn" onclick="document.getElementById('chatImageInput').click()" title="إرسال صورة">📷 صورة</button>
+            <button class="chat-tool-btn" onclick="sendChatLocation()" title="إرسال موقعك الحالي">📍 موقعي</button>
+            <input type="text" id="chatMessageInput" style="flex:1; min-width:170px;" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+            <button class="btn" onclick="sendChatMessage()">إرسال 📨</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. قسم ملفات العائلة -->
       <div id="filesTab" class="tab-section">
         <div class="box">
           <h3>✉️ إرسال رسالة إلى ملفات العائلة</h3>
@@ -231,48 +556,203 @@
         </div>
       </div>
 
-      <!-- 3. قسم صالة الألعاب -->
+      <!-- 8. قسم صالة الألعاب -->
       <div id="gamesTab" class="tab-section">
-        <div class="games-grid">
-          <div class="box" style="text-align:center;">
-            <h3>❌⭕ تحدي X-O العائلي (+5 نقاط للفائز)</h3>
-            <div style="display:flex; justify-content:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
-              <select id="playerX">
-                <option value="eyad">لاعب X: إياد</option>
-                <option value="nasr">لاعب X: نصر</option>
-                <option value="safa">لاعب X: صفا</option>
-                <option value="mona">لاعب X: منى</option>
-                <option value="ayman">لاعب X: أيمن</option>
-              </select>
-              <select id="playerO">
-                <option value="nasr">لاعب O: نصر</option>
-                <option value="safa">لاعب O: صفا</option>
-                <option value="eyad">لاعب O: إياد</option>
-                <option value="mona">لاعب O: منى</option>
-                <option value="ayman">لاعب O: أيمن</option>
-              </select>
-            </div>
-            <p id="xoStatus" style="font-weight:bold; color:#2563eb; margin-bottom:10px;">دور اللاعب: X</p>
-            <div class="xo-board" id="xoBoard"></div>
-            <button class="btn btn-gray" onclick="resetXO()">لعب جولة جديدة 🔄</button>
+        <div id="gamesLockedBanner" class="private-lock" style="display:none; margin-bottom:20px;">
+          🔒 <strong>صالة الألعاب مغلقة حالياً بواسطة المطور (إياد)</strong> — سيتم فتحها قريباً!
+        </div>
+
+        <div id="gamesArenaWrapper">
+          <div class="games-section-title">
+            <span>🌐 أولاً: ألعاب أونلاين جماعية (من تليفونات مختلفة ضد بعض)</span>
+            <span style="font-size:12px; background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:20px;">نقاط من +5 إلى +20 حسب المركز</span>
           </div>
 
-          <div class="box" style="text-align:center;">
-            <h3>🧠 تحدي الذكاء السريع (+3 نقاط)</h3>
-            <p style="color:#64748b; font-size:13px; margin-bottom:15px;">جاوب صح عشان تضيف 3 نقاط لحسابك فوراً!</p>
-            <div id="mathQuestion" style="font-size:28px; font-weight:bold; color:#17365d; background:#eff6ff; padding:20px; border-radius:12px; margin-bottom:15px;">
-              12 + 15 = ؟
+          <div class="games-grid">
+            <div class="box" style="text-align:center;">
+              <h3>🏁 سباق النرد العائلي أونلاين (حتى 4 أفراد)</h3>
+              <p style="color:#64748b; font-size:12px; margin-bottom:10px;">
+                المركز الأول: <strong>+20</strong> | الثاني: <strong>+15</strong> | الثالث: <strong>+10</strong> | الرابع: <strong>+5</strong>
+              </p>
+              <div id="raceArena"></div>
             </div>
-            <div class="form-row" style="justify-content:center;">
-              <input type="text" id="mathAnswer" placeholder="اكتب الإجابة هنا..." style="max-width:150px; text-align:center; font-size:18px;">
-              <button class="btn" onclick="checkMathAnswer()">تأكيد الإجابة ✓</button>
+
+            <div class="box" style="text-align:center;">
+              <h3>❌⭕ تحدي X-O أونلاين ضد بعض (+15 نقطة للفائز)</h3>
+              <p style="color:#64748b; font-size:12px; margin-bottom:12px;">كل لاعب يلعب من حسابه وتليفونه فقط لمنع الغش!</p>
+              <div id="xoSetupPanel" style="margin-bottom:12px;">
+                <div class="form-row" style="justify-content:center;">
+                  <select id="xoOpponentSelect"></select>
+                  <button class="btn btn-blue" onclick="startOnlineXO()">إرسال تحدي أونلاين ⚔️</button>
+                </div>
+              </div>
+              <div id="xoLiveArena"></div>
             </div>
-            <p id="mathFeedback" style="margin-top:12px; font-weight:bold;"></p>
+          </div>
+
+          <div class="games-section-title">
+            <span>🎯 ثانياً: تحديات فردية لا نهائية (كلما زادت الصعوبة زادت النقاط)</span>
+            <span style="font-size:12px; background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:20px;">مستويات +5 | +10 | +15 | +20</span>
+          </div>
+
+          <div class="games-grid">
+            <div class="box" style="text-align:center;">
+              <h3>🧠 تحدي الرياضيات المتدرج (لا نهائي)</h3>
+              <div style="margin-bottom:12px;">
+                <select id="mathDifficulty" onchange="generateMath()">
+                  <option value="5">المستوى 1: جمع وطرح سهل (+5 نقاط)</option>
+                  <option value="10">المستوى 2: ضرب وقسمة متوسط (+10 نقاط)</option>
+                  <option value="15">المستوى 3: عمليات مركبة صعبة (+15 نقطة)</option>
+                  <option value="20">المستوى 4: عبقري الرياضيات (+20 نقطة)</option>
+                </select>
+              </div>
+              <div id="mathQuestion" style="font-size:26px; font-weight:bold; color:#17365d; background:#eff6ff; padding:20px; border-radius:12px; margin-bottom:15px; direction:ltr;">
+                12 + 15 = ?
+              </div>
+              <div class="form-row" style="justify-content:center;">
+                <input type="number" id="mathAnswer" placeholder="اكتب الإجابة..." style="max-width:150px; text-align:center; font-size:18px;">
+                <button class="btn" onclick="checkMathAnswer()">تأكيد الإجابة ✓</button>
+              </div>
+              <p id="mathFeedback" style="margin-top:12px; font-weight:bold;"></p>
+            </div>
+
+            <div class="box" style="text-align:center;">
+              <h3>🎲 تخمين الرقم السري المتدرج (لا نهائي)</h3>
+              <div style="margin-bottom:12px;">
+                <select id="guessDifficulty" onchange="resetGuessGame()">
+                  <option value="5">سهل: رقم بين 1 و 20 (+5 نقاط)</option>
+                  <option value="10">متوسط: رقم بين 1 و 50 (+10 نقاط)</option>
+                  <option value="20">صعب: رقم بين 1 و 100 (+20 نقطة)</option>
+                </select>
+              </div>
+              <div id="guessHintBox" style="font-size:15px; font-weight:bold; color:#17365d; background:#fef3c7; padding:16px; border-radius:12px; margin-bottom:15px;">
+                لديك 5 محاولات متبقية 🎯
+              </div>
+              <div class="form-row" style="justify-content:center;">
+                <input type="number" id="guessInput" placeholder="خمن الرقم" style="max-width:130px; text-align:center; font-size:18px;">
+                <button class="btn btn-amber" onclick="checkGuessNumber()">خمن 🔍</button>
+                <button class="btn btn-gray" onclick="resetGuessGame()">جولة جديدة 🔄</button>
+              </div>
+              <p id="guessFeedback" style="margin-top:12px; font-weight:bold;"></p>
+            </div>
+
+            <div class="box" style="text-align:center;">
+              <h3>🎨 تحدي الذاكرة والألوان (لا نهائي)</h3>
+              <p style="color:#64748b; font-size:12px; margin-bottom:8px;">
+                احفظ ترتيب إضاءة الألوان وكررها! (المستوى 1-2: +5 | 3-4: +10 | 5-6: +15 | 7+: +20)
+              </p>
+              <div id="simonStatus" style="font-weight:bold; color:#2563eb; margin-bottom:8px;">المستوى الحالي: 1 (الجائزة: +5 نقاط)</div>
+              <div class="simon-grid">
+                <div class="simon-pad pad-red" id="pad-0" onclick="handleSimonClick(0)"></div>
+                <div class="simon-pad pad-blue" id="pad-1" onclick="handleSimonClick(1)"></div>
+                <div class="simon-pad pad-green" id="pad-2" onclick="handleSimonClick(2)"></div>
+                <div class="simon-pad pad-yellow" id="pad-3" onclick="handleSimonClick(3)"></div>
+              </div>
+              <button class="btn btn-purple" id="simonStartBtn" onclick="startSimonGame()">ابدأ التحدي ▶️</button>
+            </div>
+
+            <div class="box" style="text-align:center;">
+              <h3>✊✋✌️ تحدي حجر ورقة مقص (+5 نقاط)</h3>
+              <p style="color:#64748b; font-size:13px; margin-bottom:10px;">اكسب الكمبيوتر في الجولة عشان تاخد 5 نقاط لحسابك!</p>
+              <div class="rps-choices">
+                <button class="rps-btn" onclick="playRPS('rock')">✊ حجر</button>
+                <button class="rps-btn" onclick="playRPS('paper')">✋ ورقة</button>
+                <button class="rps-btn" onclick="playRPS('scissors')">✌️ مقص</button>
+              </div>
+              <div id="rpsResultBox" style="background:#f8fafc; border:1px solid #e2e8f0; padding:14px; border-radius:10px; font-size:14px; font-weight:bold; color:#17365d;">
+                اختر حركتك لبدء التحدي!
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 4. قسم تغيير كلمة المرور -->
+      <!-- 9. قسم منظم دخل ومصاريف البيت (خاص وسري للأب أ. أيمن فقط) -->
+      <div id="budgetTab" class="tab-section">
+        <div class="stats">
+          <div class="card points">
+            <span>الراتب / الدخل الشهري 💵</span>
+            <h2 id="budgetIncomeDisplay">0 ج.م</h2>
+            <p>إجمالي الميزانية المحددة للشهر</p>
+          </div>
+          <div class="card expense">
+            <span>إجمالي المصروفات 🛒</span>
+            <h2 id="budgetSpentDisplay">0 ج.م</h2>
+            <p>مجموع ما تم صرفه حتى الآن</p>
+          </div>
+          <div class="card balance" id="budgetBalanceCard">
+            <span>المتبقي من الدخل 💰</span>
+            <h2 id="budgetRemainingDisplay">0 ج.م</h2>
+            <p id="budgetStatusNote">الرصيد المتاح لباقي الشهر</p>
+          </div>
+        </div>
+
+        <div class="box admin-panel">
+          <h3>💵 تحديد أو تعديل الراتب / الدخل الشهري (سري للأب فقط)</h3>
+          <div class="form-row">
+            <input type="number" id="monthlyIncomeInput" placeholder="اكتب إجمالي الراتب أو الدخل الشهري بالجنيه...">
+            <button class="btn btn-blue" onclick="setMonthlyIncome()">حفظ الدخل الشهري 💾</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>📝 تسجيل مصروف يومي جديد</h3>
+          <div class="form-row">
+            <input type="text" id="expenseTitleInput" placeholder="بيان المصروف (مثال: خضار وفاكهة، فاتورة كهرباء، بنزين...)">
+            <input type="number" id="expenseAmountInput" placeholder="المبلغ (ج.م)" style="max-width: 170px;">
+            <button class="btn" onclick="addDailyExpense()">إضافة للمصروفات +</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:15px;">
+            <h3 style="border:none; margin:0; padding:0;">📊 سجل المصروفات اليومية التفصيلي</h3>
+            <button class="btn btn-red" onclick="clearMonthlyExpenses()">تصفير مصروفات الشهر (بداية شهر جديد) 🔄</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th>التاريخ والوقت</th>
+                  <th>بيان المصروف</th>
+                  <th>المبلغ</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. قسم لوحة تحكم المطور (حصري لحساب إياد) -->
+      <div id="devTab" class="tab-section">
+        <div class="box dev-panel">
+          <h3>🛠️ لوحة تحكم المطور الحصرية (حساب إياد فقط)</h3>
+          <p style="font-size:13px; color:#065f46; margin-bottom:15px;">
+            صلاحيات الإدارة الفنية للمنصة (الألعاب والرسائل) — النقاط محمية بالكامل ولا يمكن تعديلها يدوياً من أي حساب.
+          </p>
+
+          <div style="background:white; padding:15px; border-radius:10px; border:1px solid #a7f3d0; margin-bottom:15px;">
+            <h4 style="color:#17365d; margin-bottom:10px;">⚙️ إعدادات النظام وصالة الألعاب</h4>
+            <div class="form-row">
+              <button class="btn btn-amber" onclick="devToggleGamesLock()">قفل / فتح صالة الألعاب عن العائلة 🔒</button>
+              <button class="btn btn-red" onclick="devResetAllGames()">إلغاء الألعاب الأونلاين المعلقة 🧹</button>
+            </div>
+          </div>
+
+          <div style="background:white; padding:15px; border-radius:10px; border:1px solid #a7f3d0;">
+            <h4 style="color:#17365d; margin-bottom:10px;">🗂️ تنظيف الرسائل والمحادثات</h4>
+            <div class="form-row">
+              <button class="btn btn-gray" onclick="devClearMessages('positives')">مسح الإيجابيات 🗑️</button>
+              <button class="btn btn-gray" onclick="devClearMessages('suggestions')">مسح الاقتراحات 🗑️</button>
+              <button class="btn btn-gray" onclick="devClearChat()">مسح شات العائلة 🗑️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. قسم تغيير كلمة المرور -->
       <div id="settingsTab" class="tab-section">
         <div class="box">
           <h3>🔑 تغيير كلمة المرور الخاصة بحسابك</h3>
@@ -304,12 +784,53 @@
     </main>
   </div>
 
+  <!-- نافذة عرض الصور المكبرة -->
   <div class="modal" id="imgModal" onclick="this.style.display='none'">
-    <img id="modalImg" src="" alt="صورة الإثبات">
+    <img id="modalImg" src="" alt="صورة مكبرة">
+  </div>
+
+  <!-- نافذة المكالمة المباشرة للعائلة (VDO.Ninja بدون أي حساب أو باسورد) -->
+  <div class="modal" id="callModal">
+    <div class="call-modal-box">
+      <div class="call-modal-header">
+        <strong id="callModalTitle">📞 مكالمة العائلة المباشرة</strong>
+        <button class="btn btn-red" style="padding:6px 12px;" onclick="closeFamilyCall()">إنهاء المكالمة 📵</button>
+      </div>
+      <div id="callFrameContainer" style="width:100%; height:490px; background:#0f172a;"></div>
+    </div>
   </div>
 
   <script>
-    // رابط قاعدة بيانات العائلة السحابية على Firebase
+    // إعداد PWA Manifest لتثبيت الموقع كتطبيق موبايل مستقل
+    (function setupPWAManifest() {
+      const manifestObj = {
+        name: "بيتنا | عالم العائلة المتكامل",
+        short_name: "بيتنا",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#17365d",
+        theme_color: "#17365d",
+        icons: [
+          {
+            src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2317365d'/><text x='50' y='68' font-size='55' text-anchor='middle'>🏠</text></svg>",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+      const linkEl = document.getElementById('pwaManifest');
+      if (linkEl) linkEl.href = URL.createObjectURL(blob);
+    })();
+
+    function showInstallGuide() {
+      alert(
+        "📱 لتثبيت «بيتنا» كتطبيق على شاشة موبايلك:\n\n" +
+        "• على الأندرويد (Chrome): اضغط على الثلاث نقاط (⋮) أعلى المتصفح ثم اختر (الإضافة إلى الشاشة الرئيسية / Install app).\n" +
+        "• على الآيفون (Safari): اضغط على زر المشاركة (⬆️) أسفل الشاشة ثم اختر (إضافة إلى الصفحة الرئيسية / Add to Home Screen)."
+      );
+    }
+
     const FIREBASE_DB_URL = "https://family-hub-ca84b-default-rtdb.firebaseio.com/familyHubState.json";
 
     const defaultCredentials = {
@@ -322,20 +843,36 @@
 
     const defaultData = {
       credentials: Object.assign({}, defaultCredentials),
+      systemSettings: { gamesLocked: false, freshStartV5: true },
+      dadBudget: { monthlyIncome: 0, expenses: [] },
+      notifications: { ayman: [], eyad: [], nasr: [], safa: [], mona: [] },
+      activeCall: null,
+      onlineXO: null,
+      onlineRace: null,
+      rewardsStore: [],
+      redeemedRewards: [],
+      shoppingList: [],
+      familyEvents: [
+        { id: 1, type: "birthday", title: "عيد ميلاد أ. أيمن 🎉", date: "2026-11-22" }
+      ],
+      worshipLogs: {},
+      familyChat: [
+        { id: 1, senderKey: "ayman", sender: "أيمن", type: "text", text: "أهلاً بكم في شات العائلة المتكامل 🏠❤️", time: "اليوم" }
+      ],
       ayman: {
         name: "أيمن",
         roleLabel: "👑 أيمن (مدير العائلة)",
         welcome: "أهلاً بحضرتك يا أ. أيمن (مدير العائلة) 👑",
-        points: 100,
+        points: 0,
         tasks: [
           { id: 101, title: "مراجعة جدول ومهام العائلة الأسبوعي", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
         ]
       },
       eyad: {
         name: "إياد",
-        roleLabel: "👦 إياد (مطور وعضو)",
-        welcome: "أهلاً بيك يا إياد في عالم عائلتنا ❤️",
-        points: 85,
+        roleLabel: "🛠️ إياد (مطور المنصة)",
+        welcome: "أهلاً بيك يا إياد (المطور المسؤول عن المنصة) ❤️",
+        points: 0,
         tasks: [
           { id: 1, title: "تطوير منصة بيتنا البرمجية", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false },
           { id: 2, title: "ترتيب المكتب والغرفة", reward: 5, status: 'todo', proofText: '', proofImg: null, rejected: false }
@@ -345,7 +882,7 @@
         name: "نصر",
         roleLabel: "👦 نصر",
         welcome: "أهلاً بيك يا نصر، جاهز للتحدي؟ 🚀",
-        points: 80,
+        points: 0,
         tasks: [
           { id: 3, title: "مذاكرة دروس اليوم", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
         ]
@@ -354,7 +891,7 @@
         name: "صفا",
         roleLabel: "👧 صفا",
         welcome: "أهلاً بيكي يا صفا في مساحة المذاكرة والألعاب 🌸",
-        points: 75,
+        points: 0,
         tasks: [
           { id: 5, title: "حل الواجب المدرسي", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
         ]
@@ -363,36 +900,246 @@
         name: "منى",
         roleLabel: "👩 منى",
         welcome: "أهلاً بيكي يا ست الكل منى في مساحة العائلة 🌷",
-        points: 90,
+        points: 0,
         tasks: [
           { id: 7, title: "تنظيم جدول الأسرة الأسبوعي", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
         ]
       },
       messages: {
-        complaints: [
-          { sender: "إياد", text: "محتاجين وقت أطول للعب على المنصة بعد المذاكرة 😄", time: "اليوم" }
-        ],
-        positives: [
-          { sender: "صفا", text: "خلصت واجباتي بدري وساعدت ماما في البيت 🌟", time: "اليوم" }
-        ],
-        suggestions: [
-          {
-            id: 501,
-            senderKey: "eyad",
-            sender: "إياد",
-            text: "نقترح نضيف تحدي أسبوعي بجائزة حقيقية يوم الجمعة 💡",
-            time: "اليوم",
-            votes: {}
-          }
-        ]
+        complaints: [],
+        positives: [],
+        suggestions: []
       }
     };
 
     let familyData = JSON.parse(JSON.stringify(defaultData));
     let loggedInUser = sessionStorage.getItem('familyHubLoggedUser') || null;
     let isSaving = false;
+    let lastKnownNotifIds = new Set();
+    let isFirstSyncForUser = true;
 
-    // حفظ البيانات على السحابة (Firebase) + نسخة احتياطية محلية
+    // متغيرات الرنين المستمر للمكالمة الواردة
+    let dismissedCallId = null;
+    let ringtoneInterval = null;
+    let currentRingingCall = null;
+
+    const childrenKeys = ['eyad', 'nasr', 'safa', 'mona'];
+    const allMembersKeys = ['ayman', 'eyad', 'nasr', 'safa', 'mona'];
+
+    // ==========================================
+    // نظام الإشعارات القوية + الصوت + الاهتزاز + نغمة رنين الاتصال
+    // ==========================================
+    function playNotificationSound(isUrgent = false) {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate(isUrgent ? [300, 100, 300, 100, 400] : [200, 80, 200]);
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isUrgent ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(isUrgent ? 987 : 880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isUrgent ? 1318 : 1174, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(isUrgent ? 0.25 : 0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (isUrgent ? 0.6 : 0.4));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (isUrgent ? 0.6 : 0.4));
+      } catch (e) {}
+    }
+
+    function playPhoneRingtonePulse() {
+      try {
+        if (navigator.vibrate) {
+          navigator.vibrate([450, 200, 450]);
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [0, 0.25].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(659.25, now + offset);
+          osc.frequency.setValueAtTime(880, now + offset + 0.1);
+          gain.gain.setValueAtTime(0.22, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.22);
+        });
+      } catch (e) {}
+    }
+
+    function startIncomingRingtone() {
+      if (ringtoneInterval) return;
+      playPhoneRingtonePulse();
+      ringtoneInterval = setInterval(playPhoneRingtonePulse, 1800);
+    }
+
+    function stopIncomingRingtone() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+      if (navigator.vibrate) navigator.vibrate(0);
+    }
+
+    function requestBrowserNotifications() {
+      if (!("Notification" in window)) {
+        alert("متصفحك لا يدعم إشعارات النظام، ستصلك الإشعارات داخل الموقع بالصوت والرسائل المنبثقة.");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          document.getElementById('enablePushBtn').style.display = 'none';
+          showToast("🔔 تم تفعيل الإشعارات بنجاح", "ستصلك تنبيهات الطلبات والمكالمات والمهام على جهازك فوراً!");
+        } else {
+          alert("تم رفض إذن الإشعارات من إعدادات المتصفح، ستظهر لك الإشعارات داخل المنصة.");
+        }
+      });
+    }
+
+    function updatePushButtonVisibility() {
+      const btn = document.getElementById('enablePushBtn');
+      if (!btn) return;
+      if (!("Notification" in window) || Notification.permission === "granted") {
+        btn.style.display = 'none';
+      } else {
+        btn.style.display = 'inline-block';
+      }
+    }
+
+    function showToast(title, body, isUrgent = false) {
+      playNotificationSound(isUrgent);
+      const container = document.getElementById('toastContainer');
+      const card = document.createElement('div');
+      card.className = 'toast-card' + (isUrgent ? ' urgent-toast' : '');
+      card.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
+      container.appendChild(card);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body: body, requireInteraction: isUrgent });
+        } catch (e) {}
+      }
+
+      setTimeout(() => {
+        card.style.opacity = '0';
+        card.style.transition = '0.4s';
+        setTimeout(() => card.remove(), 400);
+      }, isUrgent ? 9000 : 6500);
+    }
+
+    function pushNotificationToUsers(targetKeys, title, body, isUrgent = false) {
+      if (!familyData.notifications) familyData.notifications = {};
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+      targetKeys.forEach(userKey => {
+        if (!familyData.notifications[userKey]) familyData.notifications[userKey] = [];
+        familyData.notifications[userKey].unshift({
+          id: Date.now() + Math.floor(Math.random() * 10000),
+          title: title,
+          body: body,
+          time: timeStr,
+          read: false,
+          urgent: isUrgent
+        });
+        if (familyData.notifications[userKey].length > 25) {
+          familyData.notifications[userKey] = familyData.notifications[userKey].slice(0, 25);
+        }
+      });
+    }
+
+    function checkIncomingNotifications() {
+      if (!loggedInUser || !familyData.notifications) return;
+      const myNotifs = familyData.notifications[loggedInUser] || [];
+
+      if (isFirstSyncForUser) {
+        myNotifs.forEach(n => lastKnownNotifIds.add(n.id));
+        isFirstSyncForUser = false;
+        const unreadCount = myNotifs.filter(n => !n.read).length;
+        if (unreadCount > 0) {
+          showToast(`🔔 لديك ${unreadCount} إشعارات غير مقروءة`, myNotifs[0].body, !!myNotifs[0].urgent);
+        }
+      } else {
+        myNotifs.forEach(n => {
+          if (!lastKnownNotifIds.has(n.id)) {
+            lastKnownNotifIds.add(n.id);
+            showToast(n.title, n.body, !!n.urgent);
+          }
+        });
+      }
+      renderNotificationsUI();
+    }
+
+    function renderNotificationsUI() {
+      if (!loggedInUser) return;
+      const myNotifs = (familyData.notifications && familyData.notifications[loggedInUser]) || [];
+      const unreadCount = myNotifs.filter(n => !n.read).length;
+      const badge = document.getElementById('notifBadge');
+
+      if (unreadCount > 0) {
+        badge.innerText = unreadCount;
+        badge.style.display = 'inline-block';
+      } else {
+        badge.style.display = 'none';
+      }
+
+      const listEl = document.getElementById('notifDropdownList');
+      if (myNotifs.length === 0) {
+        listEl.innerHTML = '<div style="padding:16px; text-align:center; color:#94a3b8; font-size:13px;">لا توجد إشعارات حالياً</div>';
+      } else {
+        listEl.innerHTML = myNotifs.map(n => `
+          <div class="notif-item ${n.read ? '' : 'unread'}">
+            <strong style="color:#17365d; display:block;">${n.title}</strong>
+            <span>${n.body}</span>
+            <span class="notif-item-time">🕒 ${n.time}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function toggleNotifDropdown() {
+      const dd = document.getElementById('notifDropdown');
+      const isOpening = dd.style.display !== 'block';
+      dd.style.display = isOpening ? 'block' : 'none';
+
+      if (isOpening && loggedInUser && familyData.notifications && familyData.notifications[loggedInUser]) {
+        let changed = false;
+        familyData.notifications[loggedInUser].forEach(n => {
+          if (!n.read) {
+            n.read = true;
+            changed = true;
+          }
+        });
+        renderNotificationsUI();
+        if (changed) await saveData();
+      }
+    }
+
+    async function clearMyNotifications() {
+      if (!loggedInUser) return;
+      if (!familyData.notifications) familyData.notifications = {};
+      familyData.notifications[loggedInUser] = [];
+      renderNotificationsUI();
+      await saveData();
+    }
+
+    document.addEventListener('click', function(e) {
+      const dd = document.getElementById('notifDropdown');
+      const bell = document.getElementById('notifBellBtn');
+      if (dd && dd.style.display === 'block' && !dd.contains(e.target) && !bell.contains(e.target)) {
+        dd.style.display = 'none';
+      }
+    });
+
     async function saveData() {
       isSaving = true;
       updateSyncUI("⏳ جاري الحفظ على السحابة...");
@@ -415,7 +1162,6 @@
       }
     }
 
-    // جلب أحدث البيانات من السحابة (Firebase)
     async function loadFromCloud(isInitial = false) {
       if (isSaving) return;
       try {
@@ -424,7 +1170,6 @@
         const cloudData = await res.json();
 
         if (cloudData && cloudData.ayman) {
-          // ضمان وجود المصفوفات حتى لو فارغة في Firebase
           ['ayman', 'eyad', 'nasr', 'safa', 'mona'].forEach(k => {
             if (!cloudData[k].tasks) cloudData[k].tasks = [];
           });
@@ -433,22 +1178,55 @@
           if (!cloudData.messages.positives) cloudData.messages.positives = [];
           if (!cloudData.messages.suggestions) cloudData.messages.suggestions = [];
           if (!cloudData.credentials) cloudData.credentials = Object.assign({}, defaultCredentials);
+          if (!cloudData.dadBudget) cloudData.dadBudget = { monthlyIncome: 0, expenses: [] };
+          if (!cloudData.dadBudget.expenses) cloudData.dadBudget.expenses = [];
+          if (!cloudData.notifications) cloudData.notifications = { ayman: [], eyad: [], nasr: [], safa: [], mona: [] };
+          if (!cloudData.systemSettings) cloudData.systemSettings = { gamesLocked: false };
+          if (!cloudData.rewardsStore) cloudData.rewardsStore = [];
+          if (!cloudData.redeemedRewards) cloudData.redeemedRewards = [];
+          if (!cloudData.shoppingList) cloudData.shoppingList = [];
+          if (!cloudData.familyEvents) cloudData.familyEvents = [];
+          if (!cloudData.worshipLogs) cloudData.worshipLogs = {};
+          if (!cloudData.familyChat) cloudData.familyChat = [];
+          if (cloudData.onlineXO && !cloudData.onlineXO.board) cloudData.onlineXO.board = Array(9).fill('');
+          if (cloudData.onlineRace && !cloudData.onlineRace.players) cloudData.onlineRace.players = [];
+
+          // تصفير النقاط للجميع ومسح الجوائز القديمة مرة واحدة عند تشغيل هذا التحديث
+          let needsFreshReset = false;
+          if (!cloudData.systemSettings.freshStartV5) {
+            allMembersKeys.forEach(k => {
+              cloudData[k].points = 0;
+            });
+            cloudData.rewardsStore = [];
+            cloudData.systemSettings.freshStartV5 = true;
+            needsFreshReset = true;
+          }
 
           const oldStr = JSON.stringify(familyData);
           const newStr = JSON.stringify(cloudData);
           familyData = cloudData;
           localStorage.setItem('familyHubCloudCache', newStr);
 
-          if (loggedInUser && oldStr !== newStr) {
-            // لا نعيد رسم خانات الإدخال أثناء الكتابة فيها
-            const activeTag = document.activeElement ? document.activeElement.tagName : '';
-            if (activeTag !== 'INPUT' && activeTag !== 'SELECT') {
-              renderDashboard();
+          if (needsFreshReset) {
+            await saveData();
+          }
+
+          if (loggedInUser) {
+            checkIncomingNotifications();
+            checkIncomingCallOverlay();
+            if (oldStr !== newStr) {
+              const activeTag = document.activeElement ? document.activeElement.tagName : '';
+              if (activeTag !== 'INPUT' && activeTag !== 'SELECT') {
+                renderDashboard();
+              } else {
+                renderOnlineXO();
+                renderOnlineRace();
+                renderFamilyChat();
+              }
             }
           }
           updateSyncUI("🟢 متصل ومتزامن مع موبايلات العائلة");
         } else if (isInitial) {
-          // أول تشغيل لقاعدة البيانات الفارغة: نرفع البيانات الافتراضية
           await saveData();
         }
       } catch (e) {
@@ -480,6 +1258,8 @@
       const creds = familyData.credentials || defaultCredentials;
       if (creds[user] && creds[user] === pass) {
         loggedInUser = user;
+        isFirstSyncForUser = true;
+        lastKnownNotifIds.clear();
         sessionStorage.setItem('familyHubLoggedUser', user);
         errBox.style.display = 'none';
         document.getElementById('loginUsername').value = '';
@@ -491,8 +1271,10 @@
     }
 
     function logout() {
+      stopIncomingRingtone();
       loggedInUser = null;
       sessionStorage.removeItem('familyHubLoggedUser');
+      document.getElementById('incomingCallOverlay').style.display = 'none';
       document.getElementById('appContainer').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
       document.title = "بيتنا | تسجيل الدخول";
@@ -503,7 +1285,647 @@
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appContainer').style.display = 'block';
       document.title = `بيتنا | ${familyData[loggedInUser].name}`;
+      updatePushButtonVisibility();
+      populateXOOpponents();
+      switchTab('tasksTab', document.querySelector('.nav-btn'));
+      checkIncomingNotifications();
+      checkIncomingCallOverlay();
       renderDashboard();
+    }
+
+    // ==========================================
+    // 1. متجر المكافآت والجوائز (حصري للأب + كمية محدودة + حذف تلقائي عند النفاد)
+    // ==========================================
+    async function addNewRewardItem() {
+      if (loggedInUser !== 'ayman') return alert('غير مصرح! أ. أيمن فقط هو من يضيف الجوائز.');
+      const title = document.getElementById('newRewardTitle').value.trim();
+      const cost = parseInt(document.getElementById('newRewardCost').value);
+      const limit = parseInt(document.getElementById('newRewardLimit').value);
+      if (!title) return alert('اكتب وصف الجائزة أو المبلغ المالي الأول!');
+
+      if (!familyData.rewardsStore) familyData.rewardsStore = [];
+      familyData.rewardsStore.push({
+        id: Date.now(),
+        title: title,
+        cost: cost,
+        remaining: limit,
+        initialLimit: limit
+      });
+      document.getElementById('newRewardTitle').value = '';
+
+      const others = allMembersKeys.filter(k => k !== 'ayman');
+      pushNotificationToUsers(
+        others,
+        "🎁 جائزة خاصة جديدة في المتجر!",
+        `طرح أ. أيمن جائزة جديدة: "${title}" (${cost} نقطة) — متاحة لـ ${limit} فقط! سارع بالحجز!`,
+        true
+      );
+
+      renderRewardsStore();
+      await saveData();
+    }
+
+    async function deleteRewardItem(index) {
+      if (loggedInUser !== 'ayman') return;
+      familyData.rewardsStore.splice(index, 1);
+      renderRewardsStore();
+      await saveData();
+    }
+
+    async function redeemReward(index) {
+      const item = familyData.rewardsStore[index];
+      if (!item) return;
+      const myPoints = familyData[loggedInUser].points;
+      if (myPoints < item.cost) {
+        return alert(`نقاطك الحالية (${myPoints}) لا تكفي! تحتاج إلى ${item.cost} نقطة.`);
+      }
+      if (!confirm(`هل تريد استبدال (${item.cost} نقطة) للحصول على: "${item.title}"؟`)) return;
+
+      familyData[loggedInUser].points -= item.cost;
+      if (!familyData.redeemedRewards) familyData.redeemedRewards = [];
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+      familyData.redeemedRewards.unshift({
+        id: Date.now(),
+        userKey: loggedInUser,
+        userName: familyData[loggedInUser].name,
+        title: item.title,
+        cost: item.cost,
+        time: timeStr,
+        delivered: false
+      });
+
+      const currentRem = (typeof item.remaining === 'number') ? item.remaining : 1;
+      if (currentRem - 1 <= 0) {
+        familyData.rewardsStore.splice(index, 1);
+      } else {
+        item.remaining = currentRem - 1;
+      }
+
+      if (loggedInUser !== 'ayman') {
+        pushNotificationToUsers(
+          ['ayman'],
+          "🎁 تم حجز جائزة من المتجر!",
+          `استبدل ${familyData[loggedInUser].name} نقاطه للحصول على: "${item.title}" (${item.cost} نقطة).`,
+          true
+        );
+      }
+
+      renderDashboard();
+      await saveData();
+      alert(`🎉 مبروك! تم خصم ${item.cost} نقطة وإرسال طلب الجائزة إلى أ. أيمن!`);
+    }
+
+    async function markRewardDelivered(index) {
+      if (loggedInUser !== 'ayman') return;
+      familyData.redeemedRewards[index].delivered = true;
+      renderRewardsStore();
+      await saveData();
+    }
+
+    function renderRewardsStore() {
+      if (!loggedInUser) return;
+      const isDad = (loggedInUser === 'ayman');
+      document.getElementById('dadAddRewardBox').style.display = isDad ? 'block' : 'none';
+      document.getElementById('storeUserPointsBadge').innerText = `رصيدك الحالي: ${familyData[loggedInUser].points} نقطة`;
+
+      const grid = document.getElementById('rewardsCatalogGrid');
+      const items = familyData.rewardsStore || [];
+      if (items.length === 0) {
+        grid.innerHTML = '<p style="color:#94a3b8; font-size:13px; padding:10px;">لا توجد جوائز مطروحة في المتجر حالياً — ترقبوا جوائز أ. أيمن القادمة! 🎁</p>';
+      } else {
+        grid.innerHTML = items.map((r, idx) => {
+          const canAfford = familyData[loggedInUser].points >= r.cost;
+          const rem = (typeof r.remaining === 'number') ? r.remaining : 1;
+          return `
+            <div class="reward-card">
+              <h4>${r.title}</h4>
+              <div class="reward-cost">🏆 ${r.cost} نقطة</div>
+              <div class="reward-limit-badge">⏳ متبقي عدد: ${rem} فقط</div>
+              <div style="display:flex; gap:6px; justify-content:center; margin-top:4px;">
+                <button class="btn" onclick="redeemReward(${idx})" ${canAfford ? '' : 'disabled'}>
+                  ${canAfford ? 'احجز واستبدل الآن 🎁' : 'نقاطك غير كافية'}
+                </button>
+                ${isDad ? `<button class="btn btn-red" style="padding:8px 10px;" onclick="deleteRewardItem(${idx})">حذف</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const histEl = document.getElementById('redeemedHistoryList');
+      const hist = familyData.redeemedRewards || [];
+      if (hist.length === 0) {
+        histEl.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لم يتم استبدال أي جوائز بعد.</p>';
+      } else {
+        histEl.innerHTML = hist.map((h, idx) => `
+          <div class="task-item ${h.delivered ? 'done' : 'pending-review'}">
+            <div>
+              <span class="member-tag">${h.userName}</span>
+              <strong>${h.title}</strong>
+              <span class="badge">-${h.cost} نقطة</span>
+              <span style="font-size:12px; color:#64748b; display:block; margin-top:4px;">🕒 ${h.time}</span>
+            </div>
+            <div>
+              ${h.delivered
+                ? '<span>✅ تم التسليم</span>'
+                : isDad
+                  ? `<button class="btn btn-blue" onclick="markRewardDelivered(${idx})">تأكيد التسليم ✓</button>`
+                  : '<span style="color:#b45309; font-weight:bold;">⏳ في انتظار التسليم</span>'
+              }
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==========================================
+    // 2. قائمة طلبات البيت (بإشعارات قوية وفورية للجميع)
+    // ==========================================
+    async function addShoppingItem() {
+      const cat = document.getElementById('shopCategory').value;
+      const item = document.getElementById('shopItemInput').value.trim();
+      if (!item) return alert('اكتب الطلب الناقص الأول!');
+
+      if (!familyData.shoppingList) familyData.shoppingList = [];
+      const senderName = familyData[loggedInUser].name;
+      familyData.shoppingList.unshift({
+        id: Date.now(),
+        category: cat,
+        item: item,
+        addedBy: senderName,
+        bought: false
+      });
+
+      document.getElementById('shopItemInput').value = '';
+      const others = allMembersKeys.filter(k => k !== loggedInUser);
+      pushNotificationToUsers(
+        others,
+        "🛒 تنبيه عاجل: طلب جديد للبيت!",
+        `طلب ${senderName} شراء: "${item}" (${cat})`,
+        true
+      );
+
+      renderShoppingList();
+      await saveData();
+    }
+
+    async function toggleShoppingBought(index) {
+      const obj = familyData.shoppingList[index];
+      if (!obj) return;
+      obj.bought = !obj.bought;
+      obj.boughtBy = obj.bought ? familyData[loggedInUser].name : '';
+
+      if (obj.bought) {
+        const others = allMembersKeys.filter(k => k !== loggedInUser);
+        pushNotificationToUsers(
+          others,
+          "✅ تم شراء طلب من القائمة",
+          `قام ${familyData[loggedInUser].name} بشراء: "${obj.item}"`,
+          false
+        );
+      }
+
+      renderShoppingList();
+      await saveData();
+    }
+
+    async function clearPurchasedItems() {
+      if (!familyData.shoppingList) return;
+      familyData.shoppingList = familyData.shoppingList.filter(i => !i.bought);
+      renderShoppingList();
+      await saveData();
+    }
+
+    function renderShoppingList() {
+      const container = document.getElementById('shoppingListContainer');
+      const list = familyData.shoppingList || [];
+      if (list.length === 0) {
+        container.innerHTML = '<p style="color:#94a3b8; font-size:13px;">قائمة طلبات البيت فارغة حالياً، كل شيء متوفر! 🎉</p>';
+        return;
+      }
+
+      container.innerHTML = list.map((s, idx) => `
+        <div class="task-item ${s.bought ? 'done' : ''}">
+          <div>
+            <span class="badge">${s.category}</span>
+            <span class="task-title" style="font-weight:bold;">${s.item}</span>
+            <span style="font-size:12px; color:#64748b; margin-right:8px;">(طلبه: ${s.addedBy})</span>
+          </div>
+          <button class="btn ${s.bought ? 'btn-gray' : ''}" onclick="toggleShoppingBought(${idx})">
+            ${s.bought ? `✓ تم الشراء (${s.boughtBy || ''})` : 'تم الشراء ✓'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // 3. جدول العائلة والمناسبات + العدّاد التنازلي
+    // ==========================================
+    async function addFamilyEvent() {
+      const type = document.getElementById('eventTypeSelect').value;
+      const title = document.getElementById('eventTitleInput').value.trim();
+      const dateVal = document.getElementById('eventDateInput').value;
+
+      if (!title || !dateVal) return alert('اكتب عنوان الموعد واختار التاريخ!');
+      if (!familyData.familyEvents) familyData.familyEvents = [];
+
+      familyData.familyEvents.push({
+        id: Date.now(),
+        type: type,
+        title: title,
+        date: dateVal
+      });
+
+      document.getElementById('eventTitleInput').value = '';
+      document.getElementById('eventDateInput').value = '';
+      renderFamilySchedule();
+      await saveData();
+    }
+
+    async function deleteFamilyEvent(id) {
+      familyData.familyEvents = (familyData.familyEvents || []).filter(e => e.id !== id);
+      renderFamilySchedule();
+      await saveData();
+    }
+
+    function renderFamilySchedule() {
+      const events = (familyData.familyEvents || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      const bContainer = document.getElementById('birthdaysListContainer');
+      const eContainer = document.getElementById('eventsListContainer');
+
+      const birthdays = events.filter(e => e.type === 'birthday');
+      const regularEvents = events.filter(e => e.type !== 'birthday');
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (birthdays.length === 0) {
+        bContainer.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مناسبات مسجلة بعد.</p>';
+      } else {
+        bContainer.innerHTML = birthdays.map(b => {
+          const target = new Date(b.date);
+          target.setFullYear(today.getFullYear());
+          if (target < today) target.setFullYear(today.getFullYear() + 1);
+          const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+          const badgeText = diffDays === 0 ? '🎉 اليوم!' : `باقي ${diffDays} يوم`;
+          return `
+            <div class="task-item">
+              <div>
+                <strong>${b.title}</strong>
+                <span class="member-tag">${badgeText}</span>
+                <span style="font-size:12px; color:#64748b; display:block;">📅 التاريخ: ${b.date}</span>
+              </div>
+              <button class="btn btn-red" style="padding:4px 9px; font-size:12px;" onclick="deleteFamilyEvent(${b.id})">حذف</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (regularEvents.length === 0) {
+        eContainer.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مواعيد قادمة مسجلة.</p>';
+      } else {
+        eContainer.innerHTML = regularEvents.map(ev => `
+          <div class="task-item">
+            <div>
+              <strong>${ev.title}</strong>
+              <span class="badge">📅 ${ev.date}</span>
+            </div>
+            <button class="btn btn-red" style="padding:4px 9px; font-size:12px;" onclick="deleteFamilyEvent(${ev.id})">حذف</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==========================================
+    // 4. ركن العبادات والأذكار اليومي (+5 نقاط)
+    // ==========================================
+    const WORSHIP_ITEMS = [
+      { key: 'fajr', label: '🌅 صلاة الفجر' },
+      { key: 'dhuhr', label: '☀️ صلاة الظهر' },
+      { key: 'asr', label: '🌤️ صلاة العصر' },
+      { key: 'maghrib', label: '🌇 صلاة المغرب' },
+      { key: 'isha', label: '🌙 صلاة العشاء' },
+      { key: 'morning_azkar', label: '📿 أذكار الصباح' },
+      { key: 'evening_azkar', label: '✨ أذكار المساء' },
+      { key: 'quran', label: '📖 ورد القرآن اليومي' }
+    ];
+
+    function getTodayDateKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    async function toggleWorshipItem(itemKey) {
+      if (!loggedInUser) return;
+      const todayKey = getTodayDateKey();
+      if (!familyData.worshipLogs) familyData.worshipLogs = {};
+      if (!familyData.worshipLogs[todayKey]) familyData.worshipLogs[todayKey] = {};
+      if (!familyData.worshipLogs[todayKey][loggedInUser]) familyData.worshipLogs[todayKey][loggedInUser] = {};
+
+      const userLog = familyData.worshipLogs[todayKey][loggedInUser];
+      if (userLog[itemKey]) return;
+
+      userLog[itemKey] = true;
+      familyData[loggedInUser].points += 5;
+      renderDashboard();
+      showToast("🕌 تقبل الله!", "تم تسجيل الإنجاز وإضافة +5 نقاط لحسابك!");
+      await saveData();
+    }
+
+    function renderWorshipSection() {
+      if (!loggedInUser) return;
+      const todayKey = getTodayDateKey();
+      const userLog = (familyData.worshipLogs && familyData.worshipLogs[todayKey] && familyData.worshipLogs[todayKey][loggedInUser]) || {};
+      const container = document.getElementById('worshipGridContainer');
+
+      container.innerHTML = WORSHIP_ITEMS.map(w => {
+        const done = !!userLog[w.key];
+        return `
+          <div class="worship-card ${done ? 'completed' : ''}">
+            <strong style="font-size:14px; color:#17365d;">${w.label}</strong>
+            <button class="btn" style="padding:6px 11px; font-size:12px;" onclick="toggleWorshipItem('${w.key}')" ${done ? 'disabled' : ''}>
+              ${done ? 'تم (+5) ✓' : 'أتممتها +5'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 5. شات العائلة المتطور + مكالمات VDO.Ninja بدون حسابات + شاشة اتصال واردة برنين
+    // ==========================================
+    function buildVdoCallUrl(roomName, isVideo, displayName) {
+      const videoParam = isVideo ? "" : "&novideo&videodevice=0";
+      return `https://vdo.ninja/?room=${encodeURIComponent(roomName)}&push=${encodeURIComponent(displayName + "_" + Math.floor(Math.random()*999))}&label=${encodeURIComponent(displayName)}&autostart&cleanoutput${videoParam}`;
+    }
+
+    function pushChatObject(msgObj) {
+      if (!familyData.familyChat) familyData.familyChat = [];
+      familyData.familyChat.push(msgObj);
+      if (familyData.familyChat.length > 45) {
+        familyData.familyChat = familyData.familyChat.slice(-45);
+      }
+    }
+
+    async function sendChatMessage(isUrgent = false) {
+      const input = document.getElementById('chatMessageInput');
+      const text = isUrgent
+        ? `📢 نداء عاجل من ${familyData[loggedInUser].name}: يرجى التجمع الآن!`
+        : input.value.trim();
+
+      if (!text) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+      pushChatObject({
+        id: Date.now(),
+        senderKey: loggedInUser,
+        sender: familyData[loggedInUser].name,
+        type: isUrgent ? 'urgent' : 'text',
+        text: text,
+        time: timeStr
+      });
+
+      if (!isUrgent) input.value = '';
+      if (isUrgent) {
+        const others = allMembersKeys.filter(k => k !== loggedInUser);
+        pushNotificationToUsers(others, "📢 نداء عاجل للعائلة!", text, true);
+      }
+
+      renderFamilyChat();
+      await saveData();
+    }
+
+    function sendUrgentFamilyCall() {
+      if (confirm('هل تريد إرسال نداء عاجل بصوت تنبيه واهتزاز لجميع أفراد العائلة الآن؟')) {
+        sendChatMessage(true);
+      }
+    }
+
+    function sendChatImage(fileInput) {
+      if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
+      compressImage(fileInput.files[0], async function(compressedImg) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        const senderName = familyData[loggedInUser].name;
+
+        pushChatObject({
+          id: Date.now(),
+          senderKey: loggedInUser,
+          sender: senderName,
+          type: 'image',
+          imgData: compressedImg,
+          text: '📷 صورة',
+          time: timeStr
+        });
+
+        fileInput.value = '';
+        const others = allMembersKeys.filter(k => k !== loggedInUser);
+        pushNotificationToUsers(others, "📷 صورة جديدة في شات العائلة", `أرسل ${senderName} صورة في محادثة العائلة.`);
+
+        renderFamilyChat();
+        await saveData();
+      });
+    }
+
+    function sendChatLocation() {
+      if (!navigator.geolocation) {
+        return alert('متصفحك لا يدعم تحديد الموقع الجغرافي (GPS).');
+      }
+      showToast("📍 جاري تحديد موقعك...", "يرجى السماح للمتصفح بالوصول للموقع.");
+      navigator.geolocation.getCurrentPosition(
+        async function(pos) {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+          const senderName = familyData[loggedInUser].name;
+
+          pushChatObject({
+            id: Date.now(),
+            senderKey: loggedInUser,
+            sender: senderName,
+            type: 'location',
+            mapUrl: mapUrl,
+            text: `📍 موقع ${senderName} الحالي`,
+            time: timeStr
+          });
+
+          const others = allMembersKeys.filter(k => k !== loggedInUser);
+          pushNotificationToUsers(others, "📍 مشاركة موقع جغرافي", `شارك ${senderName} موقعه الحالي في شات العائلة.`);
+
+          renderFamilyChat();
+          await saveData();
+        },
+        function() {
+          alert('تعذر الحصول على الموقع. تأكد من تفعيل GPS والسماح بالوصول للموقع في المتصفح.');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function startFamilyCall(isVideo = false) {
+      const callId = Date.now();
+      const roomName = "BaytnaCall_" + callId;
+      const senderName = familyData[loggedInUser].name;
+      const callUrl = buildVdoCallUrl(roomName, isVideo, senderName);
+
+      // فتح المكالمة فوراً للبادئ بدون أي حساب أو يوزر نيم
+      openCallModal(callUrl, isVideo ? "📹 مكالمة فيديو جماعية للعائلة" : "📞 مكالمة صوتية جماعية للعائلة");
+
+      // تسجيل حالة الاتصال النشط لإظهار شاشة اتصال واردة برنين عند باقي أفراد العائلة
+      familyData.activeCall = {
+        id: callId,
+        roomName: roomName,
+        callerKey: loggedInUser,
+        callerName: senderName,
+        isVideo: isVideo,
+        startedAt: callId
+      };
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const callLabel = isVideo ? "📹 مكالمة فيديو جماعية" : "📞 مكالمة صوتية جماعية";
+
+      pushChatObject({
+        id: callId,
+        senderKey: loggedInUser,
+        sender: senderName,
+        type: 'call',
+        roomName: roomName,
+        isVideo: isVideo,
+        text: `${callLabel} بدأها ${senderName} الآن!`,
+        time: timeStr
+      });
+
+      const others = allMembersKeys.filter(k => k !== loggedInUser);
+      pushNotificationToUsers(
+        others,
+        `${callLabel} واردة!`,
+        `يتصل بك ${senderName} الآن — اضغط "رد" للانضمام فوراً!`,
+        true
+      );
+
+      renderFamilyChat();
+      await saveData();
+    }
+
+    function checkIncomingCallOverlay() {
+      const overlay = document.getElementById('incomingCallOverlay');
+      if (!overlay || !loggedInUser) return;
+      const call = familyData.activeCall;
+
+      // صلاحية الرنين 90 ثانية من بدء الاتصال، ولا تظهر لمن بدأ الاتصال أو من رفضه
+      const isFresh = call && (Date.now() - call.startedAt < 90000);
+      const isCallModalOpen = document.getElementById('callModal').style.display === 'flex';
+
+      if (isFresh && call.callerKey !== loggedInUser && dismissedCallId !== call.id && !isCallModalOpen) {
+        currentRingingCall = call;
+        document.getElementById('incomingCallIcon').innerText = call.isVideo ? "📹" : "📞";
+        document.getElementById('incomingCallerName').innerText = `${call.callerName} يتصل بك...`;
+        document.getElementById('incomingCallType').innerText = call.isVideo
+          ? "📹 مكالمة فيديو عائلية واردة • بيتنا"
+          : "📞 مكالمة صوتية عائلية واردة • بيتنا";
+        overlay.style.display = 'flex';
+        startIncomingRingtone();
+      } else {
+        overlay.style.display = 'none';
+        stopIncomingRingtone();
+      }
+    }
+
+    function acceptIncomingCall() {
+      stopIncomingRingtone();
+      document.getElementById('incomingCallOverlay').style.display = 'none';
+      if (!currentRingingCall) return;
+      dismissedCallId = currentRingingCall.id;
+      const myName = familyData[loggedInUser].name;
+      const joinUrl = buildVdoCallUrl(currentRingingCall.roomName, currentRingingCall.isVideo, myName);
+      openCallModal(joinUrl, currentRingingCall.isVideo ? "📹 مكالمة فيديو جماعية للعائلة" : "📞 مكالمة صوتية جماعية للعائلة");
+    }
+
+    function declineIncomingCall() {
+      stopIncomingRingtone();
+      if (currentRingingCall) {
+        dismissedCallId = currentRingingCall.id;
+      }
+      document.getElementById('incomingCallOverlay').style.display = 'none';
+    }
+
+    function joinCallFromChat(roomName, isVideo, title) {
+      stopIncomingRingtone();
+      document.getElementById('incomingCallOverlay').style.display = 'none';
+      const myName = familyData[loggedInUser].name;
+      const joinUrl = buildVdoCallUrl(roomName, isVideo, myName);
+      openCallModal(joinUrl, title);
+    }
+
+    function openCallModal(url, title) {
+      document.getElementById('callModalTitle').innerText = title || "📞 مكالمة العائلة";
+      document.getElementById('callFrameContainer').innerHTML = `
+        <iframe src="${url}" allow="camera; microphone; fullscreen; display-capture; autoplay" style="width:100%; height:100%; border:none;"></iframe>
+      `;
+      document.getElementById('callModal').style.display = 'flex';
+    }
+
+    async function closeFamilyCall() {
+      document.getElementById('callFrameContainer').innerHTML = '';
+      document.getElementById('callModal').style.display = 'none';
+      if (familyData.activeCall && familyData.activeCall.callerKey === loggedInUser) {
+        familyData.activeCall = null;
+        await saveData();
+      }
+    }
+
+    function renderFamilyChat() {
+      const box = document.getElementById('familyChatBox');
+      if (!box || !loggedInUser) return;
+      const msgs = familyData.familyChat || [];
+
+      if (msgs.length === 0) {
+        box.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">ابدأ المحادثة مع عائلتك الآن (نصوص، صور، موقع، ومكالمات) 👋</p>';
+        return;
+      }
+
+      box.innerHTML = msgs.map(m => {
+        if (m.type === 'urgent' || m.urgent) {
+          return `<div class="chat-msg urgent-call">${m.text} <span style="font-size:11px; display:block; margin-top:3px;">🕒 ${m.time}</span></div>`;
+        }
+        if (m.type === 'call') {
+          const rName = m.roomName || "BaytnaCall_Default";
+          return `
+            <div class="chat-msg call-invite">
+              <div style="font-weight:bold; margin-bottom:6px;">${m.text}</div>
+              <button class="btn" style="padding:7px 14px;" onclick="joinCallFromChat('${rName}', ${!!m.isVideo}, '${m.text}')">انضمام للمكالمة الآن 📲</button>
+              <div style="font-size:11px; color:#64748b; margin-top:4px;">🕒 ${m.time}</div>
+            </div>
+          `;
+        }
+
+        const isMine = (m.senderKey === loggedInUser);
+        let contentHTML = '';
+        if (m.type === 'image' && m.imgData) {
+          contentHTML = `<img src="${m.imgData}" class="chat-img-preview" onclick="openModal('${m.imgData}')">`;
+        } else if (m.type === 'location' && m.mapUrl) {
+          contentHTML = `
+            <div class="location-card">
+              <a href="${m.mapUrl}" target="_blank" rel="noopener">📍 فتح الموقع على خرائط جوجل (Google Maps) ↗️</a>
+            </div>
+          `;
+        } else {
+          contentHTML = `<div>${m.text}</div>`;
+        }
+
+        return `
+          <div class="chat-msg ${isMine ? 'mine' : ''}">
+            <div class="chat-meta">${isMine ? 'أنت' : m.sender} • ${m.time}</div>
+            ${contentHTML}
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
     }
 
     async function changeOwnPassword() {
@@ -556,10 +1978,145 @@
       }
 
       familyData.credentials[target] = newPass;
+      pushNotificationToUsers([target], "🔑 تحديث كلمة المرور", "قام أ. أيمن بإعادة تعيين كلمة المرور الخاصة بحسابك.");
       await saveData();
       document.getElementById('adminNewPassInput').value = '';
       fb.style.color = '#16a34a';
       fb.innerText = `✅ تم تعيين كلمة المرور الجديدة لحساب (${familyData[target].name}) بنجاح!`;
+    }
+
+    // ==========================================
+    // لوحة تحكم المطور الحصرية (حساب إياد)
+    // ==========================================
+    async function devToggleGamesLock() {
+      if (loggedInUser !== 'eyad') return alert('غير مصرح! هذه الصلاحية لحساب إياد فقط.');
+      if (!familyData.systemSettings) familyData.systemSettings = { gamesLocked: false };
+      familyData.systemSettings.gamesLocked = !familyData.systemSettings.gamesLocked;
+      const stateText = familyData.systemSettings.gamesLocked ? 'قفل صالة الألعاب 🔒' : 'فتح صالة الألعاب 🔓';
+      renderDashboard();
+      await saveData();
+      alert(`✅ تم ${stateText} بنجاح!`);
+    }
+
+    async function devResetAllGames() {
+      if (loggedInUser !== 'eyad') return alert('غير مصرح! هذه الصلاحية لحساب إياد فقط.');
+      familyData.onlineXO = null;
+      familyData.onlineRace = null;
+      renderDashboard();
+      await saveData();
+      alert('✅ تم مسح جميع المباريات والسباقات المعلقة.');
+    }
+
+    async function devClearMessages(folder) {
+      if (loggedInUser !== 'eyad') return alert('غير مصرح! هذه الصلاحية لحساب إياد فقط.');
+      if (!confirm('هل تريد مسح جميع الرسائل في هذا الملف؟')) return;
+      familyData.messages[folder] = [];
+      renderDashboard();
+      await saveData();
+    }
+
+    async function devClearChat() {
+      if (loggedInUser !== 'eyad') return alert('غير مصرح! هذه الصلاحية لحساب إياد فقط.');
+      if (!confirm('هل تريد مسح جميع رسائل شات العائلة؟')) return;
+      familyData.familyChat = [];
+      renderDashboard();
+      await saveData();
+    }
+
+    // ==========================================
+    // دوال منظم دخل ومصاريف البيت (للأب فقط)
+    // ==========================================
+    async function setMonthlyIncome() {
+      if (loggedInUser !== 'ayman') return;
+      const val = parseFloat(document.getElementById('monthlyIncomeInput').value);
+      if (isNaN(val) || val < 0) return alert('اكتب مبلغ صحيح للدخل الشهري!');
+      if (!familyData.dadBudget) familyData.dadBudget = { monthlyIncome: 0, expenses: [] };
+      familyData.dadBudget.monthlyIncome = val;
+      document.getElementById('monthlyIncomeInput').value = '';
+      renderDadBudget();
+      await saveData();
+    }
+
+    async function addDailyExpense() {
+      if (loggedInUser !== 'ayman') return;
+      const title = document.getElementById('expenseTitleInput').value.trim();
+      const amount = parseFloat(document.getElementById('expenseAmountInput').value);
+      if (!title) return alert('اكتب بيان المصروف!');
+      if (isNaN(amount) || amount <= 0) return alert('اكتب مبلغ المصروف بالجنيه!');
+
+      if (!familyData.dadBudget) familyData.dadBudget = { monthlyIncome: 0, expenses: [] };
+      if (!familyData.dadBudget.expenses) familyData.dadBudget.expenses = [];
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ar-EG', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+      const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+      familyData.dadBudget.expenses.unshift({
+        id: Date.now(),
+        title: title,
+        amount: amount,
+        date: `${dateStr} - ${timeStr}`
+      });
+
+      document.getElementById('expenseTitleInput').value = '';
+      document.getElementById('expenseAmountInput').value = '';
+      renderDadBudget();
+      await saveData();
+    }
+
+    async function deleteExpense(index) {
+      if (loggedInUser !== 'ayman') return;
+      if (!confirm('هل تريد حذف هذا البند من المصروفات؟')) return;
+      familyData.dadBudget.expenses.splice(index, 1);
+      renderDadBudget();
+      await saveData();
+    }
+
+    async function clearMonthlyExpenses() {
+      if (loggedInUser !== 'ayman') return;
+      if (!confirm('هل تريد تصفير سجل المصروفات لبدء شهر جديد؟')) return;
+      familyData.dadBudget.expenses = [];
+      renderDadBudget();
+      await saveData();
+    }
+
+    function renderDadBudget() {
+      if (loggedInUser !== 'ayman') return;
+      const budget = familyData.dadBudget || { monthlyIncome: 0, expenses: [] };
+      const income = Number(budget.monthlyIncome) || 0;
+      const expenses = budget.expenses || [];
+      const totalSpent = expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const remaining = income - totalSpent;
+
+      document.getElementById('budgetIncomeDisplay').innerText = `${income.toLocaleString('ar-EG')} ج.م`;
+      document.getElementById('budgetSpentDisplay').innerText = `${totalSpent.toLocaleString('ar-EG')} ج.م`;
+      document.getElementById('budgetRemainingDisplay').innerText = `${remaining.toLocaleString('ar-EG')} ج.م`;
+
+      const balanceCard = document.getElementById('budgetBalanceCard');
+      const statusNote = document.getElementById('budgetStatusNote');
+      if (remaining < 0) {
+        balanceCard.style.borderRightColor = '#dc2626';
+        document.getElementById('budgetRemainingDisplay').style.color = '#dc2626';
+        statusNote.innerText = '⚠️ تنبيه: المصروفات تجاوزت الدخل المحدد!';
+      } else {
+        balanceCard.style.borderRightColor = '#f59e0b';
+        document.getElementById('budgetRemainingDisplay').style.color = '#0f172a';
+        statusNote.innerText = 'الرصيد المتاح لباقي الشهر';
+      }
+
+      const tbody = document.getElementById('expensesTableBody');
+      if (expenses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">لم يتم تسجيل أي مصروفات يومية بعد.</td></tr>';
+      } else {
+        tbody.innerHTML = expenses.map((item, idx) => `
+          <tr>
+            <td style="font-size:12px; color:#64748b;">${item.date}</td>
+            <td style="font-weight:bold;">${item.title}</td>
+            <td><span class="amount-badge">${Number(item.amount).toLocaleString('ar-EG')} ج.م</span></td>
+            <td><button class="btn btn-red" style="padding:4px 10px; font-size:12px;" onclick="deleteExpense(${idx})">حذف</button></td>
+          </tr>
+        `).join('');
+      }
     }
 
     document.getElementById('loginBtn').addEventListener('click', attemptLogin);
@@ -569,10 +2126,13 @@
     document.getElementById('logoutBtn').addEventListener('click', logout);
 
     function switchTab(tabId, btn) {
+      if (tabId === 'budgetTab' && loggedInUser !== 'ayman') return;
+      if (tabId === 'devTab' && loggedInUser !== 'eyad') return;
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (tabId === 'chatTab') renderFamilyChat();
     }
 
     function compressImage(file, callback) {
@@ -598,9 +2158,6 @@
       reader.readAsDataURL(file);
     }
 
-    const childrenKeys = ['eyad', 'nasr', 'safa', 'mona'];
-    const allMembersKeys = ['ayman', 'eyad', 'nasr', 'safa', 'mona'];
-
     function openModal(imgSrc) {
       document.getElementById('modalImg').src = imgSrc;
       document.getElementById('imgModal').style.display = 'flex';
@@ -610,17 +2167,27 @@
       if (!loggedInUser) return;
       const currentUser = loggedInUser;
       const userData = familyData[currentUser];
+      const isDad = (currentUser === 'ayman');
+      const isEyad = (currentUser === 'eyad');
 
       document.getElementById('welcomeMsg').innerText = userData.welcome;
       document.getElementById('loggedUserLabel').innerText = userData.roleLabel;
-      document.getElementById('adminPanel').style.display = (currentUser === 'ayman') ? 'block' : 'none';
-      document.getElementById('dadPersonalBox').style.display = (currentUser === 'ayman') ? 'block' : 'none';
-      document.getElementById('dadResetPassBox').style.display = (currentUser === 'ayman') ? 'block' : 'none';
+      document.getElementById('adminPanel').style.display = isDad ? 'block' : 'none';
+      document.getElementById('dadPersonalBox').style.display = isDad ? 'block' : 'none';
+      document.getElementById('dadResetPassBox').style.display = isDad ? 'block' : 'none';
+      document.getElementById('dadBudgetNavBtn').style.display = isDad ? 'inline-block' : 'none';
+      document.getElementById('eyadDevNavBtn').style.display = isEyad ? 'inline-block' : 'none';
+
+      const gamesLocked = familyData.systemSettings && familyData.systemSettings.gamesLocked;
+      document.getElementById('gamesLockedBanner').style.display = (gamesLocked && !isEyad) ? 'block' : 'none';
+      document.getElementById('gamesArenaWrapper').style.display = (gamesLocked && !isEyad) ? 'none' : 'block';
 
       const tasksList = document.getElementById('tasksList');
       tasksList.innerHTML = '';
 
-      if (currentUser === 'ayman') {
+      if (isDad) {
+        renderDadBudget();
+
         const dadPersonalList = document.getElementById('dadPersonalList');
         dadPersonalList.innerHTML = '';
         (userData.tasks || []).forEach((task, index) => {
@@ -640,7 +2207,7 @@
 
         document.getElementById('tasksHeader').innerText = "📊 مراجعة واعتماد مهام أفراد العائلة";
         document.getElementById('pointsDisplay').innerText = userData.points;
-        document.getElementById('pointsSub').innerText = "نقاطك الشخصية هذا الأسبوع";
+        document.getElementById('pointsSub').innerText = "نقاطك الشخصية المتاحة";
         document.getElementById('tasksCount').innerText = (userData.tasks || []).filter(t => t.status !== 'approved').length;
         document.getElementById('tasksSub').innerText = "مهامك الشخصية المتبقية";
 
@@ -686,7 +2253,7 @@
       } else {
         document.getElementById('tasksHeader').innerText = `✅ مهام ${userData.name} المطلوبة`;
         document.getElementById('pointsDisplay').innerText = userData.points;
-        document.getElementById('pointsSub').innerText = "نقطة مجمعة هذا الأسبوع";
+        document.getElementById('pointsSub').innerText = "نقطة متاحة للاستبدال";
         document.getElementById('tasksCount').innerText = (userData.tasks || []).filter(t => t.status !== 'approved').length;
         document.getElementById('tasksSub').innerText = "مهام غير معتمدة بعد";
 
@@ -726,6 +2293,14 @@
 
       renderLeaderboard();
       renderFamilyFiles();
+      renderNotificationsUI();
+      renderOnlineXO();
+      renderOnlineRace();
+      renderRewardsStore();
+      renderShoppingList();
+      renderFamilySchedule();
+      renderWorshipSection();
+      renderFamilyChat();
     }
 
     function submitProof(userKey, taskIndex) {
@@ -738,12 +2313,16 @@
         return;
       }
 
+      const taskTitle = familyData[userKey].tasks[taskIndex].title;
+      const memberName = familyData[userKey].name;
+
       if (hasFile) {
         compressImage(fileInput.files[0], async function(compressedImg) {
           familyData[userKey].tasks[taskIndex].proofImg = compressedImg;
           familyData[userKey].tasks[taskIndex].proofText = textVal || "تم إرفاق صورة الإثبات";
           familyData[userKey].tasks[taskIndex].status = 'pending';
           familyData[userKey].tasks[taskIndex].rejected = false;
+          pushNotificationToUsers(['ayman'], "📤 إثبات مهمة للمراجعة", `أرسل ${memberName} إثبات إنجاز مهمة: "${taskTitle}"`);
           renderDashboard();
           await saveData();
         });
@@ -752,6 +2331,7 @@
         familyData[userKey].tasks[taskIndex].proofText = textVal;
         familyData[userKey].tasks[taskIndex].status = 'pending';
         familyData[userKey].tasks[taskIndex].rejected = false;
+        pushNotificationToUsers(['ayman'], "📤 إثبات مهمة للمراجعة", `أرسل ${memberName} إثبات إنجاز مهمة: "${taskTitle}"`);
         renderDashboard();
         saveData();
       }
@@ -762,11 +2342,13 @@
       if (isApproved) {
         task.status = 'approved';
         familyData[userKey].points += task.reward;
+        pushNotificationToUsers([userKey], "🎉 تم اعتماد مهمتك!", `وافق أ. أيمن على مهمة "${task.title}" وحصلت على +${task.reward} نقاط!`);
       } else {
         task.status = 'todo';
         task.proofImg = null;
         task.proofText = '';
         task.rejected = true;
+        pushNotificationToUsers([userKey], "⚠️ إعادة محاولة مطلوبة", `تم رفض إثبات مهمة "${task.title}"، يرجى إعادة التنفيذ وإرسال الإثبات.`);
       }
       renderDashboard();
       await saveData();
@@ -786,29 +2368,39 @@
       const folder = document.getElementById('msgFolderType').value;
       const content = document.getElementById('msgContent').value.trim();
 
-      if (!content) {
-        alert('اكتب الرسالة الأول قبل الإرسال!');
-        return;
-      }
+      if (!content) return alert('اكتب الرسالة الأول قبل الإرسال!');
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      const senderName = familyData[loggedInUser].name;
+      const others = allMembersKeys.filter(k => k !== loggedInUser);
 
       if (folder === 'suggestions') {
         familyData.messages.suggestions.unshift({
           id: Date.now(),
           senderKey: loggedInUser,
-          sender: familyData[loggedInUser].name,
+          sender: senderName,
           text: content,
           time: timeStr,
           votes: {}
         });
-      } else {
-        familyData.messages[folder].unshift({
-          sender: familyData[loggedInUser].name,
+        pushNotificationToUsers(others, "💡 اقتراح تعديل جديد للتصويت", `اقترح ${senderName}: "${content}" — ادخل وصوّت الآن!`);
+      } else if (folder === 'complaints') {
+        familyData.messages.complaints.unshift({
+          sender: senderName,
           text: content,
           time: timeStr
         });
+        if (loggedInUser !== 'ayman') {
+          pushNotificationToUsers(['ayman'], "🚨 شكوى سرية جديدة", `وصلت شكوى جديدة من ${senderName} في ملف الشكاوى.`);
+        }
+      } else {
+        familyData.messages.positives.unshift({
+          sender: senderName,
+          text: content,
+          time: timeStr
+        });
+        pushNotificationToUsers(others, "🌟 مشاركة إيجابية جديدة", `نشر ${senderName} في ملف الإيجابيات: "${content}"`);
       }
 
       document.getElementById('msgContent').value = '';
@@ -829,6 +2421,13 @@
       }
       if (!sug.votes) sug.votes = {};
       sug.votes[loggedInUser] = decision;
+
+      const voterName = familyData[loggedInUser].name;
+      const decisionLabel = decision === 'yes' ? 'موافق 👍' : 'غير موافق 👎';
+      const notifyTargets = new Set([sug.senderKey, 'ayman']);
+      notifyTargets.delete(loggedInUser);
+      pushNotificationToUsers(Array.from(notifyTargets), "🗳️ تصويت جديد على اقتراح", `صوّت ${voterName} بـ (${decisionLabel}) على اقتراح: "${sug.text}"`);
+
       renderFamilyFiles();
       await saveData();
     }
@@ -919,77 +2518,553 @@
           }).join('');
     }
 
-    let xoState = Array(9).fill('');
-    let xoTurn = 'X';
-    let xoActive = true;
+    // ==========================================
+    // 1. سباق النرد العائلي أونلاين (حتى 4 أفراد)
+    // ==========================================
+    const RACE_GOAL = 30;
+    const RACE_REWARDS = [20, 15, 10, 5];
 
-    function renderXO() {
-      const board = document.getElementById('xoBoard');
-      board.innerHTML = xoState.map((val, i) => `
-        <div class="xo-cell" onclick="playXO(${i})">${val}</div>
-      `).join('');
+    async function createOnlineRace() {
+      if (!loggedInUser) return;
+      familyData.onlineRace = {
+        status: 'waiting',
+        host: loggedInUser,
+        players: [{ key: loggedInUser, pos: 0, rank: null, reward: 0 }],
+        turnIndex: 0,
+        lastRollText: 'في انتظار انضمام حتى 4 لاعبين لبدء السباق...'
+      };
+      const others = allMembersKeys.filter(k => k !== loggedInUser);
+      pushNotificationToUsers(others, "🏁 سباق عائلي أونلاين جديد!", `أنشأ ${familyData[loggedInUser].name} سباق النرد (حتى 4 أفراد) — ادخل وانضم الآن!`);
+      renderOnlineRace();
+      await saveData();
     }
 
-    async function playXO(index) {
-      if (!xoActive || xoState[index] !== '') return;
-      xoState[index] = xoTurn;
-      renderXO();
+    async function joinOnlineRace() {
+      const race = familyData.onlineRace;
+      if (!race || race.status !== 'waiting') return;
+      if (race.players.some(p => p.key === loggedInUser)) return;
+      if (race.players.length >= 4) return alert('السباق مكتمل بـ 4 لاعبين!');
 
-      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-      const won = wins.some(c => xoState[c[0]] && xoState[c[0]] === xoState[c[1]] && xoState[c[0]] === xoState[c[2]]);
+      race.players.push({ key: loggedInUser, pos: 0, rank: null, reward: 0 });
+      race.lastRollText = `انضم ${familyData[loggedInUser].name} إلى السباق!`;
+      renderOnlineRace();
+      await saveData();
+    }
 
-      if (won) {
-        xoActive = false;
-        const winnerKey = (xoTurn === 'X') ? document.getElementById('playerX').value : document.getElementById('playerO').value;
-        const winnerName = familyData[winnerKey].name;
-        familyData[winnerKey].points += 5;
+    async function startOnlineRace() {
+      const race = familyData.onlineRace;
+      if (!race || race.host !== loggedInUser) return;
+      if (race.players.length < 2) return alert('يجب انضمام لاعبين على الأقل (2 إلى 4 أفراد) لبدء السباق!');
+      race.status = 'racing';
+      race.turnIndex = 0;
+      race.lastRollText = `انطلق السباق! دور: ${familyData[race.players[0].key].name}`;
+      renderOnlineRace();
+      await saveData();
+    }
+
+    async function rollOnlineRaceDice() {
+      const race = familyData.onlineRace;
+      if (!race || race.status !== 'racing') return;
+
+      const currentPlayerObj = race.players[race.turnIndex];
+      if (!currentPlayerObj || currentPlayerObj.key !== loggedInUser) return alert('ليس دورك الآن!');
+
+      const dice = Math.floor(Math.random() * 6) + 1;
+      currentPlayerObj.pos = Math.min(RACE_GOAL, currentPlayerObj.pos + dice);
+      const playerName = familyData[loggedInUser].name;
+
+      if (currentPlayerObj.pos >= RACE_GOAL && currentPlayerObj.rank === null) {
+        const finishedCount = race.players.filter(p => p.rank !== null).length;
+        const assignedRank = finishedCount + 1;
+        const pts = RACE_REWARDS[assignedRank - 1] || 5;
+        currentPlayerObj.rank = assignedRank;
+        currentPlayerObj.reward = pts;
+        familyData[loggedInUser].points += pts;
+        race.lastRollText = `🎲 رمى ${playerName} (${dice}) ووصل للنهاية في المركز #${assignedRank} (+${pts} نقطة)!`;
+      } else {
+        race.lastRollText = `🎲 رمى ${playerName} النرد وحصل على (${dice}) خطوات!`;
+      }
+
+      const unfinished = race.players.filter(p => p.rank === null);
+      if (unfinished.length <= 1) {
+        if (unfinished.length === 1) {
+          const lastPlayer = unfinished[0];
+          const lastRank = race.players.length;
+          const lastPts = RACE_REWARDS[lastRank - 1] || 5;
+          lastPlayer.rank = lastRank;
+          lastPlayer.reward = lastPts;
+          familyData[lastPlayer.key].points += lastPts;
+        }
+        race.status = 'finished';
+        race.lastRollText = '🏆 انتهى السباق وتم توزيع الجوائز على جميع المراكز!';
         renderDashboard();
-        document.getElementById('xoStatus').innerText = `🎉 مبروك! ${winnerName} (${xoTurn}) كسب +5 نقاط!`;
         await saveData();
         return;
       }
 
-      if (!xoState.includes('')) {
-        xoActive = false;
-        document.getElementById('xoStatus').innerText = "🤝 تعادل! العبوا جولة تانية";
+      let nextIdx = (race.turnIndex + 1) % race.players.length;
+      while (race.players[nextIdx].rank !== null) {
+        nextIdx = (nextIdx + 1) % race.players.length;
+      }
+      race.turnIndex = nextIdx;
+
+      renderOnlineRace();
+      await saveData();
+    }
+
+    async function cancelOnlineRace() {
+      familyData.onlineRace = null;
+      renderOnlineRace();
+      await saveData();
+    }
+
+    function renderOnlineRace() {
+      const arena = document.getElementById('raceArena');
+      if (!arena || !loggedInUser) return;
+      const race = familyData.onlineRace;
+
+      if (!race) {
+        arena.innerHTML = `
+          <p style="color:#94a3b8; font-size:13px; margin-bottom:12px;">لا يوجد سباق نشط حالياً. افتح غرفة سباق وادعُ أفراد العائلة (حتى 4 لاعبين):</p>
+          <button class="btn btn-blue" onclick="createOnlineRace()">إنشاء سباق عائلي جديد 🏁</button>
+        `;
         return;
       }
 
-      xoTurn = (xoTurn === 'X') ? 'O' : 'X';
-      document.getElementById('xoStatus').innerText = `دور اللاعب: ${xoTurn}`;
+      const players = race.players || [];
+      const isJoined = players.some(p => p.key === loggedInUser);
+      const isHost = (race.host === loggedInUser);
+
+      let controlsHTML = '';
+      if (race.status === 'waiting') {
+        controlsHTML = `
+          <div style="margin:10px 0; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            ${!isJoined && players.length < 4 ? `<button class="btn" onclick="joinOnlineRace()">انضمام للسباق 🙋‍♂️</button>` : ''}
+            ${isHost && players.length >= 2 ? `<button class="btn btn-blue" onclick="startOnlineRace()">بدء السباق الآن 🚀</button>` : ''}
+            ${isJoined ? `<button class="btn btn-gray" onclick="cancelOnlineRace()">إلغاء الغرفة</button>` : ''}
+          </div>
+        `;
+      } else if (race.status === 'racing') {
+        const activePlayer = players[race.turnIndex];
+        const isMyTurn = activePlayer && activePlayer.key === loggedInUser;
+        controlsHTML = `
+          <div style="margin:10px 0;">
+            ${isMyTurn
+              ? `<button class="btn" style="font-size:15px; padding:10px 20px;" onclick="rollOnlineRaceDice()">🎲 دورك الآن! ارمِ النرد</button>`
+              : `<span style="color:#d97706; font-weight:bold;">⏳ بانتظار رمية: ${activePlayer ? familyData[activePlayer.key].name : ''}...</span>`
+            }
+            ${isJoined ? `<div style="margin-top:8px;"><button class="btn btn-gray" style="padding:5px 10px; font-size:11px;" onclick="cancelOnlineRace()">إنهاء السباق</button></div>` : ''}
+          </div>
+        `;
+      } else if (race.status === 'finished') {
+        controlsHTML = `
+          <div style="margin:10px 0;">
+            <button class="btn btn-blue" onclick="cancelOnlineRace()">إغلاق وبدء سباق جديد 🔄</button>
+          </div>
+        `;
+      }
+
+      const lanesHTML = players.map(p => {
+        const pct = Math.min(100, Math.round((p.pos / RACE_GOAL) * 100));
+        const name = familyData[p.key] ? familyData[p.key].name : p.key;
+        const rankInfo = p.rank ? `<span class="rank-pill">المركز #${p.rank} (+${p.reward} نقطة)</span>` : `${p.pos} / ${RACE_GOAL}`;
+        return `
+          <div class="race-lane">
+            <div class="race-lane-header">
+              <span>🏃 ${name}</span>
+              <span>${rankInfo}</span>
+            </div>
+            <div class="race-bar-bg">
+              <div class="race-bar-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      arena.innerHTML = `
+        <div style="font-size:13px; font-weight:bold; color:#17365d; background:#eff6ff; padding:8px; border-radius:8px;">
+          ${race.lastRollText} (${players.length}/4 لاعبين)
+        </div>
+        <div class="race-track">${lanesHTML}</div>
+        ${controlsHTML}
+      `;
     }
 
-    function resetXO() {
-      xoState = Array(9).fill('');
-      xoTurn = 'X';
-      xoActive = true;
-      document.getElementById('xoStatus').innerText = "دور اللاعب: X";
-      renderXO();
+    // ==========================================
+    // 2. لعبة X-O أونلاين ضد بعض (+15 نقطة للفائز)
+    // ==========================================
+    function populateXOOpponents() {
+      const sel = document.getElementById('xoOpponentSelect');
+      if (!sel || !loggedInUser) return;
+      const opponents = allMembersKeys.filter(k => k !== loggedInUser);
+      sel.innerHTML = opponents.map(k => `<option value="${k}">تحدي: ${familyData[k].name}</option>`).join('');
     }
 
+    async function startOnlineXO() {
+      if (!loggedInUser) return;
+      const opponentKey = document.getElementById('xoOpponentSelect').value;
+      if (!opponentKey || opponentKey === loggedInUser) return;
+
+      if (familyData.onlineXO && familyData.onlineXO.status === 'playing') {
+        if (!confirm('توجد مباراة جارية حالياً، هل تريد إنهاؤها وبدء تحدي جديد؟')) return;
+      }
+
+      familyData.onlineXO = {
+        playerX: loggedInUser,
+        playerO: opponentKey,
+        board: Array(9).fill(''),
+        turn: 'X',
+        status: 'playing',
+        winner: null
+      };
+
+      pushNotificationToUsers(
+        [opponentKey],
+        "⚔️ تحدي X-O أونلاين!",
+        `يتحداك ${familyData[loggedInUser].name} في مباراة X-O الآن على +15 نقطة! ادخل صالة الألعاب!`
+      );
+
+      renderOnlineXO();
+      await saveData();
+    }
+
+    async function playOnlineXOMove(index) {
+      const game = familyData.onlineXO;
+      if (!game || game.status !== 'playing') return;
+
+      const expectedPlayer = (game.turn === 'X') ? game.playerX : game.playerO;
+      if (loggedInUser !== expectedPlayer) {
+        alert(`ليس دورك الآن! الدور الحالي للاعب: ${familyData[expectedPlayer].name}`);
+        return;
+      }
+
+      if (game.board[index] !== '') return;
+
+      game.board[index] = game.turn;
+
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      const won = wins.some(c => game.board[c[0]] && game.board[c[0]] === game.board[c[1]] && game.board[c[0]] === game.board[c[2]]);
+
+      if (won) {
+        game.status = 'finished';
+        game.winner = loggedInUser;
+        const loserKey = (loggedInUser === game.playerX) ? game.playerO : game.playerX;
+        familyData[loggedInUser].points += 15;
+
+        pushNotificationToUsers(
+          [loserKey],
+          "🏆 انتهت مباراة X-O",
+          `فاز ${familyData[loggedInUser].name} بالمباراة وحصل على +15 نقطة!`
+        );
+
+        renderDashboard();
+        await saveData();
+        return;
+      }
+
+      if (!game.board.includes('')) {
+        game.status = 'draw';
+        const otherKey = (loggedInUser === game.playerX) ? game.playerO : game.playerX;
+        pushNotificationToUsers(
+          [otherKey],
+          "🤝 تعادل في X-O",
+          `انتهت مباراتك مع ${familyData[loggedInUser].name} بالتعادل!`
+        );
+        renderOnlineXO();
+        await saveData();
+        return;
+      }
+
+      game.turn = (game.turn === 'X') ? 'O' : 'X';
+      renderOnlineXO();
+      await saveData();
+    }
+
+    async function cancelOnlineXO() {
+      familyData.onlineXO = null;
+      renderOnlineXO();
+      await saveData();
+    }
+
+    function renderOnlineXO() {
+      const arena = document.getElementById('xoLiveArena');
+      if (!arena || !loggedInUser) return;
+      const game = familyData.onlineXO;
+
+      if (!game) {
+        arena.innerHTML = `<p style="color:#94a3b8; font-size:13px; padding:15px;">لا توجد مباراة نشطة حالياً. اختر أحد أفراد العائلة واضغط "إرسال تحدي أونلاين".</p>`;
+        return;
+      }
+
+      const nameX = familyData[game.playerX] ? familyData[game.playerX].name : game.playerX;
+      const nameO = familyData[game.playerO] ? familyData[game.playerO].name : game.playerO;
+      const isParticipant = (loggedInUser === game.playerX || loggedInUser === game.playerO);
+      const expectedPlayer = (game.turn === 'X') ? game.playerX : game.playerO;
+      const isMyTurn = (game.status === 'playing' && loggedInUser === expectedPlayer);
+
+      let statusHTML = '';
+      if (game.status === 'playing') {
+        if (isMyTurn) {
+          statusHTML = `<span style="color:#16a34a; font-weight:bold;">🟢 دورك الآن للعب (${game.turn})!</span>`;
+        } else {
+          statusHTML = `<span style="color:#d97706; font-weight:bold;">⏳ بانتظار حركة: ${familyData[expectedPlayer].name} (${game.turn})...</span>`;
+        }
+      } else if (game.status === 'finished') {
+        const winnerName = familyData[game.winner] ? familyData[game.winner].name : game.winner;
+        statusHTML = `<span style="color:#16a34a; font-weight:bold;">🎉 مبروك! فاز ${winnerName} وحصل على +15 نقطة!</span>`;
+      } else if (game.status === 'draw') {
+        statusHTML = `<span style="color:#2563eb; font-weight:bold;">🤝 انتهت المباراة بالتعادل!</span>`;
+      }
+
+      const boardHTML = (game.board || Array(9).fill('')).map((val, i) => {
+        const canClick = isMyTurn && val === '';
+        return `<div class="xo-cell ${canClick ? '' : 'disabled-cell'}" onclick="${canClick ? `playOnlineXOMove(${i})` : ''}">${val}</div>`;
+      }).join('');
+
+      arena.innerHTML = `
+        <div class="xo-players-banner">
+          <div>❌ <strong>${nameX}</strong> &nbsp; ضد &nbsp; ⭕ <strong>${nameO}</strong></div>
+          <div style="margin-top:6px;">${statusHTML}</div>
+        </div>
+        <div class="xo-board">${boardHTML}</div>
+        ${isParticipant ? `<button class="btn btn-gray" onclick="cancelOnlineXO()">إنهاء / مسح اللوحة 🔄</button>` : ''}
+      `;
+    }
+
+    // ==========================================
+    // 3. تحدي الرياضيات المتدرج
+    // ==========================================
     let currentMathResult = 27;
     function generateMath() {
-      const a = Math.floor(Math.random() * 25) + 5;
-      const b = Math.floor(Math.random() * 25) + 5;
-      currentMathResult = a + b;
-      document.getElementById('mathQuestion').innerText = `${a} + ${b} = ؟`;
+      const level = parseInt(document.getElementById('mathDifficulty').value) || 5;
+      const qBox = document.getElementById('mathQuestion');
+
+      if (level === 5) {
+        const isAdd = Math.random() > 0.4;
+        const a = Math.floor(Math.random() * 25) + 5;
+        const b = Math.floor(Math.random() * 20) + 2;
+        if (isAdd) {
+          currentMathResult = a + b;
+          qBox.innerText = `${a} + ${b} = ?`;
+        } else {
+          const max = Math.max(a, b) + 10;
+          const min = Math.min(a, b);
+          currentMathResult = max - min;
+          qBox.innerText = `${max} - ${min} = ?`;
+        }
+      } else if (level === 10) {
+        const isMul = Math.random() > 0.35;
+        if (isMul) {
+          const a = Math.floor(Math.random() * 11) + 2;
+          const b = Math.floor(Math.random() * 11) + 2;
+          currentMathResult = a * b;
+          qBox.innerText = `${a} × ${b} = ?`;
+        } else {
+          const b = Math.floor(Math.random() * 10) + 2;
+          const ans = Math.floor(Math.random() * 10) + 2;
+          currentMathResult = ans;
+          qBox.innerText = `${b * ans} ÷ ${b} = ?`;
+        }
+      } else if (level === 15) {
+        const a = Math.floor(Math.random() * 10) + 3;
+        const b = Math.floor(Math.random() * 9) + 2;
+        const c = Math.floor(Math.random() * 20) + 5;
+        currentMathResult = (a * b) + c;
+        qBox.innerText = `(${a} × ${b}) + ${c} = ?`;
+      } else {
+        const a = Math.floor(Math.random() * 12) + 4;
+        const b = Math.floor(Math.random() * 10) + 3;
+        const c = Math.floor(Math.random() * 8) + 2;
+        currentMathResult = (a * b) - (c * 2);
+        qBox.innerText = `(${a} × ${b}) - (${c} × 2) = ?`;
+      }
     }
 
     async function checkMathAnswer() {
       const ans = parseInt(document.getElementById('mathAnswer').value);
+      const reward = parseInt(document.getElementById('mathDifficulty').value) || 5;
       const fb = document.getElementById('mathFeedback');
 
       if (ans === currentMathResult) {
-        familyData[loggedInUser].points += 3;
+        familyData[loggedInUser].points += reward;
         renderDashboard();
         fb.style.color = '#16a34a';
-        fb.innerText = `🎉 إجابة صحيحة! تم إضافة +3 نقاط لحساب ${familyData[loggedInUser].name}`;
+        fb.innerText = `🎉 إجابة صحيحة! تم إضافة +${reward} نقاط لحساب ${familyData[loggedInUser].name}`;
         document.getElementById('mathAnswer').value = '';
         generateMath();
         await saveData();
       } else {
         fb.style.color = '#dc2626';
         fb.innerText = '❌ إجابة خطأ، حاول تاني!';
+      }
+    }
+
+    // ==========================================
+    // 4. تخمين الرقم السري المتدرج
+    // ==========================================
+    let secretNumber = 10;
+    let guessAttemptsLeft = 5;
+    let guessGameOver = false;
+
+    function resetGuessGame() {
+      const level = parseInt(document.getElementById('guessDifficulty').value) || 5;
+      const maxNum = level === 5 ? 20 : level === 10 ? 50 : 100;
+      guessAttemptsLeft = level === 5 ? 5 : level === 10 ? 6 : 7;
+      secretNumber = Math.floor(Math.random() * maxNum) + 1;
+      guessGameOver = false;
+
+      document.getElementById('guessInput').value = '';
+      document.getElementById('guessInput').max = maxNum;
+      document.getElementById('guessHintBox').style.background = '#fef3c7';
+      document.getElementById('guessHintBox').innerText = `خمن رقماً بين 1 و ${maxNum} | متبقي ${guessAttemptsLeft} محاولات 🎯`;
+      document.getElementById('guessFeedback').innerText = '';
+    }
+
+    async function checkGuessNumber() {
+      if (guessGameOver) return alert('انتهت الجولة! اضغط "جولة جديدة" للعب مرة أخرى.');
+      const level = parseInt(document.getElementById('guessDifficulty').value) || 5;
+      const maxNum = level === 5 ? 20 : level === 10 ? 50 : 100;
+      const val = parseInt(document.getElementById('guessInput').value);
+      const hintBox = document.getElementById('guessHintBox');
+      const fb = document.getElementById('guessFeedback');
+
+      if (isNaN(val) || val < 1 || val > maxNum) return alert(`اكتب رقماً صحيحاً بين 1 و ${maxNum}!`);
+
+      if (val === secretNumber) {
+        guessGameOver = true;
+        familyData[loggedInUser].points += level;
+        renderDashboard();
+        hintBox.style.background = '#dcfce7';
+        hintBox.innerText = `🎉 عبقري! الرقم السري هو ${secretNumber}`;
+        fb.style.color = '#16a34a';
+        fb.innerText = `مبروك! ربحت +${level} نقاط وأضيفت لحساب ${familyData[loggedInUser].name}!`;
+        await saveData();
+        return;
+      }
+
+      guessAttemptsLeft--;
+      if (guessAttemptsLeft <= 0) {
+        guessGameOver = true;
+        hintBox.style.background = '#fee2e2';
+        hintBox.innerText = `❌ انتهت المحاولات! الرقم كان ${secretNumber}`;
+        fb.style.color = '#dc2626';
+        fb.innerText = 'حظ أوفر! اضغط "جولة جديدة" وحاول تاني.';
+      } else {
+        const direction = val < secretNumber ? 'أكبر من ' + val + ' ⬆️' : 'أصغر من ' + val + ' ⬇️';
+        hintBox.innerText = `الرقم السري ${direction} | متبقي ${guessAttemptsLeft} محاولات`;
+        fb.style.color = '#d97706';
+        fb.innerText = 'محاولة قريبة، جرب رقماً آخر!';
+      }
+      document.getElementById('guessInput').value = '';
+    }
+
+    // ==========================================
+    // 5. تحدي الذاكرة والألوان
+    // ==========================================
+    let simonSequence = [];
+    let simonPlayerStep = 0;
+    let simonLevel = 1;
+    let simonAcceptingInput = false;
+
+    function getSimonReward(lvl) {
+      if (lvl <= 2) return 5;
+      if (lvl <= 4) return 10;
+      if (lvl <= 6) return 15;
+      return 20;
+    }
+
+    function flashPad(padIndex) {
+      const pad = document.getElementById(`pad-${padIndex}`);
+      if (!pad) return;
+      pad.classList.add('active-flash');
+      playNotificationSound();
+      setTimeout(() => pad.classList.remove('active-flash'), 350);
+    }
+
+    function playSimonSequence() {
+      simonAcceptingInput = false;
+      simonPlayerStep = 0;
+      const reward = getSimonReward(simonLevel);
+      document.getElementById('simonStatus').innerText = `👀 ركز في الألوان... المستوى ${simonLevel} (الجائزة: +${reward} نقاط)`;
+
+      let i = 0;
+      const interval = setInterval(() => {
+        flashPad(simonSequence[i]);
+        i++;
+        if (i >= simonSequence.length) {
+          clearInterval(interval);
+          setTimeout(() => {
+            simonAcceptingInput = true;
+            document.getElementById('simonStatus').innerText = `🟢 دورك الآن! كرر نفس الترتيب (المستوى ${simonLevel})`;
+          }, 450);
+        }
+      }, 650);
+    }
+
+    function startSimonGame() {
+      simonSequence = [Math.floor(Math.random() * 4)];
+      simonLevel = 1;
+      document.getElementById('simonStartBtn').innerText = 'إعادة البدء 🔄';
+      playSimonSequence();
+    }
+
+    async function handleSimonClick(padIndex) {
+      if (!simonAcceptingInput) return;
+      flashPad(padIndex);
+
+      if (padIndex !== simonSequence[simonPlayerStep]) {
+        simonAcceptingInput = false;
+        document.getElementById('simonStatus').innerText = `❌ ترتيب خاطئ عند المستوى ${simonLevel}! اضغط "إعادة البدء" للمحاولة.`;
+        return;
+      }
+
+      simonPlayerStep++;
+      if (simonPlayerStep >= simonSequence.length) {
+        simonAcceptingInput = false;
+        const earned = getSimonReward(simonLevel);
+        familyData[loggedInUser].points += earned;
+        renderDashboard();
+        showToast("🎨 أحسنت!", `اجتزت المستوى ${simonLevel} وحصلت على +${earned} نقاط!`);
+        await saveData();
+
+        simonLevel++;
+        simonSequence.push(Math.floor(Math.random() * 4));
+        setTimeout(() => playSimonSequence(), 1000);
+      }
+    }
+
+    // ==========================================
+    // 6. لعبة حجر ورقة مقص
+    // ==========================================
+    async function playRPS(userChoice) {
+      const choices = ['rock', 'paper', 'scissors'];
+      const labels = { rock: '✊ حجر', paper: '✋ ورقة', scissors: '✌️ مقص' };
+      const botChoice = choices[Math.floor(Math.random() * 3)];
+      const resBox = document.getElementById('rpsResultBox');
+
+      if (userChoice === botChoice) {
+        resBox.style.background = '#fef3c7';
+        resBox.style.color = '#92400e';
+        resBox.innerText = `اخترت (${labels[userChoice]}) والكمبيوتر (${labels[botChoice]}) — 🤝 تعادل!`;
+        return;
+      }
+
+      const userWins =
+        (userChoice === 'rock' && botChoice === 'scissors') ||
+        (userChoice === 'paper' && botChoice === 'rock') ||
+        (userChoice === 'scissors' && botChoice === 'paper');
+
+      if (userWins) {
+        familyData[loggedInUser].points += 5;
+        renderDashboard();
+        resBox.style.background = '#dcfce7';
+        resBox.style.color = '#166534';
+        resBox.innerText = `🎉 فزت! (${labels[userChoice]} يهزم ${labels[botChoice]}) — تم إضافة +5 نقاط لحسابك!`;
+        await saveData();
+      } else {
+        resBox.style.background = '#fee2e2';
+        resBox.style.color = '#991b1b';
+        resBox.innerText = `😅 خسرت هذه الجولة (${labels[botChoice]} يهزم ${labels[userChoice]}) — حاول تاني!`;
       }
     }
 
@@ -1007,26 +3082,35 @@
       const titleInput = document.getElementById('newTaskTitle');
       const targetUser = document.getElementById('targetUser').value;
       const reward = parseInt(document.getElementById('taskPoints').value);
-      if (titleInput.value.trim() === '') return alert('اكتب اسم المهمة الأول!');
+      const taskTitle = titleInput.value.trim();
+      if (taskTitle === '') return alert('اكتب اسم المهمة الأول!');
 
       if (!familyData[targetUser].tasks) familyData[targetUser].tasks = [];
       familyData[targetUser].tasks.push({
         id: Date.now(),
-        title: titleInput.value.trim(),
+        title: taskTitle,
         reward: reward,
         status: 'todo',
         proofText: '',
         proofImg: null,
         rejected: false
       });
+
+      if (targetUser !== loggedInUser) {
+        pushNotificationToUsers(
+          [targetUser],
+          "📌 مهمة جديدة من أ. أيمن!",
+          `عندك مهمة جديدة: "${taskTitle}" (+${reward} نقاط) — لازم تخلصها!`
+        );
+      }
+
       titleInput.value = '';
       renderDashboard();
       await saveData();
     });
 
-    // بدء التشغيل والمزامنة التلقائية كل 3 ثواني
-    renderXO();
     generateMath();
+    resetGuessGame();
     loadFromCloud(true).then(() => {
       if (loggedInUser) showApp();
     });
