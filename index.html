@@ -200,10 +200,10 @@
         <div>
           <h1>🏠 العائلة السعيدة</h1>
           <span id="welcomeMsg" style="font-size:12px; opacity:0.9;">Welcome ❤️</span>
-          <span id="syncIndicator" class="sync-status">🟢 البوينتات محفوظة • جميع الألعاب = 1 نقطة</span>
+          <span id="syncIndicator" class="sync-status">🟢 مراجع ومحدث • جميع الألعاب = 1 نقطة</span>
         </div>
         <div class="user-badge-bar">
-          <button class="notif-bell-btn" onclick="requestNativeNotifications()" title="تفعيل إشعارات الموبايل">📲 إشعارات</button>
+          <button class="notif-bell-btn" onclick="requestNativeNotifications(false)" title="تفعيل إشعارات الموبايل">📲 إشعارات</button>
           <button class="notif-bell-btn" id="notifBellBtn" onclick="toggleNotifDropdown()">
             🔔
             <span class="notif-badge" id="notifBadge">0</span>
@@ -853,10 +853,10 @@
           <div class="sync-box-card">
             <h4 style="color:#17365d; margin-bottom:6px;">🔄 مزامنة المهام والبيانات بين جهاز والدك وجهازك</h4>
             <p style="font-size:12px; color:#475569; margin-bottom:8px;">
-              إذا كان جهاز والدك وجهازك منفصلين دون سيرفر مشترك، انسخ كود المزامنة من جهاز والدك والصقه هنا على جهازك لتظهر جميع المهام فوراً:
+              انسخ كود المزامنة من جهاز والدك والصقه هنا على جهازك لتظهر جميع المهام والشات والتنبيهات فوراً:
             </p>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <button class="btn btn-purple" onclick="generateSyncCode()">توليد كود مزامنة المهام 📋</button>
+              <button class="btn btn-purple" onclick="generateSyncCode()">توليد كود مزامنة 📋</button>
               <button class="btn" onclick="applySyncCode()">تطبيق كود المزامنة 📥</button>
             </div>
             <textarea id="syncCodeArea" rows="3" style="width:100%;" placeholder="سيظهر هنا كود المزامنة أو الصق الكود القادم من جهاز والدك..."></textarea>
@@ -1005,6 +1005,14 @@
       return Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id));
     }
 
+    function mergeChatSafely(listA, listB) {
+      const map = new Map();
+      [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])].forEach((m) => {
+        if (m && m.id !== undefined) map.set(m.id, m);
+      });
+      return Array.from(map.values()).sort((a, b) => Number(a.id) - Number(b.id));
+    }
+
     function mergePointsSafely(storedPts, appPts) {
       const result = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
       Object.keys(USERS_INFO).forEach((uid) => {
@@ -1028,10 +1036,12 @@
         if (rawApp) {
           parsedApp = JSON.parse(rawApp);
           const mergedTasks = mergeTasksSafely(state.tasks, parsedApp?.tasks);
+          const mergedChat = mergeChatSafely(state.chat, parsedApp?.chat);
           state = {
             ...state,
             ...parsedApp,
             tasks: mergedTasks,
+            chat: mergedChat,
             passwords: { ...state.passwords, ...(parsedApp?.passwords || {}) },
             notifications: { ...state.notifications, ...(parsedApp?.notifications || {}) },
             onlineXO: { ...state.onlineXO, ...(parsedApp?.onlineXO || {}) }
@@ -1253,17 +1263,14 @@
       try {
         const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
         state.tasks = mergeTasksSafely(state.tasks, decoded.tasks);
+        state.chat = mergeChatSafely(state.chat, decoded.chat);
         state.points = mergePointsSafely(state.points, decoded.points);
         if (Array.isArray(decoded.claims)) {
           const cMap = new Map([...state.claims, ...decoded.claims].map((x) => [x.id, x]));
           state.claims = Array.from(cMap.values());
         }
-        if (Array.isArray(decoded.chat)) {
-          const mMap = new Map([...state.chat, ...decoded.chat].map((x) => [x.id, x]));
-          state.chat = Array.from(mMap.values());
-        }
         saveState();
-        document.getElementById("syncCodeFeedback").textContent = "✅ تم تطبيق المزامنة وتحديث جميع المهام بنجاح!";
+        document.getElementById("syncCodeFeedback").textContent = "✅ تم تطبيق المزامنة وتحديث جميع المهام والشات بنجاح!";
       } catch (e) {
         alert("كود المزامنة غير صالح.");
       }
@@ -1315,7 +1322,7 @@
       if (msgs.length > 0) {
         const latest = msgs[msgs.length - 1];
         if (latest.sender !== currentUser) {
-          showTopBanner(`رسالة من ${USERS_INFO[latest.sender].name}`, latest.text || "مرفق صورة", !!latest.urgent);
+          showTopBanner(`رسالة من ${USERS_INFO[latest.sender]?.name || latest.sender}`, latest.text || "مرفق صورة", !!latest.urgent);
         }
       }
     }
@@ -1348,14 +1355,15 @@
     async function startFamilyCall(withVideo) {
       const targetId = document.getElementById("callTargetSelect").value;
       const targetName = USERS_INFO[targetId]?.name || "العائلة";
-      state.chat.push({
+      const callMsg = {
         id: Date.now(),
         sender: currentUser,
-        text: `${withVideo ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية"} بدأها ${USERS_INFO[currentUser].name} مع ${targetName}`,
+        text: `${withVideo ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية"} بدأها ${USERS_INFO[currentUser]?.name || currentUser} مع ${targetName}`,
         callInvite: true,
         time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-      });
-      pushNotification(targetId, `${withVideo ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية"} من ${USERS_INFO[currentUser].name}`);
+      };
+      state.chat = mergeChatSafely(state.chat, [callMsg]);
+      pushNotification(targetId, `${withVideo ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية"} من ${USERS_INFO[currentUser]?.name || currentUser}`);
 
       document.getElementById("callModalTitle").textContent = `${withVideo ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية"} مع ${targetName}`;
       document.getElementById("callModal").style.display = "flex";
@@ -1391,6 +1399,7 @@
       document.getElementById(tabId).classList.add("active");
       if (btnEl) btnEl.classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (tabId === "chatTab") renderAll();
     }
 
     function openSubSection(tabId) {
@@ -1513,31 +1522,53 @@
     }
 
     function sendChatMessage() {
+      if (!currentUser) return;
       const inp = document.getElementById("chatMessageInput");
       const text = inp.value.trim();
       if (!text) return;
-      state.chat.push({ id: Date.now(), sender: currentUser, text, time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) });
+      const msgObj = {
+        id: Date.now() + Math.floor(Math.random() * 100),
+        sender: currentUser,
+        text,
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      };
+      state.chat = mergeChatSafely(state.chat, [msgObj]);
       inp.value = "";
-      pushNotification("all", `${USERS_INFO[currentUser].name}: ${text}`);
+      pushNotification("all", `${USERS_INFO[currentUser]?.name || currentUser}: ${text}`);
       saveState();
     }
 
     function sendUrgentFamilyCall() {
-      state.chat.push({ id: Date.now(), sender: currentUser, text: `🚨 نداء عاجل من ${USERS_INFO[currentUser].name} للجميع!`, urgent: true, time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) });
-      pushNotification("all", `🚨 نداء عاجل من ${USERS_INFO[currentUser].name}!`, true);
+      if (!currentUser) return;
+      const urgentObj = {
+        id: Date.now() + Math.floor(Math.random() * 100),
+        sender: currentUser,
+        text: `🚨 نداء عاجل من ${USERS_INFO[currentUser]?.name || currentUser} للجميع!`,
+        urgent: true,
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      };
+      state.chat = mergeChatSafely(state.chat, [urgentObj]);
+      pushNotification("all", `🚨 نداء عاجل من ${USERS_INFO[currentUser]?.name || currentUser}!`, true);
       saveState();
     }
 
     function sendChatImage(input) {
       const file = input.files[0];
-      if (!file) return;
+      if (!file || !currentUser) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        state.chat.push({ id: Date.now(), sender: currentUser, image: e.target.result, time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) });
-        pushNotification("all", `📷 أرسل ${USERS_INFO[currentUser].name} صورة`);
+        const imgObj = {
+          id: Date.now() + Math.floor(Math.random() * 100),
+          sender: currentUser,
+          image: e.target.result,
+          time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+        };
+        state.chat = mergeChatSafely(state.chat, [imgObj]);
+        pushNotification("all", `📷 أرسل ${USERS_INFO[currentUser]?.name || currentUser} صورة`);
         saveState();
       };
       reader.readAsDataURL(file);
+      input.value = "";
     }
 
     function addShoppingItem() {
@@ -1662,9 +1693,6 @@
       saveState();
     }
 
-    // ==========================================
-    // 100 سؤال متنوع ومختلف تماماً لصح أم خطأ — بدون تكرار حتى انتهاء الـ 100 سؤال
-    // ==========================================
     const TF_RAW_QUESTIONS = [
       ["الشمس نجم وليست كوكباً؟", true],
       ["الماء يغلي عند 100 درجة مئوية في الظروف العادية؟", true],
@@ -1851,9 +1879,6 @@
       nextTFGame();
     }
 
-    // ==========================================
-    // باقي الألعاب (60 سؤالاً + شارع الاختلاف + X-O أونلاين + باقي الألعاب) — كلها 1 نقطة
-    // ==========================================
     const QUESTION_BANK_60 = [
       { q: "ما هي أكبر قارة من حيث المساحة؟", opts: ["آسيا", "أفريقيا", "أوروبا", "أمريكا الشمالية"], ans: 0, lvl: 1 },
       { q: "كم عدد كواكب المجموعة الشمسية؟", opts: ["7", "8", "9", "10"], ans: 1, lvl: 1 },
@@ -2574,7 +2599,7 @@
       const chatBox = document.getElementById("familyChatBox");
       chatBox.innerHTML = state.chat.map((m) => `
         <div class="chat-msg ${m.urgent ? "urgent-call" : (m.callInvite ? "call-invite" : (m.sender === currentUser ? "mine" : ""))}">
-          <div class="chat-meta">${USERS_INFO[m.sender].name} • ${m.time}</div>
+          <div class="chat-meta">${USERS_INFO[m.sender]?.name || m.sender} • ${m.time || ""}</div>
           ${m.text ? `<div>${m.text}</div>` : ""}
           ${m.image ? `<img src="${m.image}" style="max-width:200px; border-radius:8px; margin-top:5px;" onclick="document.getElementById('modalImg').src=this.src; document.getElementById('imageModal').style.display='flex';">` : ""}
         </div>
