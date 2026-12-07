@@ -1,0 +1,19 @@
+{
+  "name": "العائلة السعيدة",
+  "short_name": "العائلة السعيدة",
+  "description": "تطبيق العائلة السعيدة للمهام والمكافآت والتواصل العائلي",
+  "start_url": "/family-hub/",
+  "scope": "/family-hub/",
+  "display": "standalone",
+  "background_color": "#17365d",
+  "theme_color": "#17365d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/619/619153.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
