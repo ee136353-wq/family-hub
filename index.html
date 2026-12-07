@@ -53,9 +53,9 @@
     .b-nav-item.active::before { content: ""; position: absolute; top: 0; width: 36px; height: 3px; background: #2563eb; border-radius: 0 0 4px 4px; }
     .b-nav-badge { position: absolute; top: 6px; right: 24%; background: #ef4444; color: white; font-size: 10px; padding: 1px 5px; border-radius: 999px; display: none; }
 
-    .more-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .more-tile { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 15px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: right; }
-    .more-tile-icon { font-size: 24px; width: 42px; height: 42px; background: #eff6ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .more-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .more-tile { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: right; }
+    .more-tile-icon { font-size: 22px; width: 42px; height: 42px; background: #eff6ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .more-tile-title { font-weight: bold; font-size: 14px; color: #17365d; display: block; }
     .more-tile-sub { font-size: 11px; color: #64748b; }
 
@@ -68,7 +68,7 @@
     .wa-msg-text { font-size: 13px; color: #1e293b; line-height: 1.4; }
     @keyframes dropDownBanner { from { transform: translateY(-120%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-    main { max-width: 1040px; margin: 16px auto; padding: 0 12px; }
+    main { max-width: 1060px; margin: 16px auto; padding: 0 12px; }
     .tab-section { display: none; }
     .tab-section.active { display: block; }
 
@@ -135,11 +135,11 @@
     .budget-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     .budget-table th, .budget-table td { padding: 10px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
 
-    /* صالة الألعاب المتكاملة (18 لعبة) */
-    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 15px; }
+    /* صالة الألعاب المتكاملة */
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 15px; }
     .game-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
     .game-card h4 { color: #17365d; margin-bottom: 6px; font-size: 15px; }
-    .level-pill { display: inline-block; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: bold; padding: 2px 9px; border-radius: 12px; margin-bottom: 8px; }
+    .level-pill { display: inline-block; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
     .xo-board { display: grid; grid-template-columns: repeat(3, 72px); gap: 7px; justify-content: center; margin: 10px auto; }
     .xo-cell { width: 72px; height: 72px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; font-size: 26px; font-weight: bold; color: #17365d; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .simon-grid { display: grid; grid-template-columns: repeat(2, 82px); gap: 9px; justify-content: center; margin: 10px auto; }
@@ -151,14 +151,12 @@
     .pad-3 { background: #eab308; }
     .reaction-box { border-radius: 14px; padding: 22px 12px; text-align: center; color: white; font-weight: bold; font-size: 15px; cursor: pointer; user-select: none; margin: 8px 0; }
 
-    /* لعبة طلع الاختلاف بين الصورتين */
-    .spot-diff-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-    .spot-scene-box { background: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 12px; padding: 12px; }
-    .spot-scene-title { font-size: 11px; font-weight: bold; color: #0369a1; margin-bottom: 6px; }
-    .spot-items-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .spot-token { font-size: 24px; padding: 6px 8px; border-radius: 10px; background: white; border: 1px solid #bae6fd; cursor: pointer; transition: 0.15s; }
-    .spot-token:hover { transform: scale(1.08); background: #fef08a; }
-    .spot-token.found-diff { background: #dcfce7; border-color: #22c55e; }
+    /* مشهد الشارع للعبة طلع الاختلاف */
+    .street-diff-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0; }
+    .street-scene-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 8px; }
+    .street-scene-label { font-size: 12px; font-weight: bold; color: #17365d; margin-bottom: 6px; }
+    .quiz-opt-btn { display: block; width: 100%; text-align: right; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; padding: 8px 12px; border-radius: 10px; margin-bottom: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    .quiz-opt-btn:hover { background: #eff6ff; border-color: #2563eb; }
 
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 4000; padding: 15px; }
     .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
@@ -229,7 +227,7 @@
       <!-- 1. قسم المهام -->
       <div id="tasksTab" class="tab-section active">
         <div class="box admin-panel" id="adminPanel" style="display: none;">
-          <h3>👑 لوحة تحكم الأب (إضافة مهمة + تصفير نهائي لمرة واحدة)</h3>
+          <h3>👑 لوحة تحكم الأب (إضافة مهمة + تصفير البوينتات)</h3>
           <div class="form-row">
             <select id="taskCategoryType">
               <option value="task">✅ مهمة عادية</option>
@@ -254,10 +252,10 @@
           </div>
           <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span style="font-size:12px; color:#1e3a8a; font-weight:bold;">
-              🔒 الأرصدة محفوظة ولا تتصفر مع التحديثات. استخدم التصفير اليدوي لمرة واحدة فقط إن أردت:
+              🔒 الأرصدة محفوظة ولا تتصفر مع التحديثات. لتصفير البوينتات فقط دون المساس بالفلوس المحوّلة:
             </span>
-            <button class="btn btn-red" type="button" onclick="resetEverythingOnceForFreshStart()">
-              🔄 تصفير نهائي لمرة واحدة
+            <button class="btn btn-red" type="button" onclick="resetPointsOnly()">
+              🔄 تصفير البوينتات الآن
             </button>
           </div>
         </div>
@@ -390,16 +388,51 @@
         </div>
       </div>
 
-      <!-- 5. قسم المزيد -->
+      <!-- 5. قسم المزيد (ترفيه + ألعاب + خدمات العائلة) -->
       <div id="moreTab" class="tab-section">
         <div class="box">
-          <h3>📱 جميع أقسام وألعاب العائلة</h3>
+          <h3>📱 مركز العائلة الشامل (ترفيه، ألعاب، رحلات، وخدمات)</h3>
           <div class="more-menu-grid">
             <div class="more-tile" onclick="openSubSection('gamesTab')">
               <div class="more-tile-icon" style="background:#f3e8ff;">🎮</div>
               <div>
                 <span class="more-tile-title">صالة الألعاب (18 لعبة)</span>
-                <span class="more-tile-sub">مستويات + أونلاين + طلع الاختلاف</span>
+                <span class="more-tile-sub">60 سؤال + شارع الاختلاف + مستويات</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('memoriesTab')">
+              <div class="more-tile-icon" style="background:#fef3c7;">📸</div>
+              <div>
+                <span class="more-tile-title">رحلات وذكريات العائلة</span>
+                <span class="more-tile-sub">خروجات، رحلات، ولحظات لا تُنسى</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('menuVoteTab')">
+              <div class="more-tile-icon" style="background:#dcfce7;">🍽️</div>
+              <div>
+                <span class="more-tile-title">منيو البيت والتصويت</span>
+                <span class="more-tile-sub">أكلات الأسبوع والتصويت عليها</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('weeklyChallengeTab')">
+              <div class="more-tile-icon" style="background:#e0f2fe;">🏅</div>
+              <div>
+                <span class="more-tile-title">تحدي الأسبوع العائلي</span>
+                <span class="more-tile-sub">تحدٍ جماعي وحماسي للعائلة</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('watchlistTab')">
+              <div class="more-tile-icon" style="background:#fce7f3;">🎬</div>
+              <div>
+                <span class="more-tile-title">بنك الأفلام والسهرات</span>
+                <span class="more-tile-sub">ترشيحات أفلام ومشاهدات العائلة</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('emergencyTab')">
+              <div class="more-tile-icon" style="background:#fee2e2;">🚑</div>
+              <div>
+                <span class="more-tile-title">دفتر الطوارئ والمهمات</span>
+                <span class="more-tile-sub">أرقام طوارئ، صيانة، وملاحظات</span>
               </div>
             </div>
             <div class="more-tile" onclick="openSubSection('shoppingTab')">
@@ -448,11 +481,11 @@
         </div>
       </div>
 
-      <!-- صالة الألعاب المتكاملة (18 لعبة بالمستويات) -->
+      <!-- صالة الألعاب المطورة -->
       <div id="gamesTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" style="margin-bottom:12px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>🎮 صالة ألعاب العائلة (18 لعبة + مستويات متدرجة + أونلاين)</h3>
+          <h3>🎮 صالة ألعاب العائلة المطورة (18 لعبة • 60 سؤالاً • مشهد شارع بمستويات)</h3>
 
           <!-- تحدي أونلاين جماعي -->
           <div class="game-card" style="margin-bottom:15px; background:#eff6ff; border-color:#93c5fd;">
@@ -466,42 +499,59 @@
           </div>
 
           <div class="games-grid">
-            <!-- 1. طلع الاختلاف بين الصورتين -->
+            <!-- 1. بنك الأسئلة الضخم (60 سؤالاً متنوعاً) -->
             <div class="game-card" style="grid-column: 1 / -1;">
-              <h4>🔍 1. لعبة «طلع الاختلاف بين الصورتين» (+20 بوينت)</h4>
-              <span class="level-pill" id="spotDiffLevelPill">المستوى 1 • باقي 3 اختلافات</span>
-              <div class="spot-diff-pair">
-                <div class="spot-scene-box">
-                  <div class="spot-scene-title">الصورة الأولى (الأصلية)</div>
-                  <div class="spot-items-row" id="spotLeftScene"></div>
-                </div>
-                <div class="spot-scene-box" style="background:#fdf2f8; border-color:#f9a8d4;">
-                  <div class="spot-scene-title" style="color:#be185d;">الصورة الثانية (اضغط على الاختلاف!)</div>
-                  <div class="spot-items-row" id="spotRightScene"></div>
-                </div>
+              <h4>🧠 1. بنك الأسئلة والمعلومات العائلية الضخم (60 سؤالاً متجدداً)</h4>
+              <span class="level-pill" id="quizBankMetaPill">سؤال 1 من 60 • المستوى 1 (+15 بوينت)</span>
+              <p id="quizBankQuestionText" style="font-size:16px; font-weight:bold; color:#17365d; background:#f0f9ff; padding:12px; border-radius:12px; margin:8px 0;"></p>
+              <div id="quizBankOptionsBox" style="max-width:520px; margin:0 auto;"></div>
+              <div style="margin-top:8px;">
+                <button class="btn btn-gray" style="padding:6px 12px; font-size:12px;" onclick="renderQuizBankQuestion()">سؤال آخر 🔄</button>
               </div>
-              <button class="btn btn-purple" onclick="initSpotDiffGame()">جولة اختلافات جديدة 🔄</button>
-              <p id="spotDiffMsg" style="font-size:13px; font-weight:bold; margin-top:6px;"></p>
+              <p id="quizBankMsg" style="font-size:13px; font-weight:bold; margin-top:6px;"></p>
             </div>
 
-            <!-- 2. X-O -->
+            <!-- 2. طلع الاختلاف بمشهد شارع ومستويات متصاعدة -->
+            <div class="game-card" style="grid-column: 1 / -1;">
+              <h4>🏙️ 2. لعبة «طلع الاختلاف» في الشارع (مستويات متصاعدة)</h4>
+              <span class="level-pill" id="streetDiffPill">المستوى 1: الشارع الصباحي • باقي 4 اختلافات (+25 بوينت)</span>
+              <div class="street-diff-pair">
+                <div class="street-scene-box">
+                  <div class="street-scene-label">المشهد الأول (الأصلي)</div>
+                  <div id="streetLeftContainer"></div>
+                </div>
+                <div class="street-scene-box" style="border-color:#93c5fd;">
+                  <div class="street-scene-label">المشهد الثاني (اضغط على الاختلاف في الشارع!)</div>
+                  <div id="streetRightContainer"></div>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                <button class="btn btn-purple" onclick="switchStreetLevel(1)">المستوى 1 (الصباح)</button>
+                <button class="btn btn-blue" onclick="switchStreetLevel(2)">المستوى 2 (السوق والزحام)</button>
+                <button class="btn btn-gray" onclick="initStreetDiffGame()">إعادة الجولة 🔄</button>
+              </div>
+              <p id="streetDiffMsg" style="font-size:13px; font-weight:bold; margin-top:6px;"></p>
+            </div>
+
+            <!-- 3. X-O -->
             <div class="game-card">
-              <h4>❌⭕ 2. تحدي X-O (+15 بوينت)</h4>
+              <h4>❌⭕ 3. تحدي X-O (+15 بوينت)</h4>
               <span class="level-pill">مباشر</span>
               <p id="xoStatusText" style="font-size:12px; font-weight:bold; color:#2563eb;">دورك (X)</p>
               <div class="xo-board" id="xoBoard"></div>
               <button class="btn btn-blue" onclick="initXO()">جولة جديدة 🔄</button>
             </div>
 
-            <!-- 3. الرياضيات بالمستويات -->
+            <!-- 4. الرياضيات بـ 4 مستويات -->
             <div class="game-card">
-              <h4>🧠 3. تحدي الرياضيات المتدرج</h4>
+              <h4>➗ 4. تحدي الرياضيات المتدرج (4 مستويات)</h4>
               <select id="mathLevelSelect" onchange="nextMathProblem()" style="margin-bottom:8px; font-size:12px;">
                 <option value="1">المستوى 1: جمع وطرح (+10 بوينت)</option>
                 <option value="2">المستوى 2: ضرب وقسمة (+15 بوينت)</option>
                 <option value="3">المستوى 3: عمليات مركبة (+20 بوينت)</option>
+                <option value="4">المستوى 4: تحدي المحترفين (+30 بوينت)</option>
               </select>
-              <div id="mathQuestionBox" style="font-size:22px; font-weight:bold; color:#17365d; background:#eff6ff; padding:12px; border-radius:12px; margin:6px 0; direction:ltr;">12 + 8 = ?</div>
+              <div id="mathQuestionBox" style="font-size:21px; font-weight:bold; color:#17365d; background:#eff6ff; padding:12px; border-radius:12px; margin:6px 0; direction:ltr;">12 + 8 = ?</div>
               <div class="form-row" style="justify-content:center;">
                 <input type="number" id="mathAnswerInput" placeholder="الإجابة" style="max-width:110px; text-align:center;">
                 <button class="btn" onclick="checkMathGame()">تأكيد ✓</button>
@@ -509,9 +559,9 @@
               <p id="mathGameMsg" style="font-size:12px; font-weight:bold; margin-top:4px;"></p>
             </div>
 
-            <!-- 4. تخمين الرقم بالمستويات -->
+            <!-- 5. تخمين الرقم بـ 3 مستويات -->
             <div class="game-card">
-              <h4>🎲 4. تخمين الرقم السري</h4>
+              <h4>🎲 5. تخمين الرقم السري (3 مستويات)</h4>
               <select id="guessLevelSelect" onchange="resetGuessGame()" style="margin-bottom:8px; font-size:12px;">
                 <option value="20">المستوى 1: 1 إلى 20 (+10 بوينت)</option>
                 <option value="50">المستوى 2: 1 إلى 50 (+15 بوينت)</option>
@@ -526,9 +576,9 @@
               <p id="guessGameMsg" style="font-size:12px; font-weight:bold; margin-top:4px;"></p>
             </div>
 
-            <!-- 5. ذاكرة الألوان بالمستويات -->
+            <!-- 6. ذاكرة الألوان بمستويات متصاعدة -->
             <div class="game-card">
-              <h4>🎨 5. ذاكرة الألوان (Simon)</h4>
+              <h4>🎨 6. ذاكرة الألوان (Simon)</h4>
               <span class="level-pill" id="simonLevelPill">المستوى 1 (+15 بوينت)</span>
               <p id="simonInfoText" style="font-size:12px; font-weight:bold; color:#7c3aed;">احفظ ترتيب الألوان وكرره</p>
               <div class="simon-grid">
@@ -540,9 +590,9 @@
               <button class="btn btn-purple" onclick="startSimonGame()">ابدأ الجولة ▶️</button>
             </div>
 
-            <!-- 6. حجر ورقة مقص -->
+            <!-- 7. حجر ورقة مقص -->
             <div class="game-card">
-              <h4>✊✋✌️ 6. حجر ورقة مقص (+10 بوينت)</h4>
+              <h4>✊✋✌️ 7. حجر ورقة مقص (+10 بوينت)</h4>
               <div style="display:flex; justify-content:center; gap:8px; margin:10px 0;">
                 <button class="btn btn-blue" style="font-size:18px;" onclick="playRPSGame('✊')">✊</button>
                 <button class="btn btn-blue" style="font-size:18px;" onclick="playRPSGame('✋')">✋</button>
@@ -551,17 +601,17 @@
               <p id="rpsGameMsg" style="font-size:12px; font-weight:bold; color:#17365d;">اختر حركتك للفوز!</p>
             </div>
 
-            <!-- 7. سرعة البديهة -->
+            <!-- 8. سرعة البديهة -->
             <div class="game-card">
-              <h4>⚡ 7. سرعة البديهة (+10 بوينت)</h4>
+              <h4>⚡ 8. سرعة البديهة (+10 بوينت)</h4>
               <div id="reactionPad" class="reaction-box" style="background:#ef4444;" onclick="handleReactionClick()">اضغط «ابدأ»</div>
               <button class="btn btn-blue" onclick="startReactionTest()">ابدأ ▶️</button>
               <p id="reactionMsg" style="font-size:12px; font-weight:bold; margin-top:4px;"></p>
             </div>
 
-            <!-- 8. فوازير العائلة -->
+            <!-- 9. فوازير العائلة -->
             <div class="game-card">
-              <h4>🧩 8. فوازير العائلة (+15 بوينت)</h4>
+              <h4>🧩 9. فوازير العائلة (+15 بوينت)</h4>
               <p id="riddleQuestionText" style="font-size:13px; font-weight:bold; color:#17365d; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="riddleAnswerInput" placeholder="إجابتك..." style="max-width:130px;">
@@ -571,9 +621,9 @@
               <p id="riddleMsg" style="font-size:12px; font-weight:bold; margin-top:4px;"></p>
             </div>
 
-            <!-- 9. ترتيب الكلمات المبعثرة -->
+            <!-- 10. ترتيب الكلمات المبعثرة -->
             <div class="game-card">
-              <h4>🔤 9. رتب الحروف لتكوين الكلمة (+15 بوينت)</h4>
+              <h4>🔤 10. رتب الحروف لتكوين الكلمة (+15 بوينت)</h4>
               <div id="wordScrambledBox" style="font-size:20px; font-weight:bold; letter-spacing:4px; color:#0369a1; background:#e0f2fe; padding:10px; border-radius:10px; margin:8px 0;"></div>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="wordGuessInput" placeholder="اكتب الكلمة..." style="max-width:130px;">
@@ -582,9 +632,9 @@
               <p id="wordGameMsg" style="font-size:12px; font-weight:bold;"></p>
             </div>
 
-            <!-- 10. متتالية الأرقام -->
+            <!-- 11. متتالية الأرقام -->
             <div class="game-card">
-              <h4>🔢 10. أكمل متتالية الأرقام (+15 بوينت)</h4>
+              <h4>🔢 11. أكمل متتالية الأرقام (+15 بوينت)</h4>
               <div id="seqBox" style="font-size:18px; font-weight:bold; color:#17365d; background:#f1f5f9; padding:10px; border-radius:10px; margin:8px 0; direction:ltr;"></div>
               <div class="form-row" style="justify-content:center;">
                 <input type="number" id="seqInput" placeholder="الرقم التالي" style="max-width:110px; text-align:center;">
@@ -593,17 +643,17 @@
               <p id="seqGameMsg" style="font-size:12px; font-weight:bold;"></p>
             </div>
 
-            <!-- 11. عدّاد النقرات السريعة -->
+            <!-- 12. عدّاد النقرات السريعة -->
             <div class="game-card">
-              <h4>🖱️ 11. تحدي 30 نقرة في 5 ثواني (+10 بوينت)</h4>
+              <h4>🖱️ 12. تحدي النقرات السريعة (+10 بوينت)</h4>
               <p id="clickerTimerText" style="font-size:13px; font-weight:bold; color:#dc2626; margin:6px 0;">النقرات: 0</p>
               <button class="btn btn-amber" id="clickerActionBtn" onclick="handleClickerTap()">ابدأ وانقر بسرعة ⚡</button>
               <p id="clickerMsg" style="font-size:12px; font-weight:bold; margin-top:6px;"></p>
             </div>
 
-            <!-- 12. صح أو خطأ للمعلومات العامة -->
+            <!-- 13. صح أو خطأ -->
             <div class="game-card">
-              <h4>⚖️ 12. صح أم خطأ؟ (+10 بوينت)</h4>
+              <h4>⚖️ 13. صح أم خطأ؟ (+10 بوينت)</h4>
               <p id="tfQuestionText" style="font-size:13px; font-weight:bold; color:#17365d; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
               <div style="display:flex; justify-content:center; gap:10px;">
                 <button class="btn" onclick="answerTF(true)">صح ✓</button>
@@ -612,17 +662,17 @@
               <p id="tfMsg" style="font-size:12px; font-weight:bold; margin-top:6px;"></p>
             </div>
 
-            <!-- 13. رمي النرد المحظوظ -->
+            <!-- 14. رمي النرد المحظوظ -->
             <div class="game-card">
-              <h4>🎲 13. رمية النرد المحظوظة (+15 بوينت عند رقم 6)</h4>
+              <h4>🎲 14. رمية النرد المحظوظة (+15 بوينت عند رقم 6)</h4>
               <div id="diceFaceBox" style="font-size:42px; margin:8px 0;">🎲</div>
               <button class="btn btn-blue" onclick="rollLuckyDice()">ارمِ النرد 🎯</button>
               <p id="diceMsg" style="font-size:12px; font-weight:bold; margin-top:6px;"></p>
             </div>
 
-            <!-- 14. عواصم ومعلومات -->
+            <!-- 15. عواصم وبلدان -->
             <div class="game-card">
-              <h4>🌍 14. عواصم وبلدان (+15 بوينت)</h4>
+              <h4>🌍 15. عواصم وبلدان (+15 بوينت)</h4>
               <p id="capQuestionText" style="font-size:14px; font-weight:bold; color:#17365d; margin:8px 0;"></p>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="capInput" placeholder="اكتب الإجابة..." style="max-width:130px;">
@@ -631,22 +681,11 @@
               <p id="capMsg" style="font-size:12px; font-weight:bold;"></p>
             </div>
 
-            <!-- 15. الكلمة المختلفة -->
+            <!-- 16. الكلمة المختلفة -->
             <div class="game-card">
-              <h4>🕵️ 15. استخرج الكلمة المختلفة (+10 بوينت)</h4>
+              <h4>🕵️ 16. استخرج الكلمة المختلفة (+10 بوينت)</h4>
               <div id="oddWordButtons" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:10px 0;"></div>
               <p id="oddWordMsg" style="font-size:12px; font-weight:bold;"></p>
-            </div>
-
-            <!-- 16. جدول الضرب السريع -->
-            <div class="game-card">
-              <h4>✖️ 16. تحدي جدول الضرب (+10 بوينت)</h4>
-              <div id="mulBox" style="font-size:20px; font-weight:bold; color:#17365d; margin:8px 0; direction:ltr;"></div>
-              <div class="form-row" style="justify-content:center;">
-                <input type="number" id="mulInput" placeholder="الناتج" style="max-width:100px; text-align:center;">
-                <button class="btn" onclick="checkMulGame()">تحقق ✓</button>
-              </div>
-              <p id="mulMsg" style="font-size:12px; font-weight:bold;"></p>
             </div>
 
             <!-- 17. عكس الكلمة -->
@@ -674,7 +713,71 @@
         </div>
       </div>
 
-      <!-- الأقسام الفرعية -->
+      <!-- الأقسام العائلية الجديدة -->
+      <div id="memoriesTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>📸 سجل رحلات وذكريات العائلة</h3>
+          <div class="form-row">
+            <input type="text" id="memoryTitleInput" placeholder="اسم الرحلة أو الذكرى (مثال: رحلة وادي الريان وتونس)...">
+            <input type="date" id="memoryDateInput">
+            <input type="text" id="memoryNoteInput" placeholder="أجمل لقطة أو ملاحظة...">
+            <button class="btn btn-blue" onclick="addFamilyMemory()">إضافة ذكرى +</button>
+          </div>
+          <div id="memoriesListContainer"></div>
+        </div>
+      </div>
+
+      <div id="menuVoteTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>🍽️ منيو البيت والتصويت على الأكلات</h3>
+          <div class="form-row">
+            <input type="text" id="dishNameInput" placeholder="اقترح أكلة أو وجبة...">
+            <button class="btn" onclick="addDishOption()">إضافة للتصويت +</button>
+          </div>
+          <div id="dishOptionsContainer"></div>
+        </div>
+      </div>
+
+      <div id="weeklyChallengeTab" class="box tab-section">
+        <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+        <h3>🏅 تحدي الأسبوع العائلي (+30 بوينت عند الإنجاز)</h3>
+        <div class="form-row" id="weeklyChallengeAdminRow" style="display:none;">
+          <input type="text" id="weeklyChallengeInput" placeholder="حدد تحدي الأسبوع للعائلة...">
+          <button class="btn btn-blue" onclick="setWeeklyChallenge()">تحديث التحدي</button>
+        </div>
+        <div class="task-item done" style="margin-top:10px;">
+          <div>
+            <strong id="weeklyChallengeText">تحدي الأسبوع: قراءة أو مذاكرة ساعة يومياً والالتزام بترتيب الغرفة</strong>
+          </div>
+          <button class="btn" onclick="completeWeeklyChallenge()">سجّل إنجازي (+30) ✓</button>
+        </div>
+      </div>
+
+      <div id="watchlistTab" class="box tab-section">
+        <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+        <h3>🎬 بنك الأفلام والسهرات العائلية</h3>
+        <div class="form-row">
+          <input type="text" id="movieTitleInput" placeholder="اسم الفيلم أو المسلسل العائلي...">
+          <input type="text" id="movieNoteInput" placeholder="تصنيف / سبب الترشيح...">
+          <button class="btn btn-purple" onclick="addMovieSuggestion()">إضافة للقائمة +</button>
+        </div>
+        <div id="moviesListContainer"></div>
+      </div>
+
+      <div id="emergencyTab" class="box tab-section">
+        <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+        <h3>🚑 دفتر الطوارئ والملاحظات المهمة للبيت</h3>
+        <div class="form-row">
+          <input type="text" id="emerLabelInput" placeholder="الجهة أو الملاحظة (مثال: إسعاف / فني صيانة)...">
+          <input type="text" id="emerValueInput" placeholder="الرقم أو التفاصيل...">
+          <button class="btn btn-red" onclick="addEmergencyContact()">حفظ +</button>
+        </div>
+        <div id="emergencyListContainer"></div>
+      </div>
+
+      <!-- الأقسام الأساسية الأخرى -->
       <div id="shoppingTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
@@ -799,8 +902,8 @@
   </div>
 
   <script>
-    const LOCKED_STORAGE_KEY = "FAMILY_HUB_FINAL_LOCKED_V1";
-    const SESSION_USER_KEY = "FAMILY_HUB_SESSION_USER_V1";
+    const LOCKED_STORAGE_KEY = "FAMILY_HUB_FINAL_LOCKED_V2";
+    const SESSION_USER_KEY = "FAMILY_HUB_SESSION_USER_V2";
     const POINTS_PER_100_EGP = 1000;
 
     const USERS_INFO = {
@@ -828,13 +931,25 @@
       worship: {},
       events: [],
       messages: [],
+      memories: [],
+      dishes: [
+        { id: 1, title: "مشويات عائلية", votes: [] },
+        { id: 2, title: "مكرونة بشاميل وفراخ", votes: [] }
+      ],
+      weeklyChallenge: "تحدي الأسبوع: قراءة أو مذاكرة ساعة يومياً والالتزام بترتيب الغرفة",
+      movies: [
+        { id: 1, title: "قصة حب", note: "دراما ورومانسية" }
+      ],
+      emergency: [
+        { id: 1, label: "الإسعاف", value: "123" },
+        { id: 2, label: "النجدة", value: "122" }
+      ],
       notifications: { ayman: [], eyad: [], nasr: [], safa: [], mona: [] },
       budget: { income: 0, expenses: [] }
     };
 
     let currentUser = null;
     let activeMediaStream = null;
-    let lastSeenChatCount = 0;
 
     function mergeStateSafely(incoming, current) {
       const merged = {
@@ -873,7 +988,6 @@
           state = mergeStateSafely(JSON.parse(raw), state);
         } catch (e) {}
       }
-      lastSeenChatCount = (state.chat || []).length;
     }
 
     function autoConvertPointsToCash(userId) {
@@ -895,17 +1009,15 @@
       renderAll();
     }
 
-    function resetEverythingOnceForFreshStart() {
+    function resetPointsOnly() {
       if (currentUser !== "ayman") return;
-      if (!confirm("هل أنت متأكد من تصفير البونطات والفلوس مرة واحدة والبدء من الصفر؟")) return;
+      if (!confirm("تصفير البوينتات الحالية للجميع إلى 0 مع الاحتفاظ بالفلوس المحوّلة والمسحوبة؟")) return;
       Object.keys(USERS_INFO).forEach((uid) => {
         state.points[uid] = 0;
-        state.convertedMoney[uid] = 0;
-        state.withdrawnMoney[uid] = 0;
       });
-      state.withdrawals = [];
-      saveState();
-      alert("✅ تم التصفير بنجاح! من الآن فصاعداً أي تحديث لن يصفّر الأرصدة تلقائياً.");
+      localStorage.setItem(LOCKED_STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      alert("✅ تم تصفير البوينتات بنجاح والفلوس المحوّلة محفوظة كما هي.");
     }
 
     function awardGamePoints(pts, label) {
@@ -914,7 +1026,6 @@
       saveState();
     }
 
-    // تسجيل الدخول التلقائي
     function checkAutoLogin() {
       loadLocalState();
       const savedUser = localStorage.getItem(SESSION_USER_KEY);
@@ -958,6 +1069,7 @@
         document.getElementById("dadAddRewardBox").style.display = "block";
         document.getElementById("dadBudgetTile").style.display = "flex";
         document.getElementById("clearApprovedTasksBtn").style.display = "inline-block";
+        document.getElementById("weeklyChallengeAdminRow").style.display = "flex";
       }
 
       const targetsHtml = Object.keys(USERS_INFO)
@@ -973,7 +1085,6 @@
       saveState();
     }
 
-    // الإشعارات والرسائل الواردة
     function requestNativeNotifications(silent = false) {
       if (!("Notification" in window)) return;
       if (Notification.permission === "default") {
@@ -1057,7 +1168,6 @@
       saveState();
     }
 
-    // المكالمات الصوتية والمرئية
     async function startFamilyCall(withVideo) {
       const targetId = document.getElementById("callTargetSelect").value;
       const targetName = USERS_INFO[targetId]?.name || "العائلة";
@@ -1079,7 +1189,7 @@
           const vid = document.getElementById("localCallVideo");
           vid.srcObject = activeMediaStream;
           document.getElementById("callStatusHint").textContent = withVideo
-            ? "الكاميرا والميكروفون يعملان الآن — شارك رابط/غرفة المكالمة مع الطرف الآخر."
+            ? "الكاميرا والميكروفون يعملان الآن."
             : "الميكروفون يعمل الآن — المكالمة الصوتية نشطة.";
         } else {
           document.getElementById("callStatusHint").textContent = "تم إرسال دعوة المكالمة في الشات.";
@@ -1098,7 +1208,6 @@
       document.getElementById("callModal").style.display = "none";
     }
 
-    // التنقل
     function switchBottomTab(tabId, btnEl) {
       document.querySelectorAll(".tab-section").forEach((s) => s.classList.remove("active"));
       document.querySelectorAll(".b-nav-item").forEach((b) => b.classList.remove("active"));
@@ -1113,7 +1222,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // المهام والاستحقاق والمحفظة والشات
     function addNewTask() {
       const title = document.getElementById("newTaskTitle").value.trim();
       const target = document.getElementById("targetUser").value;
@@ -1304,54 +1412,364 @@
       saveState();
     }
 
+    // دوال الأقسام العائلية الجديدة
+    function addFamilyMemory() {
+      const title = document.getElementById("memoryTitleInput").value.trim();
+      const date = document.getElementById("memoryDateInput").value || new Date().toLocaleDateString("ar-EG");
+      const note = document.getElementById("memoryNoteInput").value.trim();
+      if (!title) return;
+      state.memories.unshift({ id: Date.now(), title, date, note, by: USERS_INFO[currentUser].name });
+      document.getElementById("memoryTitleInput").value = "";
+      document.getElementById("memoryNoteInput").value = "";
+      saveState();
+    }
+
+    function addDishOption() {
+      const title = document.getElementById("dishNameInput").value.trim();
+      if (!title) return;
+      state.dishes.unshift({ id: Date.now(), title, votes: [] });
+      document.getElementById("dishNameInput").value = "";
+      saveState();
+    }
+
+    function voteDish(id) {
+      const d = state.dishes.find((x) => x.id === id);
+      if (!d) return;
+      if (!d.votes.includes(currentUser)) d.votes.push(currentUser);
+      saveState();
+    }
+
+    function setWeeklyChallenge() {
+      const val = document.getElementById("weeklyChallengeInput").value.trim();
+      if (!val) return;
+      state.weeklyChallenge = val;
+      document.getElementById("weeklyChallengeInput").value = "";
+      pushNotification("all", `🏅 تم تحديث تحدي الأسبوع العائلي: ${val}`);
+      saveState();
+    }
+
+    function completeWeeklyChallenge() {
+      const weekKey = `wk_${currentUser}_${new Date().toISOString().slice(0, 10)}`;
+      if (state.worship[weekKey]) return alert("تم تسجيل إنجازك اليوم بالفعل!");
+      state.worship[weekKey] = true;
+      awardGamePoints(30, "تحدي الأسبوع");
+    }
+
+    function addMovieSuggestion() {
+      const title = document.getElementById("movieTitleInput").value.trim();
+      const note = document.getElementById("movieNoteInput").value.trim() || "مقترح عائلي";
+      if (!title) return;
+      state.movies.unshift({ id: Date.now(), title, note, by: USERS_INFO[currentUser].name });
+      document.getElementById("movieTitleInput").value = "";
+      document.getElementById("movieNoteInput").value = "";
+      saveState();
+    }
+
+    function addEmergencyContact() {
+      const label = document.getElementById("emerLabelInput").value.trim();
+      const value = document.getElementById("emerValueInput").value.trim();
+      if (!label || !value) return;
+      state.emergency.unshift({ id: Date.now(), label, value });
+      document.getElementById("emerLabelInput").value = "";
+      document.getElementById("emerValueInput").value = "";
+      saveState();
+    }
+
     // ==========================================
-    // محرك الـ 18 لعبة بالمستويات والأونلاين
+    // محرك الألعاب + 60 سؤالاً + مشهد شارع بمستويات
     // ==========================================
+    const QUESTION_BANK_60 = [
+      { q: "ما هي أكبر قارة من حيث المساحة؟", opts: ["آسيا", "أفريقيا", "أوروبا", "أمريكا الشمالية"], ans: 0, lvl: 1 },
+      { q: "كم عدد كواكب المجموعة الشمسية؟", opts: ["7", "8", "9", "10"], ans: 1, lvl: 1 },
+      { q: "ما عاصمة مصر؟", opts: ["الإسكندرية", "الجيزة", "القاهرة", "أسوان"], ans: 2, lvl: 1 },
+      { q: "ما هو أسرع حيوان بري؟", opts: ["الفهد (الشيتا)", "الأسد", "الحصان", "الغزال"], ans: 0, lvl: 1 },
+      { q: "كم عدد أيام السنة الكبيسة؟", opts: ["365", "366", "364", "360"], ans: 1, lvl: 1 },
+      { q: "ما هو الغاز الذي تمتصه النباتات أثناء البناء الضوئي؟", opts: ["الأكسجين", "ثاني أكسيد الكربون", "النيتروجين", "الهيدروجين"], ans: 1, lvl: 1 },
+      { q: "ما هو أطول نهر في العالم؟", opts: ["الأمازون", "النيل", "الفرات", "الدانوب"], ans: 1, lvl: 1 },
+      { q: "كم عدد ألوان قوس قزح الأساسية؟", opts: ["5", "6", "7", "8"], ans: 2, lvl: 1 },
+      { q: "ما هو المعدن السائل في درجة حرارة الغرفة؟", opts: ["الحديد", "الزئبق", "النحاس", "الألومنيوم"], ans: 1, lvl: 2 },
+      { q: "في أي قارة تقع البرازيل؟", opts: ["أمريكا الجنوبية", "أفريقيا", "أوروبا", "آسيا"], ans: 0, lvl: 1 },
+      { q: "ما هو أكبر محيط على وجه الأرض؟", opts: ["الأطلسي", "الهندي", "الهادئ", "المتجمد الشمالي"], ans: 2, lvl: 1 },
+      { q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب لكل فريق؟", opts: ["9", "10", "11", "12"], ans: 2, lvl: 1 },
+      { q: "ما هو الكوكب المعروف بالكوكب الأحمر؟", opts: ["المريخ", "زحل", "عطارد", "نبتون"], ans: 0, lvl: 1 },
+      { q: "ما عاصمة اليابان؟", opts: ["سيول", "بكين", "طوكيو", "بانكوك"], ans: 2, lvl: 2 },
+      { q: "كم عدد السور في القرآن الكريم؟", opts: ["112", "114", "115", "110"], ans: 1, lvl: 1 },
+      { q: "ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟", opts: ["الرئة", "الكبد", "القلب", "المعدة"], ans: 2, lvl: 1 },
+      { q: "ما هي العملة الرسمية للمملكة العربية السعودية؟", opts: ["الدرهم", "الدينار", "الريال", "الجنيه"], ans: 2, lvl: 1 },
+      { q: "ما هو الحيوان الملقب بسفينة الصحراء؟", opts: ["الحصان", "الجمل", "الحمار الوحشي", "الثور"], ans: 1, lvl: 1 },
+      { q: "كم ثانية في الدقيقة الواحدة؟", opts: ["30", "60", "90", "100"], ans: 1, lvl: 1 },
+      { q: "ما هو أضخم كوكب في المجموعة الشمسية؟", opts: ["زحل", "الأرض", "المشتري", "أورانوس"], ans: 2, lvl: 2 },
+      { q: "ما اسم المضيق الذي يربط البحر الأحمر بخليج عدن؟", opts: ["هرمز", "باب المندب", "جبل طارق", "البوسفور"], ans: 1, lvl: 3 },
+      { q: "كم عدد أضلاع الشكل السداسي المنتظم؟", opts: ["5", "6", "7", "8"], ans: 1, lvl: 1 },
+      { q: "ما هو أصلب مادة طبيعية معروفة؟", opts: ["الذهب", "الماس", "الفولاذ", "الكوارتز"], ans: 1, lvl: 2 },
+      { q: "ما عاصمة إيطاليا؟", opts: ["ميلانو", "روما", "البندقية", "نابولي"], ans: 1, lvl: 1 },
+      { q: "كم عدد عظام جسم الإنسان البالغ تقريباً؟", opts: ["156", "206", "256", "306"], ans: 1, lvl: 3 },
+      { q: "ما هو البحر الذي يفصل بين أوروبا وأفريقيا؟", opts: ["البحر الأحمر", "البحر الأبيض المتوسط", "بحر قزوين", "البحر الأسود"], ans: 1, lvl: 2 },
+      { q: "أي كوكب يمتلك حلقات واضحة ومميزة حوله؟", opts: ["زحل", "عطارد", "الزهرة", "المريخ"], ans: 0, lvl: 1 },
+      { q: "ما هي عاصمة فرنسا؟", opts: ["ليون", "مارسيليا", "باريس", "نيس"], ans: 2, lvl: 1 },
+      { q: "ما هو العنصر الكيميائي الذي رمزه O؟", opts: ["الذهب", "الأكسجين", "الفضة", "الكربون"], ans: 1, lvl: 2 },
+      { q: "كم عدد أشهر السنة الهجرية؟", opts: ["10", "11", "12", "13"], ans: 2, lvl: 1 },
+      { q: "ما هي أكبر دولة عربية من حيث المساحة؟", opts: ["مصر", "السعودية", "الجزائر", "السودان"], ans: 2, lvl: 2 },
+      { q: "ما هو الجهاز الذي يقيس الضغط الجوي؟", opts: ["الترمومتر", "البارومتر", "الهيجرومتر", "الأنيمومتر"], ans: 1, lvl: 3 },
+      { q: "كم عدد قارات العالم المتعارف عليها؟", opts: ["5", "6", "7", "8"], ans: 2, lvl: 1 },
+      { q: "ما عاصمة المملكة المتحدة (بريطانيا)؟", opts: ["مانشستر", "لندن", "ليفربول", "إدنبرة"], ans: 1, lvl: 1 },
+      { q: "ما هو أسرع طائر في الغوص والانقضاض؟", opts: ["النسر", "الصقر الشاهين", "البومة", "النورس"], ans: 1, lvl: 3 },
+      { q: "كم يساوي ناتج 15 × 4؟", opts: ["45", "50", "60", "75"], ans: 2, lvl: 2 },
+      { q: "ما هو الكوكب الأقرب إلى الشمس؟", opts: ["الزهرة", "عطارد", "المريخ", "الأرض"], ans: 1, lvl: 2 },
+      { q: "ما هي عاصمة تركيا؟", opts: ["إسطنبول", "أنقرة", "إزمير", "أنطاليا"], ans: 1, lvl: 2 },
+      { q: "ما هو الحيوان الذي ينام واقفاً غالباً؟", opts: ["الفيل", "الحصان", "الدب", "الأرنب"], ans: 1, lvl: 2 },
+      { q: "كم عدد الساعات في يومين كاملين؟", opts: ["24", "36", "48", "72"], ans: 2, lvl: 1 },
+      { q: "ما هو أعمق خندق محيطي في العالم؟", opts: ["خندق ماريانا", "خندق جاوة", "خندق بورتوريكو", "خندق تونغا"], ans: 0, lvl: 3 },
+      { q: "ما عاصمة ألمانيا؟", opts: ["ميونخ", "هامبورغ", "برلين", "فرانكفورت"], ans: 2, lvl: 2 },
+      { q: "أي فيتامين نحصل عليه بشكل أساسي من أشعة الشمس؟", opts: ["فيتامين A", "فيتامين C", "فيتامين D", "فيتامين K"], ans: 2, lvl: 2 },
+      { q: "كم عدد أصفار المليون؟", opts: ["5", "6", "7", "9"], ans: 1, lvl: 1 },
+      { q: "ما هو أطول حيوان بري في العالم؟", opts: ["الفيل الأفريقي", "الزرافة", "الكنغر", "النعامة"], ans: 1, lvl: 1 },
+      { q: "ما هي عاصمة إسبانيا؟", opts: ["برشلونة", "مدريد", "إشبيلية", "فالنسيا"], ans: 1, lvl: 2 },
+      { q: "ما هو الكوكب الأكثر سخونة في المجموعة الشمسية؟", opts: ["عطارد", "الزهرة", "المريخ", "المشتري"], ans: 1, lvl: 3 },
+      { q: "كم يساوي الجذر التربيعي للعدد 144؟", opts: ["10", "11", "12", "14"], ans: 2, lvl: 2 },
+      { q: "ما هي اللغة الرسمية في البرازيل؟", opts: ["الإسبانية", "البرتغالية", "الإنجليزية", "الفرنسية"], ans: 1, lvl: 3 },
+      { q: "ما هو أكبر طائر لا يطير؟", opts: ["البطريق", "النعامة", "الطاووس", "البجع"], ans: 1, lvl: 1 },
+      { q: "ما اسم عاصمة الأردن؟", opts: ["إربد", "عمان", "الزرقاء", "العقبة"], ans: 1, lvl: 2 },
+      { q: "كم عدد الكيلومترات في الماراثون الأولمبي تقريباً؟", opts: ["21.1 كم", "42.2 كم", "50 كم", "100 كم"], ans: 1, lvl: 3 },
+      { q: "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", opts: ["الأكسجين", "ثاني أكسيد الكربون", "النيتروجين", "الأرجون"], ans: 2, lvl: 3 },
+      { q: "ما عاصمة المغرب؟", opts: ["الدار البيضاء", "مراكش", "الرباط", "فاس"], ans: 2, lvl: 2 },
+      { q: "كم عدد أذرع الأخطبوط الأساسية؟", opts: ["6", "8", "10", "12"], ans: 1, lvl: 2 },
+      { q: "ما هي أسرع وسيلة نقل برية: قطار مغناطيسي أم سيارة؟", opts: ["السيارة", "القطار المغناطيسي (Maglev)", "الدراجة", "الحافلة"], ans: 1, lvl: 2 },
+      { q: "كم يساوي 25% من العدد 200؟", opts: ["25", "40", "50", "75"], ans: 2, lvl: 2 },
+      { q: "ما هو الاسم العلمي للماء؟", opts: ["CO2", "H2O", "NaCl", "O2"], ans: 1, lvl: 1 },
+      { q: "ما عاصمة تونس؟", opts: ["صفاقس", "سوسة", "تونس", "القيروان"], ans: 2, lvl: 2 },
+      { q: "ما هو أقدم نظام كتابة عرفته البشرية في مصر القديمة وبلاد الرافدين؟", opts: ["الكتابة الهيروغليفية والمسمارية", "اللاتينية", "الفينيقية فقط", "الأبجدية العربية"], ans: 0, lvl: 3 }
+    ];
+
+    let quizPool = [];
+    let currentQuizItem = null;
+    let quizAnsweredCount = 0;
+
+    function refillQuizPool() {
+      quizPool = QUESTION_BANK_60.map((item, idx) => ({ ...item, num: idx + 1 }));
+      for (let i = quizPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [quizPool[i], quizPool[j]] = [quizPool[j], quizPool[i]];
+      }
+    }
+
+    function renderQuizBankQuestion() {
+      if (quizPool.length === 0) refillQuizPool();
+      currentQuizItem = quizPool.pop();
+      quizAnsweredCount++;
+      const pts = currentQuizItem.lvl === 1 ? 15 : currentQuizItem.lvl === 2 ? 20 : 25;
+      document.getElementById("quizBankMetaPill").textContent =
+        `جولة ${quizAnsweredCount} • بنك 60 سؤالاً • المستوى ${currentQuizItem.lvl} (+${pts} بوينت)`;
+      document.getElementById("quizBankQuestionText").textContent = currentQuizItem.q;
+      document.getElementById("quizBankMsg").textContent = "";
+      document.getElementById("quizBankOptionsBox").innerHTML = currentQuizItem.opts
+        .map((op, i) => `<button class="quiz-opt-btn" onclick="submitQuizBankAnswer(${i}, ${pts})">${op}</button>`)
+        .join("");
+    }
+
+    function submitQuizBankAnswer(idx, pts) {
+      const msg = document.getElementById("quizBankMsg");
+      if (idx === currentQuizItem.ans) {
+        msg.style.color = "#16a34a";
+        msg.textContent = `✅ إجابة صحيحة! ربحت +${pts} بوينت`;
+        awardGamePoints(pts, "بنك الأسئلة");
+        setTimeout(renderQuizBankQuestion, 750);
+      } else {
+        msg.style.color = "#dc2626";
+        msg.textContent = `❌ الإجابة الصحيحة هي: ${currentQuizItem.opts[currentQuizItem.ans]}`;
+        setTimeout(renderQuizBankQuestion, 1100);
+      }
+    }
+
+    // لعبة طلع الاختلاف بمشهد شارع ومستويات
+    const STREET_DIFF_LEVELS = [
+      {
+        level: 1,
+        title: "الشارع الصباحي",
+        sky: "#bae6fd",
+        road: "#334155",
+        pts: 25,
+        diffs: [
+          { id: "d1", x: 122, y: 40,  r: 18 },
+          { id: "d2", x: 81,  y: 87,  r: 15 },
+          { id: "d3", x: 216, y: 88,  r: 16 },
+          { id: "d4", x: 156, y: 192, r: 24 }
+        ]
+      },
+      {
+        level: 2,
+        title: "شارع السوق والزحام",
+        sky: "#fed7aa",
+        road: "#1e293b",
+        pts: 35,
+        diffs: [
+          { id: "d1", x: 159, y: 100, r: 22 },
+          { id: "d2", x: 51,  y: 87,  r: 15 },
+          { id: "d3", x: 216, y: 88,  r: 16 },
+          { id: "d4", x: 156, y: 192, r: 24 },
+          { id: "d5", x: 245, y: 34,  r: 18 }
+        ]
+      }
+    ];
+
+    let activeStreetLevelNum = 1;
+    let streetFoundIds = [];
+
+    function switchStreetLevel(lvlNum) {
+      activeStreetLevelNum = lvlNum;
+      initStreetDiffGame();
+    }
+
+    function initStreetDiffGame() {
+      streetFoundIds = [];
+      const lvlObj = STREET_DIFF_LEVELS.find((x) => x.level === activeStreetLevelNum) || STREET_DIFF_LEVELS[0];
+      const rem = lvlObj.diffs.length - streetFoundIds.length;
+      document.getElementById("streetDiffPill").textContent =
+        `المستوى ${lvlObj.level}: ${lvlObj.title} • باقي ${rem} اختلافات (+${lvlObj.pts} بوينت)`;
+      document.getElementById("streetDiffMsg").textContent = "";
+      document.getElementById("streetLeftContainer").innerHTML = buildStreetSVG(lvlObj, false, []);
+      renderStreetRightScene(lvlObj);
+    }
+
+    function renderStreetRightScene(lvlObj) {
+      document.getElementById("streetRightContainer").innerHTML = buildStreetSVG(lvlObj, true, streetFoundIds);
+      const svgEl = document.getElementById("streetRightSvg");
+      if (svgEl) {
+        svgEl.addEventListener("click", (evt) => {
+          const rect = svgEl.getBoundingClientRect();
+          const px = ((evt.clientX - rect.left) / rect.width) * 300;
+          const py = ((evt.clientY - rect.top) / rect.height) * 225;
+          handleStreetClick(px, py, lvlObj);
+        });
+      }
+    }
+
+    function buildStreetSVG(lvlObj, isSecondScene, foundIds) {
+      const isAlt = isSecondScene;
+      const sunX = isAlt && lvlObj.level === 2 ? 256 : 245;
+      const cloudExtra = isAlt && lvlObj.level === 1 ? `<circle cx="144" cy="40" r="9" />` : ``;
+      const winColor = isAlt && lvlObj.level === 1 ? "#fde047" : "#38bdf8";
+      const treeR = isAlt && lvlObj.level === 2 ? 24 : 19;
+      const topLight = isAlt ? "#22c55e" : "#ef4444";
+      const botLight = isAlt ? "#ef4444" : "#22c55e";
+      const carX = isAlt ? 148 : 130;
+      const carColor = isAlt ? "#2563eb" : "#ef4444";
+
+      return `
+        <svg id="${isSecondScene ? "streetRightSvg" : "streetLeftSvg"}" viewBox="0 0 300 225" width="100%" style="border-radius:10px; display:block; cursor:${isSecondScene ? "crosshair" : "default"}; border:1px solid #cbd5e1;">
+          <rect x="0" y="0" width="300" height="145" fill="${lvlObj.sky}" />
+          <circle cx="${sunX}" cy="34" r="16" fill="#facc15" />
+          <g fill="#ffffff">
+            <circle cx="110" cy="42" r="11" />
+            <circle cx="122" cy="39" r="13" />
+            <circle cx="134" cy="43" r="10" />
+            ${cloudExtra}
+          </g>
+          <rect x="25" y="65" width="110" height="80" fill="#e2e8f0" stroke="#64748b" />
+          <rect x="40" y="78" width="22" height="18" fill="${isAlt && lvlObj.level === 2 ? "#fde047" : "#38bdf8"}" />
+          <rect x="70" y="78" width="22" height="18" fill="${winColor}" />
+          <rect x="100" y="78" width="22" height="18" fill="#38bdf8" />
+          <rect x="40" y="106" width="22" height="18" fill="#38bdf8" />
+          <rect x="70" y="106" width="22" height="18" fill="#38bdf8" />
+          <rect x="155" y="112" width="8" height="33" fill="#78350f" />
+          <circle cx="159" cy="100" r="${treeR}" fill="#16a34a" />
+          <rect x="210" y="88" width="12" height="57" fill="#475569" />
+          <rect x="206" y="72" width="20" height="34" rx="4" fill="#0f172a" />
+          <circle cx="216" cy="81" r="4" fill="${topLight}" />
+          <circle cx="216" cy="96" r="4" fill="${botLight}" />
+          <rect x="0" y="145" width="300" height="18" fill="#94a3b8" />
+          <rect x="0" y="163" width="300" height="62" fill="${lvlObj.road}" />
+          <line x1="0" y1="194" x2="300" y2="194" stroke="#facc15" stroke-width="3" stroke-dasharray="12 10" />
+          <g transform="translate(${carX}, 178)">
+            <rect x="0" y="8" width="52" height="16" rx="4" fill="${carColor}" />
+            <rect x="10" y="1" width="28" height="9" rx="3" fill="#e0f2fe" />
+            <circle cx="12" cy="25" r="5" fill="#0f172a" />
+            <circle cx="40" cy="25" r="5" fill="#0f172a" />
+          </g>
+          ${isSecondScene ? foundIds.map((id) => {
+            const d = lvlObj.diffs.find((item) => item.id === id);
+            return d ? `<circle cx="${d.x}" cy="${d.y}" r="${d.r}" fill="none" stroke="#22c55e" stroke-width="3" />` : "";
+          }).join("") : ""}
+        </svg>
+      `;
+    }
+
+    function handleStreetClick(px, py, lvlObj) {
+      const msg = document.getElementById("streetDiffMsg");
+      const hit = lvlObj.diffs.find((d) => {
+        const dist = Math.hypot(px - d.x, py - d.y);
+        return dist <= d.r + 8;
+      });
+      if (hit) {
+        if (!streetFoundIds.includes(hit.id)) {
+          streetFoundIds.push(hit.id);
+          renderStreetRightScene(lvlObj);
+          const rem = lvlObj.diffs.length - streetFoundIds.length;
+          document.getElementById("streetDiffPill").textContent =
+            `المستوى ${lvlObj.level}: ${lvlObj.title} • باقي ${rem} اختلافات (+${lvlObj.pts} بوينت)`;
+          if (rem === 0) {
+            msg.style.color = "#16a34a";
+            msg.textContent = `🎉 رائع! أنهيت مستوى الشارع وربحت +${lvlObj.pts} بوينت!`;
+            awardGamePoints(lvlObj.pts, "طلع الاختلاف بالشارع");
+          } else {
+            msg.style.color = "#0369a1";
+            msg.textContent = `✅ أحسنت! باقي ${rem} اختلافات في المشهد.`;
+          }
+        }
+      } else {
+        msg.style.color = "#dc2626";
+        msg.textContent = "❌ اضغط مباشرة على العنصر المختلف في المشهد الثاني!";
+      }
+    }
+
+    // باقي الألعاب
     let xoBoard = Array(9).fill(null), xoOver = false;
     let mathAns = 0, secretNum = 0, guessLeft = 5;
     let simonSeq = [], simonStep = 0, simonPlaying = false, simonLevel = 1;
     let reactionTimer = null, reactionStart = 0, reactionState = "idle";
     let riddleIdx = 0, wordTarget = "", seqAns = 0, clickerCount = 0, clickerActive = false;
-    let tfAns = true, mulAns = 0, oppAns = "", vaultCode = 45;
-    let spotDiffLevel = 1, spotDiffIds = [], spotFoundIds = [];
-
-    const SPOT_LEVELS = [
-      { left: ["☀️", "🌳", "🏠", "🚗", "🐕", "🌸"], right: ["☀️", "🌳", "🏡", "🚗", "🐈", "🌻"], diffIndices: [2, 4, 5] },
-      { left: ["⚽", "🎈", "🍕", "🚀", "⭐", "🎸"], right: ["🏀", "🎈", "🍔", "🚀", "🌙", "🎸"], diffIndices: [0, 2, 4] }
-    ];
+    let tfAns = true, oppAns = "", vaultCode = 45;
 
     const RIDDLES = [
       { q: "شيء يمشي بلا أرجل ويبكي بلا عيون؟", a: ["السحاب", "سحاب", "الغيم", "غيم"] },
       { q: "ما هو الشيء الذي كلما أخذت منه كبر؟", a: ["الحفرة", "حفرة"] },
-      { q: "له أوراق وما هو بنبات؟", a: ["الكتاب", "كتاب"] }
+      { q: "له أوراق وما هو بنبات؟", a: ["الكتاب", "كتاب"] },
+      { q: "ما هو الشيء الذي له أسنان ولا يعض؟", a: ["المشط", "مشط"] }
     ];
     const WORDS = [
       { word: "عائلة", scrambled: "ة ل ئ ا ع" },
       { word: "سعادة", scrambled: "ة د ا ع س" },
-      { word: "نجاح", scrambled: "ح ا ج ن" }
+      { word: "نجاح", scrambled: "ح ا ج ن" },
+      { word: "رحلة", scrambled: "ة ل ح ر" }
     ];
     const TF_LIST = [
       { q: "الشمس كوكب وليست نجماً؟", ans: false },
       { q: "الماء يغلي عند 100 درجة مئوية في الظروف العادية؟", ans: true },
-      { q: "القاهرة هي عاصمة مصر؟", ans: true }
+      { q: "القاهرة هي عاصمة مصر؟", ans: true },
+      { q: "المحيط الهادئ أصغر من المحيط الهندي؟", ans: false }
     ];
     const CAP_LIST = [
       { q: "ما عاصمة السعودية؟", ans: ["الرياض", "رياض"] },
       { q: "ما عاصمة الإمارات؟", ans: ["أبوظبي", "ابوظبي"] },
-      { q: "ما عاصمة فرنسا؟", ans: ["باريس"] }
+      { q: "ما عاصمة فرنسا؟", ans: ["باريس"] },
+      { q: "ما عاصمة إيطاليا؟", ans: ["روما"] }
     ];
     const ODD_LIST = [
       { words: ["تفاح", "موز", "سيارة", "برتقال"], odd: "سيارة" },
-      { words: ["السبت", "الأحد", "يناير", "الثلاثاء"], odd: "يناير" }
+      { words: ["السبت", "الأحد", "يناير", "الثلاثاء"], odd: "يناير" },
+      { words: ["القاهرة", "الرياض", "النيل", "باريس"], odd: "النيل" }
     ];
     const OPP_LIST = [
       { word: "كبير", opp: ["صغير"] },
       { word: "سريع", opp: ["بطيء"] },
-      { word: "ليل", opp: ["نهار"] }
+      { word: "ليل", opp: ["نهار"] },
+      { word: "طويل", opp: ["قصير"] }
     ];
 
     function initAll18Games() {
-      initSpotDiffGame();
+      refillQuizPool();
+      renderQuizBankQuestion();
+      initStreetDiffGame();
       initXO();
       nextMathProblem();
       resetGuessGame();
@@ -1361,7 +1779,6 @@
       nextTFGame();
       nextCapGame();
       nextOddGame();
-      nextMulGame();
       nextOppGame();
       vaultCode = Math.floor(Math.random() * 89) + 10;
     }
@@ -1377,47 +1794,6 @@
       awardGamePoints(20, "التحدي الأونلاين");
     }
 
-    // 1. طلع الاختلاف بين الصورتين
-    function initSpotDiffGame() {
-      const lvl = SPOT_LEVELS[(spotDiffLevel - 1) % SPOT_LEVELS.length];
-      spotDiffIds = lvl.diffIndices;
-      spotFoundIds = [];
-      document.getElementById("spotDiffLevelPill").textContent = `المستوى ${spotDiffLevel} • باقي ${spotDiffIds.length} اختلافات`;
-      document.getElementById("spotDiffMsg").textContent = "";
-
-      document.getElementById("spotLeftScene").innerHTML = lvl.left
-        .map((ic, idx) => `<span class="spot-token" style="cursor:default;">${ic}</span>`)
-        .join("");
-
-      document.getElementById("spotRightScene").innerHTML = lvl.right
-        .map((ic, idx) => `<span class="spot-token" id="spot-r-${idx}" onclick="tapSpotDiff(${idx})">${ic}</span>`)
-        .join("");
-    }
-
-    function tapSpotDiff(idx) {
-      const msg = document.getElementById("spotDiffMsg");
-      if (spotDiffIds.includes(idx)) {
-        if (!spotFoundIds.includes(idx)) {
-          spotFoundIds.push(idx);
-          const el = document.getElementById("spot-r-" + idx);
-          if (el) el.classList.add("found-diff");
-          const leftCount = spotDiffIds.length - spotFoundIds.length;
-          document.getElementById("spotDiffLevelPill").textContent = `المستوى ${spotDiffLevel} • باقي ${leftCount} اختلافات`;
-          msg.style.color = "#16a34a";
-          msg.textContent = leftCount > 0 ? `✅ وجدت اختلافاً! متبقي ${leftCount}` : "🎉 أحسنت! وجدت كل الاختلافات (+20 بوينت)";
-          if (leftCount === 0) {
-            awardGamePoints(20, "طلع الاختلاف");
-            spotDiffLevel++;
-            setTimeout(initSpotDiffGame, 1100);
-          }
-        }
-      } else {
-        msg.style.color = "#dc2626";
-        msg.textContent = "❌ هذا العنصر متطابق في الصورتين، ابحث عن اختلاف آخر!";
-      }
-    }
-
-    // 2. X-O
     function initXO() {
       xoBoard = Array(9).fill(null);
       xoOver = false;
@@ -1454,20 +1830,20 @@
       else if (res === "draw") { xoOver = true; document.getElementById("xoStatusText").textContent = "🤝 تعادل"; }
     }
 
-    // 3. الرياضيات بالمستويات
     function nextMathProblem() {
       const lvl = parseInt(document.getElementById("mathLevelSelect").value, 10);
-      const a = Math.floor(Math.random() * (lvl * 12)) + 3;
-      const b = Math.floor(Math.random() * (lvl * 8)) + 2;
+      const a = Math.floor(Math.random() * (lvl * 12)) + 4;
+      const b = Math.floor(Math.random() * (lvl * 9)) + 2;
       if (lvl === 1) { mathAns = a + b; document.getElementById("mathQuestionBox").textContent = `${a} + ${b} = ?`; }
       else if (lvl === 2) { mathAns = a * b; document.getElementById("mathQuestionBox").textContent = `${a} × ${b} = ?`; }
-      else { mathAns = (a * 2) + b; document.getElementById("mathQuestionBox").textContent = `(${a} × 2) + ${b} = ?`; }
+      else if (lvl === 3) { mathAns = (a * 2) + b; document.getElementById("mathQuestionBox").textContent = `(${a} × 2) + ${b} = ?`; }
+      else { mathAns = (a * b) - 5; document.getElementById("mathQuestionBox").textContent = `(${a} × ${b}) - 5 = ?`; }
       document.getElementById("mathAnswerInput").value = "";
     }
 
     function checkMathGame() {
       const lvl = parseInt(document.getElementById("mathLevelSelect").value, 10);
-      const pts = lvl === 1 ? 10 : lvl === 2 ? 15 : 20;
+      const pts = lvl === 1 ? 10 : lvl === 2 ? 15 : lvl === 3 ? 20 : 30;
       const val = parseInt(document.getElementById("mathAnswerInput").value, 10);
       const msg = document.getElementById("mathGameMsg");
       if (val === mathAns) {
@@ -1477,12 +1853,11 @@
         nextMathProblem();
       } else {
         msg.style.color = "#dc2626";
-        msg.textContent = "❌ خطأ، جرب سؤالاً آخر!";
+        msg.textContent = `❌ الإجابة كانت ${mathAns}`;
         nextMathProblem();
       }
     }
 
-    // 4. تخمين الرقم بالمستويات
     function resetGuessGame() {
       const max = parseInt(document.getElementById("guessLevelSelect").value, 10);
       secretNum = Math.floor(Math.random() * max) + 1;
@@ -1509,9 +1884,8 @@
       }
     }
 
-    // 5. ذاكرة الألوان بالمستويات
     function startSimonGame() {
-      const len = Math.min(2 + simonLevel, 7);
+      const len = Math.min(2 + simonLevel, 8);
       simonSeq = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
       simonStep = 0;
       simonPlaying = true;
@@ -1521,13 +1895,13 @@
       const iv = setInterval(() => {
         const pad = document.getElementById("spad-" + simonSeq[i]);
         pad.classList.add("flash");
-        setTimeout(() => pad.classList.remove("flash"), 320);
+        setTimeout(() => pad.classList.remove("flash"), 300);
         i++;
         if (i >= simonSeq.length) {
           clearInterval(iv);
           document.getElementById("simonInfoText").textContent = "كرر نفس الترتيب الآن!";
         }
-      }, 600);
+      }, 560);
     }
 
     function tapSimonPad(idx) {
@@ -1546,7 +1920,6 @@
       }
     }
 
-    // 6. حجر ورقة مقص
     function playRPSGame(u) {
       const moves = ["✊", "✋", "✌️"];
       const b = moves[Math.floor(Math.random() * 3)];
@@ -1558,7 +1931,6 @@
       } else msg.textContent = `${u} ضد ${b} — فاز الجهاز`;
     }
 
-    // 7. سرعة البديهة
     function startReactionTest() {
       clearTimeout(reactionTimer);
       const pad = document.getElementById("reactionPad");
@@ -1589,7 +1961,6 @@
       }
     }
 
-    // 8 - 18 ألعاب إضافية
     function loadNextRiddle() {
       riddleIdx = (riddleIdx + 1) % RIDDLES.length;
       document.getElementById("riddleQuestionText").textContent = RIDDLES[riddleIdx].q;
@@ -1709,21 +2080,6 @@
       } else document.getElementById("oddWordMsg").textContent = "❌ ليست الكلمة المختلفة";
     }
 
-    function nextMulGame() {
-      const a = Math.floor(Math.random() * 9) + 2;
-      const b = Math.floor(Math.random() * 9) + 2;
-      mulAns = a * b;
-      document.getElementById("mulBox").textContent = `${a} × ${b} = ?`;
-      document.getElementById("mulInput").value = "";
-    }
-    function checkMulGame() {
-      if (parseInt(document.getElementById("mulInput").value, 10) === mulAns) {
-        document.getElementById("mulMsg").textContent = "✅ صحيح! +10 بوينت";
-        awardGamePoints(10, "جدول الضرب");
-        nextMulGame();
-      } else document.getElementById("mulMsg").textContent = "❌ حاول مرة أخرى";
-    }
-
     let oppIdx = 0;
     function nextOppGame() {
       oppIdx = (oppIdx + 1) % OPP_LIST.length;
@@ -1751,7 +2107,6 @@
       }
     }
 
-    // عرض البيانات
     function renderAll() {
       if (!currentUser) return;
       const pts = state.points[currentUser] || 0;
@@ -1853,6 +2208,24 @@
 
       const visMsgs = state.messages.filter((m) => m.type !== "complaints" || currentUser === "ayman");
       document.getElementById("familyMessagesList").innerHTML = visMsgs.map((m) => `<div class="task-item"><div><span class="badge">${m.type === "complaints" ? "🚨 شكوى سرية" : "🌟 إيجابية"}</span> <strong>${m.from}:</strong> ${m.content}</div></div>`).join("");
+
+      document.getElementById("memoriesListContainer").innerHTML = (state.memories || []).map((m) => `
+        <div class="task-item done"><div><strong>📸 ${m.title}</strong> <span class="badge">${m.date}</span><div style="font-size:12px; color:#475569; margin-top:3px;">${m.note || ""} (${m.by})</div></div></div>
+      `).join("") || `<p style="color:#64748b; font-size:13px;">لا توجد ذكريات مسجلة بعد.</p>`;
+
+      document.getElementById("dishOptionsContainer").innerHTML = (state.dishes || []).map((d) => `
+        <div class="task-item"><div><strong>🍽️ ${d.title}</strong> <span class="badge">${d.votes.length} أصوات</span></div><button class="btn" onclick="voteDish(${d.id})">تصويت 👍</button></div>
+      `).join("");
+
+      document.getElementById("weeklyChallengeText").textContent = "تحدي الأسبوع: " + (state.weeklyChallenge || "");
+
+      document.getElementById("moviesListContainer").innerHTML = (state.movies || []).map((mv) => `
+        <div class="task-item"><div><strong>🎬 ${mv.title}</strong> <span class="member-tag">${mv.note}</span><div style="font-size:11px; color:#64748b;">مقترح بواسطة: ${mv.by}</div></div></div>
+      `).join("");
+
+      document.getElementById("emergencyListContainer").innerHTML = (state.emergency || []).map((em) => `
+        <div class="task-item"><strong>🚑 ${em.label}</strong><span class="badge">${em.value}</span></div>
+      `).join("");
 
       if (currentUser === "ayman") {
         const spent = state.budget.expenses.reduce((s, e) => s + e.amount, 0);
