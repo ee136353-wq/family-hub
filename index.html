@@ -48,14 +48,63 @@
     .enable-push-btn { background: #16a34a; color: white; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold; }
     .install-app-btn { background: #f59e0b; color: #0f172a; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold; }
 
-    /* الإشعارات المنبثقة (Toast) */
-    .toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
-    .toast-card { background: #17365d; color: white; padding: 14px 16px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.28); border-right: 5px solid #22c55e; font-size: 13px; line-height: 1.5; animation: slideIn 0.3s ease; }
-    .toast-card.urgent-toast { background: #991b1b; border-right-color: #fde047; }
-    .toast-card strong { display: block; font-size: 14px; margin-bottom: 3px; color: #fde047; }
-    @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    /* بنر الإشعار العلوي المنبثق مثل واتساب وإنستجرام (Heads-up Message Banner) */
+    .wa-banner-container {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      width: 94%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .wa-msg-banner {
+      pointer-events: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 13px 16px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.28);
+      border-right: 6px solid #25d366;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: dropDownBanner 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .wa-msg-banner.urgent-banner {
+      border-right-color: #ef4444;
+      background: #fef2f2;
+    }
+    .wa-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #15803d;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .wa-banner-body { flex: 1; text-align: right; overflow: hidden; }
+    .wa-banner-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .wa-sender-name { font-weight: bold; font-size: 14px; color: #17365d; }
+    .wa-app-tag { font-size: 10px; background: #e2e8f0; color: #475569; padding: 2px 7px; border-radius: 10px; font-weight: bold; }
+    .wa-msg-text { font-size: 13px; color: #1e293b; line-height: 1.4; word-break: break-word; }
+    .wa-reply-chip { background: #16a34a; color: white; border: none; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
+    @keyframes dropDownBanner {
+      from { transform: translateY(-120%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
 
-    /* شاشة الاتصال الوارد (Incoming Call Overlay) */
+    /* شاشة الاتصال الوارد ملء الشاشة */
     .incoming-call-overlay {
       display: none;
       position: fixed;
@@ -170,7 +219,8 @@
     .worship-card.completed { background: #f0fdf4; border-color: #86efac; }
 
     /* شات العائلة المتطور */
-    .chat-box { background: #efeae2; border: 1px solid #cbd5e1; border-radius: 12px; height: 380px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .call-bar { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .chat-box { background: #efeae2; border: 1px solid #cbd5e1; border-radius: 12px; height: 370px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .chat-msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; background: white; border: 1px solid #e2e8f0; align-self: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .chat-msg.mine { background: #dcf8c6; border-color: #bbf7d0; align-self: flex-end; }
     .chat-msg.urgent-call { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; align-self: center; max-width: 95%; text-align: center; font-weight: bold; }
@@ -249,14 +299,14 @@
 </head>
 <body>
 
-  <!-- حاوية الإشعارات المنبثقة -->
-  <div id="toastContainer" class="toast-container"></div>
+  <!-- حاوية إشعارات الرسائل المنبثقة من أعلى الشاشة مثل واتساب وإنستجرام -->
+  <div id="waBannerContainer" class="wa-banner-container"></div>
 
   <!-- شاشة الاتصال الوارد ملء الشاشة -->
   <div id="incomingCallOverlay" class="incoming-call-overlay">
     <div class="caller-avatar-ring" id="incomingCallIcon">📞</div>
     <div class="incoming-call-title" id="incomingCallerName">مكالمة واردة من العائلة</div>
-    <div class="incoming-call-sub" id="incomingCallType">مكالمة صوتية جماعية • بيتنا</div>
+    <div class="incoming-call-sub" id="incomingCallType">مكالمة صوتية • بيتنا</div>
     <div class="incoming-call-actions">
       <div>
         <button class="call-action-circle btn-accept-call" onclick="acceptIncomingCall()">📞</button>
@@ -326,7 +376,7 @@
         <button class="nav-btn" onclick="switchTab('shoppingTab', this)">🛒 طلبات البيت</button>
         <button class="nav-btn" onclick="switchTab('scheduleTab', this)">📅 الجدول والمناسبات</button>
         <button class="nav-btn" onclick="switchTab('worshipTab', this)">🕌 العبادات والأذكار</button>
-        <button class="nav-btn" onclick="switchTab('chatTab', this)">💬 شات العائلة</button>
+        <button class="nav-btn" id="chatNavBtn" onclick="switchTab('chatTab', this)">💬 شات العائلة</button>
         <button class="nav-btn" onclick="switchTab('filesTab', this)">📁 ملفات العائلة</button>
         <button class="nav-btn" onclick="switchTab('gamesTab', this)">🎮 صالة الألعاب</button>
         <button class="nav-btn dad-only-btn" id="dadBudgetNavBtn" style="display: none;" onclick="switchTab('budgetTab', this)">💰 ميزانية البيت (الأب)</button>
@@ -502,15 +552,23 @@
         </div>
       </div>
 
-      <!-- 6. قسم شات العائلة المتطور -->
+      <!-- 6. قسم شات العائلة المتطور (مكالمات فردية وجماعية + رسائل + صور + موقع) -->
       <div id="chatTab" class="tab-section">
         <div class="box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px;">
-            <h3 style="border:none; margin:0; padding:0;">💬 شات العائلة المباشر</h3>
+            <h3 style="border:none; margin:0; padding:0;">💬 شات ومكالمات العائلة المباشرة</h3>
+            <button class="btn btn-red" onclick="sendUrgentFamilyCall()">📢 نداء عاجل للجميع</button>
+          </div>
+
+          <!-- شريط الاتصال المرن (اختيار شخص معين أو الجميع) -->
+          <div class="call-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-weight:bold; color:#17365d; font-size:13px;">📞 اتصل بـ:</span>
+              <select id="callTargetSelect" style="padding:7px 10px; font-size:13px;"></select>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-blue" onclick="startFamilyCall(false)">📞 مكالمة صوتية</button>
               <button class="btn btn-purple" onclick="startFamilyCall(true)">📹 مكالمة فيديو</button>
-              <button class="btn btn-red" onclick="sendUrgentFamilyCall()">📢 نداء عاجل</button>
             </div>
           </div>
 
@@ -520,7 +578,7 @@
             <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="sendChatImage(this)">
             <button class="chat-tool-btn" onclick="document.getElementById('chatImageInput').click()" title="إرسال صورة">📷 صورة</button>
             <button class="chat-tool-btn" onclick="sendChatLocation()" title="إرسال موقعك الحالي">📍 موقعي</button>
-            <input type="text" id="chatMessageInput" style="flex:1; min-width:170px;" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+            <input type="text" id="chatMessageInput" style="flex:1; min-width:170px;" placeholder="اكتب رسالتك هنا (تظهر كرسالة منبثقة عند الجميع)..." onkeypress="if(event.key==='Enter') sendChatMessage()">
             <button class="btn" onclick="sendChatMessage()">إرسال 📨</button>
           </div>
         </div>
@@ -849,7 +907,7 @@
 
     const defaultData = {
       credentials: Object.assign({}, defaultCredentials),
-      systemSettings: { gamesLocked: false, cleanSlateV6: true },
+      systemSettings: { gamesLocked: false, cleanSlateV7: true },
       dadBudget: { monthlyIncome: 0, expenses: [] },
       notifications: { ayman: [], eyad: [], nasr: [], safa: [], mona: [] },
       activeCall: null,
@@ -916,6 +974,14 @@
     const childrenKeys = ['eyad', 'nasr', 'safa', 'mona'];
     const allMembersKeys = ['ayman', 'eyad', 'nasr', 'safa', 'mona'];
 
+    // تحديث فوري عند عودة التطبيق من الخلفية على الموبايل
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && loggedInUser) {
+        document.title = `بيتنا | ${familyData[loggedInUser].name}`;
+        loadFromCloud(false);
+      }
+    });
+
     function playNotificationSound(isUrgent = false) {
       try {
         if (navigator.vibrate) {
@@ -979,15 +1045,15 @@
 
     function requestBrowserNotifications() {
       if (!("Notification" in window)) {
-        alert("متصفحك لا يدعم إشعارات النظام، ستصلك الإشعارات داخل الموقع بالصوت والرسائل المنبثقة.");
+        alert("متصفحك لا يدعم إشعارات النظام، ستصلك الرسائل المنبثقة داخل الموقع بالصوت.");
         return;
       }
       Notification.requestPermission().then(perm => {
         if (perm === "granted") {
           document.getElementById('enablePushBtn').style.display = 'none';
-          showToast("🔔 تم تفعيل الإشعارات بنجاح", "ستصلك تنبيهات الطلبات والمكالمات والمهام على جهازك فوراً!");
+          showMessageBanner("بيتنا", "تم تفعيل إشعارات الرسائل والمكالمات بنجاح! ستظهر كل رسالة قدامك فوراً 🔔", false, null);
         } else {
-          alert("تم رفض إذن الإشعارات من إعدادات المتصفح، ستظهر لك الإشعارات داخل المنصة.");
+          alert("تم رفض إذن الإشعارات من إعدادات المتصفح، ستظهر لك الرسائل المنبثقة داخل المنصة.");
         }
       });
     }
@@ -1002,28 +1068,69 @@
       }
     }
 
-    function showToast(title, body, isUrgent = false) {
+    // إظهار بنر رسالة منبثق من أعلى الشاشة (مثل واتساب / إنستجرام) يعرض نص الرسالة الكامل
+    function showMessageBanner(senderTitle, messageBody, isUrgent = false, targetTab = null) {
       playNotificationSound(isUrgent);
-      const container = document.getElementById('toastContainer');
-      const card = document.createElement('div');
-      card.className = 'toast-card' + (isUrgent ? ' urgent-toast' : '');
-      card.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
-      container.appendChild(card);
 
+      if (document.hidden && loggedInUser) {
+        document.title = `💬 (${senderTitle}): ${messageBody}`;
+      }
+
+      const container = document.getElementById('waBannerContainer');
+      const banner = document.createElement('div');
+      banner.className = 'wa-msg-banner' + (isUrgent ? ' urgent-banner' : '');
+
+      const firstLetter = senderTitle ? senderTitle.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '').charAt(0) || '💬' : '💬';
+
+      banner.innerHTML = `
+        <div class="wa-avatar">${firstLetter}</div>
+        <div class="wa-banner-body">
+          <div class="wa-banner-header">
+            <span class="wa-sender-name">${senderTitle}</span>
+            <span class="wa-app-tag">بيتنا • الآن</span>
+          </div>
+          <div class="wa-msg-text">${messageBody}</div>
+        </div>
+        ${targetTab ? `<button class="wa-reply-chip">فتح 💬</button>` : ''}
+      `;
+
+      banner.onclick = function() {
+        banner.remove();
+        if (targetTab === 'chatTab') {
+          switchTab('chatTab', document.getElementById('chatNavBtn'));
+        } else if (targetTab) {
+          switchTab(targetTab, null);
+        }
+      };
+
+      container.appendChild(banner);
+
+      // إشعار المتصفح/الجهاز في الخلفية بنص الرسالة الكامل
       if ("Notification" in window && Notification.permission === "granted") {
         try {
-          new Notification(title, { body: body, requireInteraction: isUrgent });
+          const sysNotif = new Notification(senderTitle, {
+            body: messageBody,
+            tag: 'baytna-msg-' + Date.now(),
+            requireInteraction: isUrgent
+          });
+          sysNotif.onclick = function() {
+            window.focus();
+            if (targetTab === 'chatTab') {
+              switchTab('chatTab', document.getElementById('chatNavBtn'));
+            }
+          };
         } catch (e) {}
       }
 
       setTimeout(() => {
-        card.style.opacity = '0';
-        card.style.transition = '0.4s';
-        setTimeout(() => card.remove(), 400);
-      }, isUrgent ? 9000 : 6500);
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(-120%)';
+        banner.style.transition = '0.35s';
+        setTimeout(() => banner.remove(), 350);
+      }, isUrgent ? 9500 : 7500);
     }
 
-    function pushNotificationToUsers(targetKeys, title, body, isUrgent = false) {
+    function pushNotificationToUsers(targetKeys, title, body, isUrgent = false, targetTab = null) {
       if (!familyData.notifications) familyData.notifications = {};
       const now = new Date();
       const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
@@ -1036,10 +1143,11 @@
           body: body,
           time: timeStr,
           read: false,
-          urgent: isUrgent
+          urgent: isUrgent,
+          targetTab: targetTab
         });
-        if (familyData.notifications[userKey].length > 25) {
-          familyData.notifications[userKey] = familyData.notifications[userKey].slice(0, 25);
+        if (familyData.notifications[userKey].length > 30) {
+          familyData.notifications[userKey] = familyData.notifications[userKey].slice(0, 30);
         }
       });
     }
@@ -1051,15 +1159,15 @@
       if (isFirstSyncForUser) {
         myNotifs.forEach(n => lastKnownNotifIds.add(n.id));
         isFirstSyncForUser = false;
-        const unreadCount = myNotifs.filter(n => !n.read).length;
-        if (unreadCount > 0) {
-          showToast(`🔔 لديك ${unreadCount} إشعارات غير مقروءة`, myNotifs[0].body, !!myNotifs[0].urgent);
+        const unread = myNotifs.filter(n => !n.read);
+        if (unread.length > 0) {
+          showMessageBanner(unread[0].title, unread[0].body, !!unread[0].urgent, unread[0].targetTab || null);
         }
       } else {
-        myNotifs.forEach(n => {
+        myNotifs.slice().reverse().forEach(n => {
           if (!lastKnownNotifIds.has(n.id)) {
             lastKnownNotifIds.add(n.id);
-            showToast(n.title, n.body, !!n.urgent);
+            showMessageBanner(n.title, n.body, !!n.urgent, n.targetTab || null);
           }
         });
       }
@@ -1178,9 +1286,8 @@
           if (cloudData.onlineXO && !cloudData.onlineXO.board) cloudData.onlineXO.board = Array(9).fill('');
           if (cloudData.onlineRace && !cloudData.onlineRace.players) cloudData.onlineRace.players = [];
 
-          // تنظيف شامل لمرة واحدة لبدء المنصة على نضيف بدون أي مهام أو بيانات تجريبية
           let needsCleanStart = false;
-          if (!cloudData.systemSettings.cleanSlateV6) {
+          if (!cloudData.systemSettings.cleanSlateV7) {
             allMembersKeys.forEach(k => {
               cloudData[k].points = 0;
               cloudData[k].tasks = [];
@@ -1196,7 +1303,7 @@
             cloudData.onlineXO = null;
             cloudData.onlineRace = null;
             cloudData.activeCall = null;
-            cloudData.systemSettings.cleanSlateV6 = true;
+            cloudData.systemSettings.cleanSlateV7 = true;
             needsCleanStart = true;
           }
 
@@ -1285,6 +1392,7 @@
       document.title = `بيتنا | ${familyData[loggedInUser].name}`;
       updatePushButtonVisibility();
       populateXOOpponents();
+      populateCallTargets();
       switchTab('tasksTab', document.querySelector('.nav-btn'));
       checkIncomingNotifications();
       checkIncomingCallOverlay();
@@ -1314,9 +1422,10 @@
       const others = allMembersKeys.filter(k => k !== 'ayman');
       pushNotificationToUsers(
         others,
-        "🎁 جائزة خاصة جديدة في المتجر!",
-        `طرح أ. أيمن جائزة جديدة: "${title}" (${cost} نقطة) — متاحة لـ ${limit} فقط! سارع بالحجز!`,
-        true
+        "🎁 جائزة جديدة من أ. أيمن",
+        `${title} (${cost} نقطة) — متاحة لـ ${limit} فقط!`,
+        true,
+        'rewardsTab'
       );
 
       renderRewardsStore();
@@ -1364,9 +1473,10 @@
       if (loggedInUser !== 'ayman') {
         pushNotificationToUsers(
           ['ayman'],
-          "🎁 تم حجز جائزة من المتجر!",
-          `استبدل ${familyData[loggedInUser].name} نقاطه للحصول على: "${item.title}" (${item.cost} نقطة).`,
-          true
+          `🎁 ${familyData[loggedInUser].name}`,
+          `حجز جائزة: "${item.title}" (${item.cost} نقطة)`,
+          true,
+          'rewardsTab'
         );
       }
 
@@ -1460,9 +1570,10 @@
       const others = allMembersKeys.filter(k => k !== loggedInUser);
       pushNotificationToUsers(
         others,
-        "🛒 تنبيه عاجل: طلب جديد للبيت!",
-        `طلب ${senderName} شراء: "${item}" (${cat})`,
-        true
+        `🛒 طلب جديد من ${senderName}`,
+        `${item} (${cat})`,
+        true,
+        'shoppingTab'
       );
 
       renderShoppingList();
@@ -1479,9 +1590,10 @@
         const others = allMembersKeys.filter(k => k !== loggedInUser);
         pushNotificationToUsers(
           others,
-          "✅ تم شراء طلب من القائمة",
-          `قام ${familyData[loggedInUser].name} بشراء: "${obj.item}"`,
-          false
+          `✅ ${familyData[loggedInUser].name}`,
+          `تم شراء: "${obj.item}"`,
+          false,
+          'shoppingTab'
         );
       }
 
@@ -1627,7 +1739,7 @@
       userLog[itemKey] = true;
       familyData[loggedInUser].points += 5;
       renderDashboard();
-      showToast("🕌 تقبل الله!", "تم تسجيل الإنجاز وإضافة +5 نقاط لحسابك!");
+      showMessageBanner("🕌 تقبل الله!", "تم تسجيل الإنجاز وإضافة +5 نقاط لحسابك!", false, null);
       await saveData();
     }
 
@@ -1651,8 +1763,16 @@
     }
 
     // ==========================================
-    // 5. شات العائلة ومكالمات VDO.Ninja
+    // 5. شات العائلة + إشعارات الرسائل المباشرة + مكالمات فردية وجماعية
     // ==========================================
+    function populateCallTargets() {
+      const sel = document.getElementById('callTargetSelect');
+      if (!sel || !loggedInUser) return;
+      const others = allMembersKeys.filter(k => k !== loggedInUser);
+      sel.innerHTML = `<option value="all">👥 الجميع (مكالمة جماعية للعائلة)</option>` +
+        others.map(k => `<option value="${k}">👤 ${familyData[k].name} فقط (مكالمة فردية)</option>`).join('');
+    }
+
     function buildVdoCallUrl(roomName, isVideo, displayName) {
       const videoParam = isVideo ? "" : "&novideo&videodevice=0";
       return `https://vdo.ninja/?room=${encodeURIComponent(roomName)}&push=${encodeURIComponent(displayName + "_" + Math.floor(Math.random()*999))}&label=${encodeURIComponent(displayName)}&autostart&cleanoutput${videoParam}`;
@@ -1668,9 +1788,11 @@
 
     async function sendChatMessage(isUrgent = false) {
       const input = document.getElementById('chatMessageInput');
+      const rawText = input.value.trim();
+      const senderName = familyData[loggedInUser].name;
       const text = isUrgent
-        ? `📢 نداء عاجل من ${familyData[loggedInUser].name}: يرجى التجمع الآن!`
-        : input.value.trim();
+        ? `📢 نداء عاجل من ${senderName}: يرجى التجمع الآن!`
+        : rawText;
 
       if (!text) return;
       const now = new Date();
@@ -1679,16 +1801,20 @@
       pushChatObject({
         id: Date.now(),
         senderKey: loggedInUser,
-        sender: familyData[loggedInUser].name,
+        sender: senderName,
         type: isUrgent ? 'urgent' : 'text',
         text: text,
         time: timeStr
       });
 
       if (!isUrgent) input.value = '';
+
+      const others = allMembersKeys.filter(k => k !== loggedInUser);
       if (isUrgent) {
-        const others = allMembersKeys.filter(k => k !== loggedInUser);
-        pushNotificationToUsers(others, "📢 نداء عاجل للعائلة!", text, true);
+        pushNotificationToUsers(others, `📢 نداء عاجل من ${senderName}`, "يرجى التجمع الآن!", true, 'chatTab');
+      } else {
+        // إرسال نص الرسالة بالكامل ليظهر كبنر رسالة مثل واتساب عند باقي العائلة
+        pushNotificationToUsers(others, `💬 ${senderName}`, text, false, 'chatTab');
       }
 
       renderFamilyChat();
@@ -1714,13 +1840,13 @@
           sender: senderName,
           type: 'image',
           imgData: compressedImg,
-          text: '📷 صورة',
+          text: '📷 أرسل صورة جديدة',
           time: timeStr
         });
 
         fileInput.value = '';
         const others = allMembersKeys.filter(k => k !== loggedInUser);
-        pushNotificationToUsers(others, "📷 صورة جديدة في شات العائلة", `أرسل ${senderName} صورة في محادثة العائلة.`);
+        pushNotificationToUsers(others, `💬 ${senderName}`, "📷 أرسل صورة جديدة في الشات", false, 'chatTab');
 
         renderFamilyChat();
         await saveData();
@@ -1731,7 +1857,7 @@
       if (!navigator.geolocation) {
         return alert('متصفحك لا يدعم تحديد الموقع الجغرافي (GPS).');
       }
-      showToast("📍 جاري تحديد موقعك...", "يرجى السماح للمتصفح بالوصول للموقع.");
+      showMessageBanner("📍 تحديد الموقع", "جاري تحديد موقعك الحالي لإرساله...", false, null);
       navigator.geolocation.getCurrentPosition(
         async function(pos) {
           const lat = pos.coords.latitude;
@@ -1752,7 +1878,7 @@
           });
 
           const others = allMembersKeys.filter(k => k !== loggedInUser);
-          pushNotificationToUsers(others, "📍 مشاركة موقع جغرافي", `شارك ${senderName} موقعه الحالي في شات العائلة.`);
+          pushNotificationToUsers(others, `💬 ${senderName}`, "📍 شارك موقعه الحالي على الخريطة", false, 'chatTab');
 
           renderFamilyChat();
           await saveData();
@@ -1765,25 +1891,36 @@
     }
 
     async function startFamilyCall(isVideo = false) {
+      const targetVal = document.getElementById('callTargetSelect').value || 'all';
       const callId = Date.now();
       const roomName = "BaytnaCall_" + callId;
       const senderName = familyData[loggedInUser].name;
       const callUrl = buildVdoCallUrl(roomName, isVideo, senderName);
 
-      openCallModal(callUrl, isVideo ? "📹 مكالمة فيديو جماعية للعائلة" : "📞 مكالمة صوتية جماعية للعائلة");
+      const isGroup = (targetVal === 'all');
+      const targetName = isGroup ? "العائلة (جماعية)" : familyData[targetVal].name;
+      const modalTitle = isVideo
+        ? `📹 مكالمة فيديو مع ${targetName}`
+        : `📞 مكالمة صوتية مع ${targetName}`;
+
+      openCallModal(callUrl, modalTitle);
 
       familyData.activeCall = {
         id: callId,
         roomName: roomName,
         callerKey: loggedInUser,
         callerName: senderName,
+        targetKey: targetVal,
         isVideo: isVideo,
         startedAt: callId
       };
 
       const now = new Date();
       const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-      const callLabel = isVideo ? "📹 مكالمة فيديو جماعية" : "📞 مكالمة صوتية جماعية";
+      const callLabel = isVideo ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية";
+      const chatText = isGroup
+        ? `${callLabel} جماعية بدأها ${senderName} الآن!`
+        : `${callLabel} من ${senderName} إلى ${targetName}`;
 
       pushChatObject({
         id: callId,
@@ -1791,17 +1928,19 @@
         sender: senderName,
         type: 'call',
         roomName: roomName,
+        targetKey: targetVal,
         isVideo: isVideo,
-        text: `${callLabel} بدأها ${senderName} الآن!`,
+        text: chatText,
         time: timeStr
       });
 
-      const others = allMembersKeys.filter(k => k !== loggedInUser);
+      const recipients = isGroup ? allMembersKeys.filter(k => k !== loggedInUser) : [targetVal];
       pushNotificationToUsers(
-        others,
-        `${callLabel} واردة!`,
-        `يتصل بك ${senderName} الآن — اضغط "رد" للانضمام فوراً!`,
-        true
+        recipients,
+        `${callLabel} من ${senderName}`,
+        `يتصل بك ${senderName} الآن — اضغط للرد!`,
+        true,
+        'chatTab'
       );
 
       renderFamilyChat();
@@ -1815,14 +1954,16 @@
 
       const isFresh = call && (Date.now() - call.startedAt < 90000);
       const isCallModalOpen = document.getElementById('callModal').style.display === 'flex';
+      const isIntendedForMe = call && (call.targetKey === 'all' || !call.targetKey || call.targetKey === loggedInUser);
 
-      if (isFresh && call.callerKey !== loggedInUser && dismissedCallId !== call.id && !isCallModalOpen) {
+      if (isFresh && call.callerKey !== loggedInUser && isIntendedForMe && dismissedCallId !== call.id && !isCallModalOpen) {
         currentRingingCall = call;
         document.getElementById('incomingCallIcon').innerText = call.isVideo ? "📹" : "📞";
         document.getElementById('incomingCallerName').innerText = `${call.callerName} يتصل بك...`;
+        const scopeText = (call.targetKey && call.targetKey !== 'all') ? "مكالمة خاصة لك" : "مكالمة عائلية جماعية";
         document.getElementById('incomingCallType').innerText = call.isVideo
-          ? "📹 مكالمة فيديو عائلية واردة • بيتنا"
-          : "📞 مكالمة صوتية عائلية واردة • بيتنا";
+          ? `📹 مكالمة فيديو (${scopeText}) • بيتنا`
+          : `📞 مكالمة صوتية (${scopeText}) • بيتنا`;
         overlay.style.display = 'flex';
         startIncomingRingtone();
       } else {
@@ -1838,7 +1979,7 @@
       dismissedCallId = currentRingingCall.id;
       const myName = familyData[loggedInUser].name;
       const joinUrl = buildVdoCallUrl(currentRingingCall.roomName, currentRingingCall.isVideo, myName);
-      openCallModal(joinUrl, currentRingingCall.isVideo ? "📹 مكالمة فيديو جماعية للعائلة" : "📞 مكالمة صوتية جماعية للعائلة");
+      openCallModal(joinUrl, currentRingingCall.isVideo ? "📹 مكالمة فيديو • بيتنا" : "📞 مكالمة صوتية • بيتنا");
     }
 
     function declineIncomingCall() {
@@ -1880,7 +2021,7 @@
       const msgs = familyData.familyChat || [];
 
       if (msgs.length === 0) {
-        box.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">ابدأ المحادثة مع عائلتك الآن (نصوص، صور، موقع، ومكالمات) 👋</p>';
+        box.innerHTML = '<p style="text-align:center; color:#64748b; font-size:13px;">ابدأ المحادثة مع عائلتك الآن (نصوص، صور، موقع، ومكالمات فردية وجماعية) 👋</p>';
         return;
       }
 
@@ -1890,10 +2031,14 @@
         }
         if (m.type === 'call') {
           const rName = m.roomName || "BaytnaCall_Default";
+          const canJoin = (!m.targetKey || m.targetKey === 'all' || m.targetKey === loggedInUser || m.senderKey === loggedInUser);
           return `
             <div class="chat-msg call-invite">
               <div style="font-weight:bold; margin-bottom:6px;">${m.text}</div>
-              <button class="btn" style="padding:7px 14px;" onclick="joinCallFromChat('${rName}', ${!!m.isVideo}, '${m.text}')">انضمام للمكالمة الآن 📲</button>
+              ${canJoin
+                ? `<button class="btn" style="padding:7px 14px;" onclick="joinCallFromChat('${rName}', ${!!m.isVideo}, '${m.text}')">انضمام للمكالمة الآن 📲</button>`
+                : `<span style="font-size:12px; color:#64748b;">🔒 مكالمة خاصة</span>`
+              }
               <div style="font-size:11px; color:#64748b; margin-top:4px;">🕒 ${m.time}</div>
             </div>
           `;
@@ -2368,7 +2513,7 @@
           familyData[userKey].tasks[taskIndex].proofText = textVal || "تم إرفاق صورة الإثبات";
           familyData[userKey].tasks[taskIndex].status = 'pending';
           familyData[userKey].tasks[taskIndex].rejected = false;
-          pushNotificationToUsers(['ayman'], "📤 إثبات مهمة للمراجعة", `أرسل ${memberName} إثبات إنجاز مهمة: "${taskTitle}"`);
+          pushNotificationToUsers(['ayman'], `📤 إثبات من ${memberName}`, `أنجز مهمة: "${taskTitle}"`, false, 'tasksTab');
           renderDashboard();
           await saveData();
         });
@@ -2377,7 +2522,7 @@
         familyData[userKey].tasks[taskIndex].proofText = textVal;
         familyData[userKey].tasks[taskIndex].status = 'pending';
         familyData[userKey].tasks[taskIndex].rejected = false;
-        pushNotificationToUsers(['ayman'], "📤 إثبات مهمة للمراجعة", `أرسل ${memberName} إثبات إنجاز مهمة: "${taskTitle}"`);
+        pushNotificationToUsers(['ayman'], `📤 إثبات من ${memberName}`, `أنجز مهمة: "${taskTitle}"`, false, 'tasksTab');
         renderDashboard();
         saveData();
       }
@@ -2388,13 +2533,13 @@
       if (isApproved) {
         task.status = 'approved';
         familyData[userKey].points += task.reward;
-        pushNotificationToUsers([userKey], "🎉 تم اعتماد مهمتك!", `وافق أ. أيمن على مهمة "${task.title}" وحصلت على +${task.reward} نقاط!`);
+        pushNotificationToUsers([userKey], "🎉 أ. أيمن اعتمد مهمتك!", `"${task.title}" (+${task.reward} نقاط)`, false, 'tasksTab');
       } else {
         task.status = 'todo';
         task.proofImg = null;
         task.proofText = '';
         task.rejected = true;
-        pushNotificationToUsers([userKey], "⚠️ إعادة محاولة مطلوبة", `تم رفض إثبات مهمة "${task.title}"، يرجى إعادة التنفيذ وإرسال الإثبات.`);
+        pushNotificationToUsers([userKey], "⚠️ أ. أيمن طلب إعادة المحاولة", `مهمة: "${task.title}"`, false, 'tasksTab');
       }
       renderDashboard();
       await saveData();
@@ -2430,7 +2575,7 @@
           time: timeStr,
           votes: {}
         });
-        pushNotificationToUsers(others, "💡 اقتراح تعديل جديد للتصويت", `اقترح ${senderName}: "${content}" — ادخل وصوّت الآن!`);
+        pushNotificationToUsers(others, `💡 اقتراح من ${senderName}`, content, false, 'filesTab');
       } else if (folder === 'complaints') {
         familyData.messages.complaints.unshift({
           sender: senderName,
@@ -2438,7 +2583,7 @@
           time: timeStr
         });
         if (loggedInUser !== 'ayman') {
-          pushNotificationToUsers(['ayman'], "🚨 شكوى سرية جديدة", `وصلت شكوى جديدة من ${senderName} في ملف الشكاوى.`);
+          pushNotificationToUsers(['ayman'], `🚨 شكوى سرية من ${senderName}`, content, true, 'filesTab');
         }
       } else {
         familyData.messages.positives.unshift({
@@ -2446,7 +2591,7 @@
           text: content,
           time: timeStr
         });
-        pushNotificationToUsers(others, "🌟 مشاركة إيجابية جديدة", `نشر ${senderName} في ملف الإيجابيات: "${content}"`);
+        pushNotificationToUsers(others, `🌟 إيجابية من ${senderName}`, content, false, 'filesTab');
       }
 
       document.getElementById('msgContent').value = '';
@@ -2472,7 +2617,7 @@
       const decisionLabel = decision === 'yes' ? 'موافق 👍' : 'غير موافق 👎';
       const notifyTargets = new Set([sug.senderKey, 'ayman']);
       notifyTargets.delete(loggedInUser);
-      pushNotificationToUsers(Array.from(notifyTargets), "🗳️ تصويت جديد على اقتراح", `صوّت ${voterName} بـ (${decisionLabel}) على اقتراح: "${sug.text}"`);
+      pushNotificationToUsers(Array.from(notifyTargets), `🗳️ تصويت من ${voterName}`, `${decisionLabel} على: "${sug.text}"`, false, 'filesTab');
 
       renderFamilyFiles();
       await saveData();
@@ -2580,7 +2725,7 @@
         lastRollText: 'في انتظار انضمام حتى 4 لاعبين لبدء السباق...'
       };
       const others = allMembersKeys.filter(k => k !== loggedInUser);
-      pushNotificationToUsers(others, "🏁 سباق عائلي أونلاين جديد!", `أنشأ ${familyData[loggedInUser].name} سباق النرد (حتى 4 أفراد) — ادخل وانضم الآن!`);
+      pushNotificationToUsers(others, `🏁 ${familyData[loggedInUser].name}`, "فتح سباق نرد عائلي جديد — انضم الآن!", false, 'gamesTab');
       renderOnlineRace();
       await saveData();
     }
@@ -2766,8 +2911,10 @@
 
       pushNotificationToUsers(
         [opponentKey],
-        "⚔️ تحدي X-O أونلاين!",
-        `يتحداك ${familyData[loggedInUser].name} في مباراة X-O الآن على +15 نقطة! ادخل صالة الألعاب!`
+        `⚔️ تحدي X-O من ${familyData[loggedInUser].name}`,
+        "يتحداك في مباراة X-O الآن على +15 نقطة!",
+        false,
+        'gamesTab'
       );
 
       renderOnlineXO();
@@ -2800,7 +2947,9 @@
         pushNotificationToUsers(
           [loserKey],
           "🏆 انتهت مباراة X-O",
-          `فاز ${familyData[loggedInUser].name} بالمباراة وحصل على +15 نقطة!`
+          `فاز ${familyData[loggedInUser].name} بالمباراة (+15 نقطة)!`,
+          false,
+          'gamesTab'
         );
 
         renderDashboard();
@@ -2814,7 +2963,9 @@
         pushNotificationToUsers(
           [otherKey],
           "🤝 تعادل في X-O",
-          `انتهت مباراتك مع ${familyData[loggedInUser].name} بالتعادل!`
+          `انتهت مباراتك مع ${familyData[loggedInUser].name} بالتعادل!`,
+          false,
+          'gamesTab'
         );
         renderOnlineXO();
         await saveData();
@@ -3070,7 +3221,7 @@
         const earned = getSimonReward(simonLevel);
         familyData[loggedInUser].points += earned;
         renderDashboard();
-        showToast("🎨 أحسنت!", `اجتزت المستوى ${simonLevel} وحصلت على +${earned} نقاط!`);
+        showMessageBanner("🎨 أحسنت!", `اجتزت المستوى ${simonLevel} وحصلت على +${earned} نقاط!`, false, null);
         await saveData();
 
         simonLevel++;
@@ -3145,8 +3296,10 @@
       if (targetUser !== loggedInUser) {
         pushNotificationToUsers(
           [targetUser],
-          "📌 مهمة جديدة من أ. أيمن!",
-          `عندك مهمة جديدة: "${taskTitle}" (+${reward} نقاط) — لازم تخلصها!`
+          "📌 مهمة جديدة من أ. أيمن",
+          `${taskTitle} (+${reward} نقاط)`,
+          false,
+          'tasksTab'
         );
       }
 
