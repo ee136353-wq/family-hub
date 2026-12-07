@@ -55,7 +55,7 @@
     .toast-card strong { display: block; font-size: 14px; margin-bottom: 3px; color: #fde047; }
     @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
-    /* شاشة الاتصال الوارد (Incoming Call Overlay مثل واتساب) */
+    /* شاشة الاتصال الوارد (Incoming Call Overlay) */
     .incoming-call-overlay {
       display: none;
       position: fixed;
@@ -252,7 +252,7 @@
   <!-- حاوية الإشعارات المنبثقة -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- شاشة الاتصال الوارد ملء الشاشة (مثل واتساب) -->
+  <!-- شاشة الاتصال الوارد ملء الشاشة -->
   <div id="incomingCallOverlay" class="incoming-call-overlay">
     <div class="caller-avatar-ring" id="incomingCallIcon">📞</div>
     <div class="incoming-call-title" id="incomingCallerName">مكالمة واردة من العائلة</div>
@@ -373,12 +373,18 @@
         </div>
 
         <div class="box dad-personal-box" id="dadPersonalBox" style="display: none;">
-          <h3>✅ مهامي الشخصية (أ. أيمن)</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:15px;">
+            <h3 style="border:none; margin:0; padding:0;">✅ مهامي الشخصية (أ. أيمن)</h3>
+            <button class="btn btn-gray" style="padding:6px 11px; font-size:12px;" onclick="clearCompletedDadTasks()">مسح المهام المكتملة 🧹</button>
+          </div>
           <div id="dadPersonalList"></div>
         </div>
 
         <div class="box">
-          <h3 id="tasksHeader">✅ مهامي المطلوبة</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:15px;">
+            <h3 id="tasksHeader" style="border:none; margin:0; padding:0;">✅ مهامي المطلوبة</h3>
+            <button class="btn btn-gray" id="clearApprovedTasksBtn" style="display:none; padding:6px 11px; font-size:12px;" onclick="clearAllApprovedTasks()">مسح المهام المعتمدة 🧹</button>
+          </div>
           <div id="tasksList"></div>
         </div>
 
@@ -789,7 +795,7 @@
     <img id="modalImg" src="" alt="صورة مكبرة">
   </div>
 
-  <!-- نافذة المكالمة المباشرة للعائلة (VDO.Ninja بدون أي حساب أو باسورد) -->
+  <!-- نافذة المكالمة المباشرة للعائلة -->
   <div class="modal" id="callModal">
     <div class="call-modal-box">
       <div class="call-modal-header">
@@ -831,7 +837,7 @@
       );
     }
 
-   const FIREBASE_DB_URL = "https://family-hub-ca84b-3a05d-default-rtdb.firebaseio.com/familyHubState.json";
+    const FIREBASE_DB_URL = "https://family-hub-ca84b-3a05d-default-rtdb.firebaseio.com/familyHubState.json";
 
     const defaultCredentials = {
       ayman: "1234",
@@ -843,7 +849,7 @@
 
     const defaultData = {
       credentials: Object.assign({}, defaultCredentials),
-      systemSettings: { gamesLocked: false, freshStartV5: true },
+      systemSettings: { gamesLocked: false, cleanSlateV6: true },
       dadBudget: { monthlyIncome: 0, expenses: [] },
       notifications: { ayman: [], eyad: [], nasr: [], safa: [], mona: [] },
       activeCall: null,
@@ -852,58 +858,43 @@
       rewardsStore: [],
       redeemedRewards: [],
       shoppingList: [],
-      familyEvents: [
-        { id: 1, type: "birthday", title: "عيد ميلاد أ. أيمن 🎉", date: "2026-11-22" }
-      ],
+      familyEvents: [],
       worshipLogs: {},
-      familyChat: [
-        { id: 1, senderKey: "ayman", sender: "أيمن", type: "text", text: "أهلاً بكم في شات العائلة المتكامل 🏠❤️", time: "اليوم" }
-      ],
+      familyChat: [],
       ayman: {
         name: "أيمن",
         roleLabel: "👑 أيمن (مدير العائلة)",
         welcome: "أهلاً بحضرتك يا أ. أيمن (مدير العائلة) 👑",
         points: 0,
-        tasks: [
-          { id: 101, title: "مراجعة جدول ومهام العائلة الأسبوعي", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
-        ]
+        tasks: []
       },
       eyad: {
         name: "إياد",
         roleLabel: "🛠️ إياد (مطور المنصة)",
         welcome: "أهلاً بيك يا إياد (المطور المسؤول عن المنصة) ❤️",
         points: 0,
-        tasks: [
-          { id: 1, title: "تطوير منصة بيتنا البرمجية", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false },
-          { id: 2, title: "ترتيب المكتب والغرفة", reward: 5, status: 'todo', proofText: '', proofImg: null, rejected: false }
-        ]
+        tasks: []
       },
       nasr: {
         name: "نصر",
         roleLabel: "👦 نصر",
         welcome: "أهلاً بيك يا نصر، جاهز للتحدي؟ 🚀",
         points: 0,
-        tasks: [
-          { id: 3, title: "مذاكرة دروس اليوم", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
-        ]
+        tasks: []
       },
       safa: {
         name: "صفا",
         roleLabel: "👧 صفا",
         welcome: "أهلاً بيكي يا صفا في مساحة المذاكرة والألعاب 🌸",
         points: 0,
-        tasks: [
-          { id: 5, title: "حل الواجب المدرسي", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
-        ]
+        tasks: []
       },
       mona: {
         name: "منى",
         roleLabel: "👩 منى",
         welcome: "أهلاً بيكي يا ست الكل منى في مساحة العائلة 🌷",
         points: 0,
-        tasks: [
-          { id: 7, title: "تنظيم جدول الأسرة الأسبوعي", reward: 10, status: 'todo', proofText: '', proofImg: null, rejected: false }
-        ]
+        tasks: []
       },
       messages: {
         complaints: [],
@@ -918,7 +909,6 @@
     let lastKnownNotifIds = new Set();
     let isFirstSyncForUser = true;
 
-    // متغيرات الرنين المستمر للمكالمة الواردة
     let dismissedCallId = null;
     let ringtoneInterval = null;
     let currentRingingCall = null;
@@ -926,9 +916,6 @@
     const childrenKeys = ['eyad', 'nasr', 'safa', 'mona'];
     const allMembersKeys = ['ayman', 'eyad', 'nasr', 'safa', 'mona'];
 
-    // ==========================================
-    // نظام الإشعارات القوية + الصوت + الاهتزاز + نغمة رنين الاتصال
-    // ==========================================
     function playNotificationSound(isUrgent = false) {
       try {
         if (navigator.vibrate) {
@@ -1191,15 +1178,26 @@
           if (cloudData.onlineXO && !cloudData.onlineXO.board) cloudData.onlineXO.board = Array(9).fill('');
           if (cloudData.onlineRace && !cloudData.onlineRace.players) cloudData.onlineRace.players = [];
 
-          // تصفير النقاط للجميع ومسح الجوائز القديمة مرة واحدة عند تشغيل هذا التحديث
-          let needsFreshReset = false;
-          if (!cloudData.systemSettings.freshStartV5) {
+          // تنظيف شامل لمرة واحدة لبدء المنصة على نضيف بدون أي مهام أو بيانات تجريبية
+          let needsCleanStart = false;
+          if (!cloudData.systemSettings.cleanSlateV6) {
             allMembersKeys.forEach(k => {
               cloudData[k].points = 0;
+              cloudData[k].tasks = [];
             });
             cloudData.rewardsStore = [];
-            cloudData.systemSettings.freshStartV5 = true;
-            needsFreshReset = true;
+            cloudData.redeemedRewards = [];
+            cloudData.shoppingList = [];
+            cloudData.familyEvents = [];
+            cloudData.worshipLogs = {};
+            cloudData.familyChat = [];
+            cloudData.notifications = { ayman: [], eyad: [], nasr: [], safa: [], mona: [] };
+            cloudData.messages = { complaints: [], positives: [], suggestions: [] };
+            cloudData.onlineXO = null;
+            cloudData.onlineRace = null;
+            cloudData.activeCall = null;
+            cloudData.systemSettings.cleanSlateV6 = true;
+            needsCleanStart = true;
           }
 
           const oldStr = JSON.stringify(familyData);
@@ -1207,7 +1205,7 @@
           familyData = cloudData;
           localStorage.setItem('familyHubCloudCache', newStr);
 
-          if (needsFreshReset) {
+          if (needsCleanStart) {
             await saveData();
           }
 
@@ -1294,7 +1292,7 @@
     }
 
     // ==========================================
-    // 1. متجر المكافآت والجوائز (حصري للأب + كمية محدودة + حذف تلقائي عند النفاد)
+    // 1. متجر المكافآت والجوائز
     // ==========================================
     async function addNewRewardItem() {
       if (loggedInUser !== 'ayman') return alert('غير مصرح! أ. أيمن فقط هو من يضيف الجوائز.');
@@ -1441,7 +1439,7 @@
     }
 
     // ==========================================
-    // 2. قائمة طلبات البيت (بإشعارات قوية وفورية للجميع)
+    // 2. قائمة طلبات البيت
     // ==========================================
     async function addShoppingItem() {
       const cat = document.getElementById('shopCategory').value;
@@ -1521,7 +1519,7 @@
     }
 
     // ==========================================
-    // 3. جدول العائلة والمناسبات + العدّاد التنازلي
+    // 3. جدول العائلة والمناسبات
     // ==========================================
     async function addFamilyEvent() {
       const type = document.getElementById('eventTypeSelect').value;
@@ -1599,7 +1597,7 @@
     }
 
     // ==========================================
-    // 4. ركن العبادات والأذكار اليومي (+5 نقاط)
+    // 4. ركن العبادات والأذكار اليومي
     // ==========================================
     const WORSHIP_ITEMS = [
       { key: 'fajr', label: '🌅 صلاة الفجر' },
@@ -1653,7 +1651,7 @@
     }
 
     // ==========================================
-    // 5. شات العائلة المتطور + مكالمات VDO.Ninja بدون حسابات + شاشة اتصال واردة برنين
+    // 5. شات العائلة ومكالمات VDO.Ninja
     // ==========================================
     function buildVdoCallUrl(roomName, isVideo, displayName) {
       const videoParam = isVideo ? "" : "&novideo&videodevice=0";
@@ -1772,10 +1770,8 @@
       const senderName = familyData[loggedInUser].name;
       const callUrl = buildVdoCallUrl(roomName, isVideo, senderName);
 
-      // فتح المكالمة فوراً للبادئ بدون أي حساب أو يوزر نيم
       openCallModal(callUrl, isVideo ? "📹 مكالمة فيديو جماعية للعائلة" : "📞 مكالمة صوتية جماعية للعائلة");
 
-      // تسجيل حالة الاتصال النشط لإظهار شاشة اتصال واردة برنين عند باقي أفراد العائلة
       familyData.activeCall = {
         id: callId,
         roomName: roomName,
@@ -1817,7 +1813,6 @@
       if (!overlay || !loggedInUser) return;
       const call = familyData.activeCall;
 
-      // صلاحية الرنين 90 ثانية من بدء الاتصال، ولا تظهر لمن بدأ الاتصال أو من رفضه
       const isFresh = call && (Date.now() - call.startedAt < 90000);
       const isCallModalOpen = document.getElementById('callModal').style.display === 'flex';
 
@@ -2163,6 +2158,31 @@
       document.getElementById('imgModal').style.display = 'flex';
     }
 
+    // دوال حذف ومسح المهام للأب (أ. أيمن)
+    async function deleteTaskByDad(userKey, taskIndex) {
+      if (loggedInUser !== 'ayman') return;
+      if (!confirm('هل تريد حذف هذه المهمة نهائياً من القائمة؟')) return;
+      familyData[userKey].tasks.splice(taskIndex, 1);
+      renderDashboard();
+      await saveData();
+    }
+
+    async function clearCompletedDadTasks() {
+      if (loggedInUser !== 'ayman') return;
+      familyData.ayman.tasks = (familyData.ayman.tasks || []).filter(t => t.status !== 'approved');
+      renderDashboard();
+      await saveData();
+    }
+
+    async function clearAllApprovedTasks() {
+      if (loggedInUser !== 'ayman') return;
+      childrenKeys.forEach(k => {
+        familyData[k].tasks = (familyData[k].tasks || []).filter(t => t.status !== 'approved');
+      });
+      renderDashboard();
+      await saveData();
+    }
+
     function renderDashboard() {
       if (!loggedInUser) return;
       const currentUser = loggedInUser;
@@ -2174,6 +2194,7 @@
       document.getElementById('loggedUserLabel').innerText = userData.roleLabel;
       document.getElementById('adminPanel').style.display = isDad ? 'block' : 'none';
       document.getElementById('dadPersonalBox').style.display = isDad ? 'block' : 'none';
+      document.getElementById('clearApprovedTasksBtn').style.display = isDad ? 'inline-block' : 'none';
       document.getElementById('dadResetPassBox').style.display = isDad ? 'block' : 'none';
       document.getElementById('dadBudgetNavBtn').style.display = isDad ? 'inline-block' : 'none';
       document.getElementById('eyadDevNavBtn').style.display = isEyad ? 'inline-block' : 'none';
@@ -2189,31 +2210,40 @@
         renderDadBudget();
 
         const dadPersonalList = document.getElementById('dadPersonalList');
-        dadPersonalList.innerHTML = '';
-        (userData.tasks || []).forEach((task, index) => {
-          const isApproved = task.status === 'approved';
-          dadPersonalList.innerHTML += `
-            <div class="task-item ${isApproved ? 'done' : ''}">
-              <div>
-                <span class="task-title">${task.title}</span>
-                <span class="badge">+${task.reward} نقاط</span>
+        const dadTasks = userData.tasks || [];
+        if (dadTasks.length === 0) {
+          dadPersonalList.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مهام شخصية مضافة لك حالياً.</p>';
+        } else {
+          dadPersonalList.innerHTML = dadTasks.map((task, index) => {
+            const isApproved = task.status === 'approved';
+            return `
+              <div class="task-item ${isApproved ? 'done' : ''}">
+                <div>
+                  <span class="task-title">${task.title}</span>
+                  <span class="badge">+${task.reward} نقاط</span>
+                </div>
+                <div class="proof-actions">
+                  <button class="btn" onclick="completeDadTask(${index})" ${isApproved ? 'disabled' : ''}>
+                    ${isApproved ? 'مكتملة 🎉' : 'تم الإنجاز ✓'}
+                  </button>
+                  <button class="btn btn-red" style="padding:7px 10px;" onclick="deleteTaskByDad('ayman', ${index})" title="حذف المهمة">🗑️</button>
+                </div>
               </div>
-              <button class="btn" onclick="completeDadTask(${index})" ${isApproved ? 'disabled' : ''}>
-                ${isApproved ? 'مكتملة 🎉' : 'تم الإنجاز ✓'}
-              </button>
-            </div>
-          `;
-        });
+            `;
+          }).join('');
+        }
 
         document.getElementById('tasksHeader').innerText = "📊 مراجعة واعتماد مهام أفراد العائلة";
         document.getElementById('pointsDisplay').innerText = userData.points;
         document.getElementById('pointsSub').innerText = "نقاطك الشخصية المتاحة";
-        document.getElementById('tasksCount').innerText = (userData.tasks || []).filter(t => t.status !== 'approved').length;
+        document.getElementById('tasksCount').innerText = dadTasks.filter(t => t.status !== 'approved').length;
         document.getElementById('tasksSub').innerText = "مهامك الشخصية المتبقية";
 
+        let anyFamilyTask = false;
         childrenKeys.forEach(key => {
           const member = familyData[key];
           (member.tasks || []).forEach((task, index) => {
+            anyFamilyTask = true;
             let proofDetails = '';
             if (task.proofText) proofDetails += `<div class="proof-text-box">📝 الإثبات: ${task.proofText}</div>`;
 
@@ -2223,6 +2253,7 @@
                 <div class="proof-actions">
                   ${task.proofImg ? `<img src="${task.proofImg}" class="proof-thumb" onclick="openModal('${task.proofImg}')">` : ''}
                   <span>✅ معتمدة (+${task.reward} نقطة)</span>
+                  <button class="btn btn-red" style="padding:6px 10px;" onclick="deleteTaskByDad('${key}', ${index})" title="حذف المهمة">🗑️</button>
                 </div>
               `;
             } else if (task.status === 'pending') {
@@ -2231,10 +2262,16 @@
                   ${task.proofImg ? `<img src="${task.proofImg}" class="proof-thumb" onclick="openModal('${task.proofImg}')">` : ''}
                   <button class="btn" onclick="reviewTask('${key}', ${index}, true)">قبول ومنح النقاط ✅</button>
                   <button class="btn btn-red" onclick="reviewTask('${key}', ${index}, false)">رفض ❌</button>
+                  <button class="btn btn-gray" style="padding:6px 10px;" onclick="deleteTaskByDad('${key}', ${index})" title="حذف المهمة">🗑️</button>
                 </div>
               `;
             } else {
-              actionHTML = `<span>⏳ بانتظار التنفيذ</span>`;
+              actionHTML = `
+                <div class="proof-actions">
+                  <span>⏳ بانتظار التنفيذ</span>
+                  <button class="btn btn-red" style="padding:6px 10px;" onclick="deleteTaskByDad('${key}', ${index})" title="حذف المهمة">🗑️</button>
+                </div>
+              `;
             }
 
             tasksList.innerHTML += `
@@ -2250,45 +2287,54 @@
             `;
           });
         });
+
+        if (!anyFamilyTask) {
+          tasksList.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مهام مرسلة لأفراد العائلة حالياً — أضف مهمة جديدة من اللوحة بالأعلى 👆</p>';
+        }
       } else {
+        const myTasks = userData.tasks || [];
         document.getElementById('tasksHeader').innerText = `✅ مهام ${userData.name} المطلوبة`;
         document.getElementById('pointsDisplay').innerText = userData.points;
         document.getElementById('pointsSub').innerText = "نقطة متاحة للاستبدال";
-        document.getElementById('tasksCount').innerText = (userData.tasks || []).filter(t => t.status !== 'approved').length;
+        document.getElementById('tasksCount').innerText = myTasks.filter(t => t.status !== 'approved').length;
         document.getElementById('tasksSub').innerText = "مهام غير معتمدة بعد";
 
-        (userData.tasks || []).forEach((task, index) => {
-          let rightSideHTML = '';
-          if (task.status === 'approved') {
-            rightSideHTML = `<span>🎉 تم الاعتماد وإضافة +${task.reward} نقاط!</span>`;
-          } else if (task.status === 'pending') {
-            rightSideHTML = `
-              <div class="proof-actions">
-                ${task.proofImg ? `<img src="${task.proofImg}" class="proof-thumb" onclick="openModal('${task.proofImg}')">` : ''}
-                <span style="color:#b45309; font-weight:bold;">⏳ في انتظار مراجعة أ. أيمن...</span>
-              </div>
-            `;
-          } else {
-            rightSideHTML = `
-              <div class="proof-actions">
-                <input type="text" id="text_${currentUser}_${index}" placeholder="اكتب ما أنجزته (أو ارفع صورة)..." style="max-width:190px; font-size:12px;">
-                <input type="file" accept="image/*" id="file_${currentUser}_${index}" style="max-width:160px; font-size:11px;">
-                <button class="btn btn-blue" onclick="submitProof('${currentUser}', ${index})">إرسال الإثبات 📤</button>
-              </div>
-            `;
-          }
+        if (myTasks.length === 0) {
+          tasksList.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مهام مطلوبة منك حالياً 🎉</p>';
+        } else {
+          myTasks.forEach((task, index) => {
+            let rightSideHTML = '';
+            if (task.status === 'approved') {
+              rightSideHTML = `<span>🎉 تم الاعتماد وإضافة +${task.reward} نقاط!</span>`;
+            } else if (task.status === 'pending') {
+              rightSideHTML = `
+                <div class="proof-actions">
+                  ${task.proofImg ? `<img src="${task.proofImg}" class="proof-thumb" onclick="openModal('${task.proofImg}')">` : ''}
+                  <span style="color:#b45309; font-weight:bold;">⏳ في انتظار مراجعة أ. أيمن...</span>
+                </div>
+              `;
+            } else {
+              rightSideHTML = `
+                <div class="proof-actions">
+                  <input type="text" id="text_${currentUser}_${index}" placeholder="اكتب ما أنجزته (أو ارفع صورة)..." style="max-width:190px; font-size:12px;">
+                  <input type="file" accept="image/*" id="file_${currentUser}_${index}" style="max-width:160px; font-size:11px;">
+                  <button class="btn btn-blue" onclick="submitProof('${currentUser}', ${index})">إرسال الإثبات 📤</button>
+                </div>
+              `;
+            }
 
-          tasksList.innerHTML += `
-            <div class="task-item ${task.status === 'approved' ? 'done' : task.status === 'pending' ? 'pending-review' : ''}">
-              <div>
-                <span class="task-title">${task.title}</span>
-                <span class="badge">+${task.reward} نقاط</span>
-                ${task.rejected ? `<span style="color:#dc2626; font-size:12px; display:block;">⚠️ تم رفض الإثبات السابق، أعد المحاولة.</span>` : ''}
+            tasksList.innerHTML += `
+              <div class="task-item ${task.status === 'approved' ? 'done' : task.status === 'pending' ? 'pending-review' : ''}">
+                <div>
+                  <span class="task-title">${task.title}</span>
+                  <span class="badge">+${task.reward} نقاط</span>
+                  ${task.rejected ? `<span style="color:#dc2626; font-size:12px; display:block;">⚠️ تم رفض الإثبات السابق، أعد المحاولة.</span>` : ''}
+                </div>
+                ${rightSideHTML}
               </div>
-              ${rightSideHTML}
-            </div>
-          `;
-        });
+            `;
+          });
+        }
       }
 
       renderLeaderboard();
@@ -2519,7 +2565,7 @@
     }
 
     // ==========================================
-    // 1. سباق النرد العائلي أونلاين (حتى 4 أفراد)
+    // 1. سباق النرد العائلي أونلاين
     // ==========================================
     const RACE_GOAL = 30;
     const RACE_REWARDS = [20, 15, 10, 5];
@@ -2691,7 +2737,7 @@
     }
 
     // ==========================================
-    // 2. لعبة X-O أونلاين ضد بعض (+15 نقطة للفائز)
+    // 2. لعبة X-O أونلاين ضد بعض
     // ==========================================
     function populateXOOpponents() {
       const sel = document.getElementById('xoOpponentSelect');
