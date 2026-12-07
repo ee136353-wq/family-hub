@@ -191,6 +191,7 @@
     .task-item { display: flex; justify-content: space-between; align-items: center; padding: 13px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
     .task-item.done { background: #f0fdf4; border-color: #bbf7d0; }
     .task-item.pending-review { background: #fffbeb; border-color: #fde68a; }
+    .task-item.rejected-item { background: #fef2f2; border-color: #fecaca; }
     .task-item.done .task-title { text-decoration: line-through; color: #64748b; }
     .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
     .exam-badge { background: #f3e8ff; color: #6b21a8; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
@@ -381,6 +382,7 @@
 
       <div class="nav-tabs">
         <button class="nav-btn active" onclick="switchTab('tasksTab', this)">✅ المهام والامتحانات</button>
+        <button class="nav-btn" id="claimsNavBtn" onclick="switchTab('claimsTab', this)">🏅 استحقاق نقاط</button>
         <button class="nav-btn" onclick="switchTab('rewardsTab', this)">🎁 متجر المكافآت</button>
         <button class="nav-btn" onclick="switchTab('shoppingTab', this)">🛒 طلبات البيت</button>
         <button class="nav-btn" onclick="switchTab('scheduleTab', this)">📅 الجدول والمناسبات</button>
@@ -423,7 +425,6 @@
             <button class="btn btn-blue" id="addTaskBtn">إرسال الآن +</button>
           </div>
 
-          <!-- منشئ أسئلة الامتحان / ورقة العمل للأب -->
           <div id="examBuilderBox" class="exam-builder-box" style="display: none;">
             <h4 style="color:#6b21a8; margin-bottom:8px;">🧠 إعداد أسئلة الامتحان والإجابات النموذجية (للتصحيح التلقائي):</h4>
             <div style="margin-bottom:10px; font-size:13px;">
@@ -476,7 +477,30 @@
         </div>
       </div>
 
-      <!-- 2. قسم متجر المكافآت والجوائز -->
+      <!-- 2. قسم طلبات استحقاق النقاط (من العائلة إلى أ. أيمن ليقرر ويحدد النقاط) -->
+      <div id="claimsTab" class="tab-section">
+        <div class="box" id="submitClaimBox" style="border-top: 4px solid #f59e0b;">
+          <h3>🏅 اطلب استحقاق نقاط عن موقف أو إنجاز إيجابي من أ. أيمن</h3>
+          <p style="color:#64748b; font-size:13px; margin-bottom:14px;">
+            عملت حاجة كويسة، ساعدت في البيت، أو حققت إنجازاً خارج المهام؟ اكتب التفاصيل لأ. أيمن ليقرر ويحدد عدد النقاط التي تستحقها:
+          </p>
+          <div class="form-row">
+            <input type="text" id="claimReasonInput" placeholder="اكتب ما فعلته بالتفصيل (مثال: ساعدت والدتي في ترتيب البيت، ذاكرت درساً إضافياً...)">
+            <input type="file" id="claimImageInput" accept="image/*" style="max-width:190px; font-size:12px;" title="صورة اختيارية">
+            <button class="btn btn-amber" onclick="submitPointClaim()">إرسال طلب الاستحقاق لأ. أيمن 📤</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:15px;">
+            <h3 id="claimsListHeader" style="border:none; margin:0; padding:0;">📋 سجل طلبات استحقاق النقاط</h3>
+            <button class="btn btn-gray" id="clearReviewedClaimsBtn" style="display:none; padding:6px 11px; font-size:12px;" onclick="clearReviewedClaims()">مسح الطلبات المنتهية 🧹</button>
+          </div>
+          <div id="claimsListContainer"></div>
+        </div>
+      </div>
+
+      <!-- 3. قسم متجر المكافآت والجوائز -->
       <div id="rewardsTab" class="tab-section">
         <div class="box admin-panel" id="dadAddRewardBox" style="display: none;">
           <h3>👑 إضافة جائزة خاصة لمتجر العائلة (حصري لأ. أيمن فقط)</h3>
@@ -520,7 +544,7 @@
         </div>
       </div>
 
-      <!-- 3. قسم قائمة طلبات البيت -->
+      <!-- 4. قسم قائمة طلبات البيت -->
       <div id="shoppingTab" class="tab-section">
         <div class="box">
           <h3>🛒 إضافة طلب ناقص للبيت (يصل إشعار فوري لجميع أفراد العائلة)</h3>
@@ -545,7 +569,7 @@
         </div>
       </div>
 
-      <!-- 4. قسم جدول العائلة والمناسبات -->
+      <!-- 5. قسم جدول العائلة والمناسبات -->
       <div id="scheduleTab" class="tab-section">
         <div class="box">
           <h3>📅 إضافة موعد عائلي أو مناسبة سعيدة</h3>
@@ -573,7 +597,7 @@
         </div>
       </div>
 
-      <!-- 5. قسم ركن العبادات والأذكار -->
+      <!-- 6. قسم ركن العبادات والأذكار -->
       <div id="worshipTab" class="tab-section">
         <div class="box">
           <h3>🕌 ركن العبادات والتشجيع اليومي (+5 نقاط لكل إنجاز)</h3>
@@ -584,7 +608,7 @@
         </div>
       </div>
 
-      <!-- 6. قسم شات العائلة المتطور -->
+      <!-- 7. قسم شات العائلة المتطور -->
       <div id="chatTab" class="tab-section">
         <div class="box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px;">
@@ -615,7 +639,7 @@
         </div>
       </div>
 
-      <!-- 7. قسم ملفات العائلة -->
+      <!-- 8. قسم ملفات العائلة -->
       <div id="filesTab" class="tab-section">
         <div class="box">
           <h3>✉️ إرسال رسالة إلى ملفات العائلة</h3>
@@ -651,7 +675,7 @@
         </div>
       </div>
 
-      <!-- 8. قسم صالة الألعاب -->
+      <!-- 9. قسم صالة الألعاب -->
       <div id="gamesTab" class="tab-section">
         <div id="gamesLockedBanner" class="private-lock" style="display:none; margin-bottom:20px;">
           🔒 <strong>صالة الألعاب مغلقة حالياً بواسطة المطور (إياد)</strong> — سيتم فتحها قريباً!
@@ -762,7 +786,7 @@
         </div>
       </div>
 
-      <!-- 9. قسم منظم دخل ومصاريف البيت (خاص وسري للأب أ. أيمن فقط) -->
+      <!-- 10. قسم منظم دخل ومصاريف البيت (خاص وسري للأب أ. أيمن فقط) -->
       <div id="budgetTab" class="tab-section">
         <div class="stats">
           <div class="card points">
@@ -820,7 +844,7 @@
         </div>
       </div>
 
-      <!-- 10. قسم لوحة تحكم المطور (حصري لحساب إياد) -->
+      <!-- 11. قسم لوحة تحكم المطور (حصري لحساب إياد) -->
       <div id="devTab" class="tab-section">
         <div class="box dev-panel">
           <h3>🛠️ لوحة تحكم المطور الحصرية (حساب إياد فقط)</h3>
@@ -847,7 +871,7 @@
         </div>
       </div>
 
-      <!-- 11. قسم تغيير كلمة المرور -->
+      <!-- 12. قسم تغيير كلمة المرور -->
       <div id="settingsTab" class="tab-section">
         <div class="box">
           <h3>🔑 تغيير كلمة المرور الخاصة بحسابك</h3>
@@ -952,6 +976,7 @@
       systemSettings: { gamesLocked: false, cleanSlateV7: true },
       dadBudget: { monthlyIncome: 0, expenses: [] },
       notifications: { ayman: [], eyad: [], nasr: [], safa: [], mona: [] },
+      pointClaims: [],
       activeCall: null,
       onlineXO: null,
       onlineRace: null,
@@ -1013,7 +1038,6 @@
     let ringtoneInterval = null;
     let currentRingingCall = null;
 
-    // مسودة أسئلة الامتحان التي يعدها أ. أيمن
     let draftExamQuestions = [];
 
     const childrenKeys = ['eyad', 'nasr', 'safa', 'mona'];
@@ -1141,6 +1165,8 @@
         banner.remove();
         if (targetTab === 'chatTab') {
           switchTab('chatTab', document.getElementById('chatNavBtn'));
+        } else if (targetTab === 'claimsTab') {
+          switchTab('claimsTab', document.getElementById('claimsNavBtn'));
         } else if (targetTab) {
           switchTab(targetTab, null);
         }
@@ -1159,6 +1185,8 @@
             window.focus();
             if (targetTab === 'chatTab') {
               switchTab('chatTab', document.getElementById('chatNavBtn'));
+            } else if (targetTab === 'claimsTab') {
+              switchTab('claimsTab', document.getElementById('claimsNavBtn'));
             }
           };
         } catch (e) {}
@@ -1318,6 +1346,7 @@
           if (!cloudData.dadBudget) cloudData.dadBudget = { monthlyIncome: 0, expenses: [] };
           if (!cloudData.dadBudget.expenses) cloudData.dadBudget.expenses = [];
           if (!cloudData.notifications) cloudData.notifications = { ayman: [], eyad: [], nasr: [], safa: [], mona: [] };
+          if (!cloudData.pointClaims) cloudData.pointClaims = [];
           if (!cloudData.systemSettings) cloudData.systemSettings = { gamesLocked: false };
           if (!cloudData.rewardsStore) cloudData.rewardsStore = [];
           if (!cloudData.redeemedRewards) cloudData.redeemedRewards = [];
@@ -1340,6 +1369,7 @@
             cloudData.familyEvents = [];
             cloudData.worshipLogs = {};
             cloudData.familyChat = [];
+            cloudData.pointClaims = [];
             cloudData.notifications = { ayman: [], eyad: [], nasr: [], safa: [], mona: [] };
             cloudData.messages = { complaints: [], positives: [], suggestions: [] };
             cloudData.onlineXO = null;
@@ -1442,7 +1472,180 @@
     }
 
     // ==========================================
-    // نظام الامتحانات الذكية وأوراق العمل (إنشاء + حل + تصحيح تلقائي)
+    // نظام طلبات استحقاق النقاط (من العائلة إلى أ. أيمن)
+    // ==========================================
+    function submitPointClaim() {
+      if (!loggedInUser || loggedInUser === 'ayman') return;
+      const reasonInput = document.getElementById('claimReasonInput');
+      const reasonText = reasonInput.value.trim();
+      const imgInput = document.getElementById('claimImageInput');
+      const hasImg = imgInput && imgInput.files && imgInput.files.length > 0;
+
+      if (!reasonText) {
+        return alert('اكتب الأول الحاجة الكويسة اللي عملتها عشان أ. أيمن يراجعها!');
+      }
+
+      const senderName = familyData[loggedInUser].name;
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+      const saveClaimRecord = async (imgData) => {
+        if (!familyData.pointClaims) familyData.pointClaims = [];
+        familyData.pointClaims.unshift({
+          id: Date.now(),
+          userKey: loggedInUser,
+          userName: senderName,
+          reason: reasonText,
+          proofImg: imgData || null,
+          time: timeStr,
+          status: 'pending',
+          awardedPoints: 0
+        });
+
+        pushNotificationToUsers(
+          ['ayman'],
+          `🏅 طلب استحقاق نقاط من ${senderName}`,
+          `"${reasonText}" — ادخل لتحديد النقاط المستحقة`,
+          true,
+          'claimsTab'
+        );
+
+        reasonInput.value = '';
+        if (imgInput) imgInput.value = '';
+        renderPointClaims();
+        await saveData();
+        alert('✅ تم إرسال طلب استحقاق النقاط إلى أ. أيمن، وسيتم إشعارك بقراره!');
+      };
+
+      if (hasImg) {
+        compressImage(imgInput.files[0], saveClaimRecord);
+      } else {
+        saveClaimRecord(null);
+      }
+    }
+
+    async function reviewPointClaim(index, isApproved) {
+      if (loggedInUser !== 'ayman') return;
+      const claim = familyData.pointClaims[index];
+      if (!claim || claim.status !== 'pending') return;
+
+      if (isApproved) {
+        const ptsSelect = document.getElementById(`claim_pts_${index}`);
+        const pts = ptsSelect ? parseInt(ptsSelect.value) : 10;
+        claim.status = 'approved';
+        claim.awardedPoints = pts;
+        familyData[claim.userKey].points += pts;
+
+        pushNotificationToUsers(
+          [claim.userKey],
+          "🎉 أ. أيمن وافق على استحقاقك!",
+          `حصلت على +${pts} نقطة تقديراً لـ: "${claim.reason}"`,
+          true,
+          'claimsTab'
+        );
+      } else {
+        claim.status = 'rejected';
+        claim.awardedPoints = 0;
+
+        pushNotificationToUsers(
+          [claim.userKey],
+          "ℹ️ رد أ. أيمن على طلب الاستحقاق",
+          `لم يتم منح نقاط عن: "${claim.reason}" — حاول في إنجاز آخر!`,
+          false,
+          'claimsTab'
+        );
+      }
+
+      renderDashboard();
+      await saveData();
+    }
+
+    async function clearReviewedClaims() {
+      if (loggedInUser !== 'ayman') return;
+      familyData.pointClaims = (familyData.pointClaims || []).filter(c => c.status === 'pending');
+      renderPointClaims();
+      await saveData();
+    }
+
+    function renderPointClaims() {
+      if (!loggedInUser) return;
+      const isDad = (loggedInUser === 'ayman');
+      document.getElementById('submitClaimBox').style.display = isDad ? 'none' : 'block';
+      document.getElementById('clearReviewedClaimsBtn').style.display = isDad ? 'inline-block' : 'none';
+      document.getElementById('claimsListHeader').innerText = isDad
+        ? "👑 طلبات استحقاق النقاط الواردة من أفراد العائلة"
+        : "📋 طلباتك السابقة ورد أ. أيمن";
+
+      const container = document.getElementById('claimsListContainer');
+      const allClaims = familyData.pointClaims || [];
+      const visibleClaims = isDad ? allClaims : allClaims.filter(c => c.userKey === loggedInUser);
+
+      if (visibleClaims.length === 0) {
+        container.innerHTML = isDad
+          ? '<p style="color:#94a3b8; font-size:13px;">لا توجد طلبات استحقاق نقاط واردة من العائلة حالياً.</p>'
+          : '<p style="color:#94a3b8; font-size:13px;">لم ترسل أي طلب استحقاق نقاط بعد — اكتب إنجازك بالأعلى واطلب نقاطك! 🏅</p>';
+        return;
+      }
+
+      container.innerHTML = visibleClaims.map((c) => {
+        const realIndex = allClaims.findIndex(item => item.id === c.id);
+        const statusClass = c.status === 'approved' ? 'done' : c.status === 'rejected' ? 'rejected-item' : 'pending-review';
+
+        let actionHTML = '';
+        if (c.status === 'approved') {
+          actionHTML = `
+            <div class="proof-actions">
+              ${c.proofImg ? `<img src="${c.proofImg}" class="proof-thumb" onclick="openModal('${c.proofImg}')">` : ''}
+              <span style="color:#16a34a; font-weight:bold;">✅ تم الاستحقاق (+${c.awardedPoints} نقطة)</span>
+            </div>
+          `;
+        } else if (c.status === 'rejected') {
+          actionHTML = `
+            <div class="proof-actions">
+              ${c.proofImg ? `<img src="${c.proofImg}" class="proof-thumb" onclick="openModal('${c.proofImg}')">` : ''}
+              <span style="color:#dc2626; font-weight:bold;">❌ لم يُعتمد الاستحقاق</span>
+            </div>
+          `;
+        } else if (isDad) {
+          actionHTML = `
+            <div class="proof-actions">
+              ${c.proofImg ? `<img src="${c.proofImg}" class="proof-thumb" onclick="openModal('${c.proofImg}')">` : ''}
+              <select id="claim_pts_${realIndex}" style="padding:6px 10px; font-size:12px;">
+                <option value="5">+5 نقاط</option>
+                <option value="10" selected>+10 نقاط</option>
+                <option value="15">+15 نقطة</option>
+                <option value="20">+20 نقطة</option>
+                <option value="30">+30 نقطة</option>
+                <option value="50">+50 نقطة</option>
+              </select>
+              <button class="btn" onclick="reviewPointClaim(${realIndex}, true)">منح النقاط ✅</button>
+              <button class="btn btn-red" onclick="reviewPointClaim(${realIndex}, false)">رفض ❌</button>
+            </div>
+          `;
+        } else {
+          actionHTML = `
+            <div class="proof-actions">
+              ${c.proofImg ? `<img src="${c.proofImg}" class="proof-thumb" onclick="openModal('${c.proofImg}')">` : ''}
+              <span style="color:#b45309; font-weight:bold;">⏳ في انتظار قرار أ. أيمن...</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="task-item ${statusClass}">
+            <div>
+              ${isDad ? `<span class="member-tag">${c.userName}</span>` : ''}
+              <strong style="font-size:14px;">${c.reason}</strong>
+              <span style="font-size:11px; color:#64748b; display:block; margin-top:4px;">🕒 ${c.time}</span>
+            </div>
+            ${actionHTML}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // نظام الامتحانات الذكية وأوراق العمل
     // ==========================================
     function toggleExamBuilderUI() {
       const cat = document.getElementById('taskCategoryType').value;
@@ -1490,20 +1693,17 @@
       `).join('');
     }
 
-    // دالة ذكية لتطبيع النصوص والأرقام العربية/الإنجليزية للمقارنة العادلة عند التصحيح التلقائي
     function normalizeSmartAnswer(str) {
       if (str === null || str === undefined) return '';
       let s = String(str).trim().toLowerCase();
-      // تحويل الأرقام الهندية/العربية إلى إنجليزية
       const arabicNums = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
       arabicNums.forEach((an, idx) => {
         s = s.replace(new RegExp(an, 'g'), String(idx));
       });
-      // توحيد الهمزات والتاء المربوطة والياء والمسافات
       s = s.replace(/[أإآ]/g, 'ا')
            .replace(/ة/g, 'ه')
            .replace(/ى/g, 'ي')
-           .replace(/[\u064B-\u065F]/g, '') // إزالة التشكيل
+           .replace(/[\u064B-\u065F]/g, '')
            .replace(/\s+/g, ' ')
            .trim();
       return s;
@@ -2496,6 +2696,7 @@
       document.getElementById(tabId).classList.add('active');
       if (btn) btn.classList.add('active');
       if (tabId === 'chatTab') renderFamilyChat();
+      if (tabId === 'claimsTab') renderPointClaims();
     }
 
     function compressImage(file, callback) {
@@ -2526,7 +2727,6 @@
       document.getElementById('imgModal').style.display = 'flex';
     }
 
-    // دوال حذف ومسح المهام للأب (أ. أيمن)
     async function deleteTaskByDad(userKey, taskIndex) {
       if (loggedInUser !== 'ayman') return;
       if (!confirm('هل تريد حذف هذه المهمة أو الامتحان نهائياً من القائمة؟')) return;
@@ -2737,6 +2937,7 @@
       }
 
       renderLeaderboard();
+      renderPointClaims();
       renderFamilyFiles();
       renderNotificationsUI();
       renderOnlineXO();
