@@ -48,7 +48,7 @@
     .enable-push-btn { background: #16a34a; color: white; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold; }
     .install-app-btn { background: #f59e0b; color: #0f172a; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold; }
 
-    /* بنر الإشعار العلوي المنبثق مثل واتساب وإنستجرام (Heads-up Message Banner) */
+    /* بنر الإشعار العلوي المنبثق مثل واتساب وإنستجرام */
     .wa-banner-container {
       position: fixed;
       top: 14px;
@@ -193,10 +193,19 @@
     .task-item.pending-review { background: #fffbeb; border-color: #fde68a; }
     .task-item.done .task-title { text-decoration: line-through; color: #64748b; }
     .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
+    .exam-badge { background: #f3e8ff; color: #6b21a8; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
     .member-tag { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-left: 6px; }
     .proof-text-box { background: #f8fafc; padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; color: #334155; margin-top: 6px; display: inline-block; }
     .proof-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .proof-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 8px; border: 2px solid #2563eb; cursor: pointer; }
+
+    /* منشئ الامتحانات الذكية وورقة الحل */
+    .exam-builder-box { background: #ffffff; border: 2px solid #c4b5fd; border-radius: 12px; padding: 14px; margin-top: 12px; }
+    .exam-q-draft { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+    .exam-sheet-modal { background: white; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; border-radius: 16px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: right; }
+    .exam-question-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .exam-question-card label { display: block; font-weight: bold; color: #17365d; margin-bottom: 8px; font-size: 15px; }
+    .exam-result-card { background: #f0fdf4; border: 2px solid #22c55e; border-radius: 12px; padding: 16px; margin-top: 12px; }
 
     button.btn { background: #16a34a; color: white; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
     button.btn-blue { background: #2563eb; }
@@ -371,7 +380,7 @@
       </div>
 
       <div class="nav-tabs">
-        <button class="nav-btn active" onclick="switchTab('tasksTab', this)">✅ المهام والنقاط</button>
+        <button class="nav-btn active" onclick="switchTab('tasksTab', this)">✅ المهام والامتحانات</button>
         <button class="nav-btn" onclick="switchTab('rewardsTab', this)">🎁 متجر المكافآت</button>
         <button class="nav-btn" onclick="switchTab('shoppingTab', this)">🛒 طلبات البيت</button>
         <button class="nav-btn" onclick="switchTab('scheduleTab', this)">📅 الجدول والمناسبات</button>
@@ -386,12 +395,16 @@
     </header>
 
     <main>
-      <!-- 1. قسم المهام والنقاط -->
+      <!-- 1. قسم المهام والامتحانات الذكية -->
       <div id="tasksTab" class="tab-section active">
         <div class="box admin-panel" id="adminPanel" style="display: none;">
-          <h3>👑 لوحة تحكم الأب (إضافة مهمة لنفسك أو لأفراد العائلة)</h3>
+          <h3>👑 لوحة تحكم الأب (إرسال مهمة عادية أو امتحان / ورقة عمل بتصحيح تلقائي)</h3>
           <div class="form-row">
-            <input type="text" id="newTaskTitle" placeholder="اكتب اسم المهمة أو الواجب هنا...">
+            <select id="taskCategoryType" onchange="toggleExamBuilderUI()">
+              <option value="task">✅ مهمة عادية</option>
+              <option value="exam">📝 امتحان / ورقة عمل (تصحيح تلقائي بالذكاء)</option>
+            </select>
+            <input type="text" id="newTaskTitle" placeholder="اكتب اسم المهمة أو عنوان الامتحان (مثال: امتحان رياضيات الوحدة الأولى)...">
             <select id="targetUser">
               <option value="ayman">إلى: أيمن (مهمة شخصية لي)</option>
               <option value="eyad">إلى: إياد</option>
@@ -400,12 +413,31 @@
               <option value="mona">إلى: منى</option>
             </select>
             <select id="taskPoints">
-              <option value="5">مهمة بسيطة (+5 نقاط)</option>
-              <option value="10">مهمة متوسطة (+10 نقاط)</option>
-              <option value="15">مهمة كبيرة (+15 نقطة)</option>
-              <option value="20">تحدي / إنجاز خاص (+20 نقطة)</option>
+              <option value="5">5 نقاط</option>
+              <option value="10" selected>10 نقاط</option>
+              <option value="15">15 نقطة</option>
+              <option value="20">20 نقطة</option>
+              <option value="30">30 نقطة</option>
+              <option value="50">50 نقطة</option>
             </select>
-            <button class="btn btn-blue" id="addTaskBtn">إرسال المهمة +</button>
+            <button class="btn btn-blue" id="addTaskBtn">إرسال الآن +</button>
+          </div>
+
+          <!-- منشئ أسئلة الامتحان / ورقة العمل للأب -->
+          <div id="examBuilderBox" class="exam-builder-box" style="display: none;">
+            <h4 style="color:#6b21a8; margin-bottom:8px;">🧠 إعداد أسئلة الامتحان والإجابات النموذجية (للتصحيح التلقائي):</h4>
+            <div style="margin-bottom:10px; font-size:13px;">
+              <label style="font-weight:bold; color:#334155;">📎 إرفاق صورة ورقة الأسئلة من كتاب أو ملزمة (اختياري):</label>
+              <input type="file" id="examPaperImageInput" accept="image/*" style="margin-right:8px; font-size:12px;">
+            </div>
+
+            <div class="form-row">
+              <input type="text" id="draftQuestionText" placeholder="اكتب السؤال (مثال: س1: ما حاصل ضرب 7 × 8؟ أو اكتب رقم السؤال فقط إذا أرفقت صورة)">
+              <input type="text" id="draftQuestionAnswer" placeholder="الإجابة النموذجية الصحيحة (مثال: 56)" style="max-width:240px;">
+              <button class="btn btn-purple" type="button" onclick="addDraftExamQuestion()">+ إضافة السؤال</button>
+            </div>
+
+            <div id="draftQuestionsList" style="margin-top:8px;"></div>
           </div>
         </div>
 
@@ -416,9 +448,9 @@
             <p id="pointsSub">نقطة متاحة للاستبدال</p>
           </div>
           <div class="card">
-            <span>المهام المتبقية ✅</span>
+            <span>المهام والامتحانات المتبقية ✅</span>
             <h2 id="tasksCount">0</h2>
-            <p id="tasksSub">مهام مطلوبة حالياً</p>
+            <p id="tasksSub">مطلوبة حالياً</p>
           </div>
         </div>
 
@@ -432,8 +464,8 @@
 
         <div class="box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:15px;">
-            <h3 id="tasksHeader" style="border:none; margin:0; padding:0;">✅ مهامي المطلوبة</h3>
-            <button class="btn btn-gray" id="clearApprovedTasksBtn" style="display:none; padding:6px 11px; font-size:12px;" onclick="clearAllApprovedTasks()">مسح المهام المعتمدة 🧹</button>
+            <h3 id="tasksHeader" style="border:none; margin:0; padding:0;">✅ مهامي وامتحاناتي المطلوبة</h3>
+            <button class="btn btn-gray" id="clearApprovedTasksBtn" style="display:none; padding:6px 11px; font-size:12px;" onclick="clearAllApprovedTasks()">مسح المعتمدة والمصححة 🧹</button>
           </div>
           <div id="tasksList"></div>
         </div>
@@ -552,7 +584,7 @@
         </div>
       </div>
 
-      <!-- 6. قسم شات العائلة المتطور (مكالمات فردية وجماعية + رسائل + صور + موقع) -->
+      <!-- 6. قسم شات العائلة المتطور -->
       <div id="chatTab" class="tab-section">
         <div class="box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:12px;">
@@ -560,7 +592,6 @@
             <button class="btn btn-red" onclick="sendUrgentFamilyCall()">📢 نداء عاجل للجميع</button>
           </div>
 
-          <!-- شريط الاتصال المرن (اختيار شخص معين أو الجميع) -->
           <div class="call-bar">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span style="font-weight:bold; color:#17365d; font-size:13px;">📞 اتصل بـ:</span>
@@ -853,6 +884,17 @@
     <img id="modalImg" src="" alt="صورة مكبرة">
   </div>
 
+  <!-- نافذة حل الامتحان / ورقة العمل والتصحيح التلقائي -->
+  <div class="modal" id="examModal">
+    <div class="exam-sheet-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #f1f5f9; padding-bottom:10px; margin-bottom:14px;">
+        <h3 id="examModalTitle" style="color:#17365d; margin:0;">📝 ورقة الامتحان</h3>
+        <button class="btn btn-gray" style="padding:6px 12px;" onclick="closeExamModal()">إغلاق ✖️</button>
+      </div>
+      <div id="examModalBody"></div>
+    </div>
+  </div>
+
   <!-- نافذة المكالمة المباشرة للعائلة -->
   <div class="modal" id="callModal">
     <div class="call-modal-box">
@@ -971,10 +1013,12 @@
     let ringtoneInterval = null;
     let currentRingingCall = null;
 
+    // مسودة أسئلة الامتحان التي يعدها أ. أيمن
+    let draftExamQuestions = [];
+
     const childrenKeys = ['eyad', 'nasr', 'safa', 'mona'];
     const allMembersKeys = ['ayman', 'eyad', 'nasr', 'safa', 'mona'];
 
-    // تحديث فوري عند عودة التطبيق من الخلفية على الموبايل
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && loggedInUser) {
         document.title = `بيتنا | ${familyData[loggedInUser].name}`;
@@ -1068,7 +1112,6 @@
       }
     }
 
-    // إظهار بنر رسالة منبثق من أعلى الشاشة (مثل واتساب / إنستجرام) يعرض نص الرسالة الكامل
     function showMessageBanner(senderTitle, messageBody, isUrgent = false, targetTab = null) {
       playNotificationSound(isUrgent);
 
@@ -1105,7 +1148,6 @@
 
       container.appendChild(banner);
 
-      // إشعار المتصفح/الجهاز في الخلفية بنص الرسالة الكامل
       if ("Notification" in window && Notification.permission === "granted") {
         try {
           const sysNotif = new Notification(senderTitle, {
@@ -1397,6 +1439,188 @@
       checkIncomingNotifications();
       checkIncomingCallOverlay();
       renderDashboard();
+    }
+
+    // ==========================================
+    // نظام الامتحانات الذكية وأوراق العمل (إنشاء + حل + تصحيح تلقائي)
+    // ==========================================
+    function toggleExamBuilderUI() {
+      const cat = document.getElementById('taskCategoryType').value;
+      const box = document.getElementById('examBuilderBox');
+      const targetSel = document.getElementById('targetUser');
+      if (cat === 'exam') {
+        box.style.display = 'block';
+        if (targetSel.value === 'ayman') targetSel.value = 'eyad';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function addDraftExamQuestion() {
+      const qText = document.getElementById('draftQuestionText').value.trim();
+      const qAns = document.getElementById('draftQuestionAnswer').value.trim();
+      if (!qText || !qAns) {
+        return alert('اكتب نص السؤال (أو رقمه) والإجابة النموذجية الصحيحة!');
+      }
+      draftExamQuestions.push({ q: qText, a: qAns });
+      document.getElementById('draftQuestionText').value = '';
+      document.getElementById('draftQuestionAnswer').value = '';
+      renderDraftExamQuestions();
+    }
+
+    function removeDraftExamQuestion(idx) {
+      draftExamQuestions.splice(idx, 1);
+      renderDraftExamQuestions();
+    }
+
+    function renderDraftExamQuestions() {
+      const list = document.getElementById('draftQuestionsList');
+      if (draftExamQuestions.length === 0) {
+        list.innerHTML = '<p style="font-size:12px; color:#64748b;">لم تضف أسئلة بعد — أضف الأسئلة وإجاباتها النموذجية بالأعلى ليتم تصحيحها تلقائياً.</p>';
+        return;
+      }
+      list.innerHTML = draftExamQuestions.map((item, idx) => `
+        <div class="exam-q-draft">
+          <div>
+            <strong>س${idx + 1}:</strong> ${item.q}
+            <span class="badge" style="background:#dcfce7; color:#166534;">الإجابة النموذجية: ${item.a}</span>
+          </div>
+          <button class="btn btn-red" style="padding:4px 8px; font-size:11px;" onclick="removeDraftExamQuestion(${idx})">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    // دالة ذكية لتطبيع النصوص والأرقام العربية/الإنجليزية للمقارنة العادلة عند التصحيح التلقائي
+    function normalizeSmartAnswer(str) {
+      if (str === null || str === undefined) return '';
+      let s = String(str).trim().toLowerCase();
+      // تحويل الأرقام الهندية/العربية إلى إنجليزية
+      const arabicNums = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+      arabicNums.forEach((an, idx) => {
+        s = s.replace(new RegExp(an, 'g'), String(idx));
+      });
+      // توحيد الهمزات والتاء المربوطة والياء والمسافات
+      s = s.replace(/[أإآ]/g, 'ا')
+           .replace(/ة/g, 'ه')
+           .replace(/ى/g, 'ي')
+           .replace(/[\u064B-\u065F]/g, '') // إزالة التشكيل
+           .replace(/\s+/g, ' ')
+           .trim();
+      return s;
+    }
+
+    function openExamSheet(userKey, taskIndex) {
+      const task = familyData[userKey].tasks[taskIndex];
+      if (!task || !task.examQuestions) return;
+
+      document.getElementById('examModalTitle').innerText = `📝 ${task.title} (${task.reward} نقطة)`;
+      const body = document.getElementById('examModalBody');
+
+      let sheetImgHTML = '';
+      if (task.examPaperImg) {
+        sheetImgHTML = `
+          <div style="text-align:center; margin-bottom:15px;">
+            <p style="font-size:12px; color:#64748b; margin-bottom:6px;">📄 ورقة الأسئلة المرفقة (اضغط للتكبير):</p>
+            <img src="${task.examPaperImg}" style="max-width:100%; max-height:260px; border-radius:10px; border:2px solid #2563eb; cursor:pointer;" onclick="openModal('${task.examPaperImg}')">
+          </div>
+        `;
+      }
+
+      if (task.status === 'approved' && task.examResult) {
+        const res = task.examResult;
+        body.innerHTML = `
+          ${sheetImgHTML}
+          <div class="exam-result-card">
+            <h4 style="color:#166534; margin-bottom:8px;">🎉 تم تصحيح الامتحان تلقائياً!</h4>
+            <p style="font-size:16px; font-weight:bold;">النتيجة: ${res.correctCount} من ${res.totalCount} (${res.percentage}%)</p>
+            <p style="font-size:15px; color:#15803d; font-weight:bold; margin-top:4px;">النقاط المكتسبة: +${res.earnedPoints} نقطة</p>
+          </div>
+          <div style="margin-top:14px;">
+            ${res.details.map((d, i) => `
+              <div class="exam-question-card" style="border-color:${d.isCorrect ? '#86efac' : '#fca5a5'}; background:${d.isCorrect ? '#f0fdf4' : '#fef2f2'};">
+                <label>س${i + 1}: ${d.q}</label>
+                <div style="font-size:13px;">إجابتك: <strong>${d.userAns || 'بدون إجابة'}</strong> ${d.isCorrect ? '✅' : '❌'}</div>
+                ${!d.isCorrect ? `<div style="font-size:13px; color:#166534; margin-top:3px;">الإجابة الصحيحة: <strong>${d.expectedAns}</strong></div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          ${sheetImgHTML}
+          <p style="font-size:13px; color:#64748b; margin-bottom:12px;">أجب عن جميع الأسئلة التالية ثم اضغط "تسليم الامتحان والتصحيح الفوري":</p>
+          ${task.examQuestions.map((item, i) => `
+            <div class="exam-question-card">
+              <label>س${i + 1}: ${item.q}</label>
+              <input type="text" id="exam_ans_input_${i}" style="width:100%;" placeholder="اكتب إجابتك هنا...">
+            </div>
+          `).join('')}
+          <button class="btn btn-purple" style="width:100%; padding:12px; font-size:15px;" onclick="submitAndAutoGradeExam('${userKey}', ${taskIndex})">
+            تسليم الامتحان والتصحيح الفوري 🚀
+          </button>
+        `;
+      }
+
+      document.getElementById('examModal').style.display = 'flex';
+    }
+
+    function closeExamModal() {
+      document.getElementById('examModal').style.display = 'none';
+    }
+
+    async function submitAndAutoGradeExam(userKey, taskIndex) {
+      const task = familyData[userKey].tasks[taskIndex];
+      if (!task || !task.examQuestions || task.status === 'approved') return;
+
+      const questions = task.examQuestions;
+      let correctCount = 0;
+      const details = [];
+
+      questions.forEach((item, i) => {
+        const inputEl = document.getElementById(`exam_ans_input_${i}`);
+        const userAns = inputEl ? inputEl.value.trim() : '';
+        const normUser = normalizeSmartAnswer(userAns);
+        const normExpected = normalizeSmartAnswer(item.a);
+        const isCorrect = (normUser !== '' && normUser === normExpected);
+        if (isCorrect) correctCount++;
+
+        details.push({
+          q: item.q,
+          userAns: userAns,
+          expectedAns: item.a,
+          isCorrect: isCorrect
+        });
+      });
+
+      const totalCount = questions.length;
+      const percentage = Math.round((correctCount / totalCount) * 100);
+      const earnedPoints = Math.round((correctCount / totalCount) * task.reward);
+
+      task.status = 'approved';
+      task.examResult = {
+        correctCount: correctCount,
+        totalCount: totalCount,
+        percentage: percentage,
+        earnedPoints: earnedPoints,
+        details: details
+      };
+
+      familyData[userKey].points += earnedPoints;
+
+      const studentName = familyData[userKey].name;
+      if (userKey !== 'ayman') {
+        pushNotificationToUsers(
+          ['ayman'],
+          `🎓 نتيجة امتحان ${studentName}`,
+          `أنهى "${task.title}" وحصل على ${correctCount}/${totalCount} (${percentage}%) وكسب +${earnedPoints} نقطة!`,
+          false,
+          'tasksTab'
+        );
+      }
+
+      renderDashboard();
+      openExamSheet(userKey, taskIndex);
+      await saveData();
     }
 
     // ==========================================
@@ -1813,7 +2037,6 @@
       if (isUrgent) {
         pushNotificationToUsers(others, `📢 نداء عاجل من ${senderName}`, "يرجى التجمع الآن!", true, 'chatTab');
       } else {
-        // إرسال نص الرسالة بالكامل ليظهر كبنر رسالة مثل واتساب عند باقي العائلة
         pushNotificationToUsers(others, `💬 ${senderName}`, text, false, 'chatTab');
       }
 
@@ -2281,7 +2504,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxWidth = 450;
+          const maxWidth = 550;
           let width = img.width;
           let height = img.height;
           if (width > maxWidth) {
@@ -2291,7 +2514,7 @@
           canvas.width = width;
           canvas.height = height;
           canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-          callback(canvas.toDataURL('image/jpeg', 0.6));
+          callback(canvas.toDataURL('image/jpeg', 0.65));
         };
         img.src = event.target.result;
       };
@@ -2306,7 +2529,7 @@
     // دوال حذف ومسح المهام للأب (أ. أيمن)
     async function deleteTaskByDad(userKey, taskIndex) {
       if (loggedInUser !== 'ayman') return;
-      if (!confirm('هل تريد حذف هذه المهمة نهائياً من القائمة؟')) return;
+      if (!confirm('هل تريد حذف هذه المهمة أو الامتحان نهائياً من القائمة؟')) return;
       familyData[userKey].tasks.splice(taskIndex, 1);
       renderDashboard();
       await saveData();
@@ -2353,6 +2576,7 @@
 
       if (isDad) {
         renderDadBudget();
+        renderDraftExamQuestions();
 
         const dadPersonalList = document.getElementById('dadPersonalList');
         const dadTasks = userData.tasks || [];
@@ -2378,7 +2602,7 @@
           }).join('');
         }
 
-        document.getElementById('tasksHeader').innerText = "📊 مراجعة واعتماد مهام أفراد العائلة";
+        document.getElementById('tasksHeader').innerText = "📊 مراجعة مهام وامتحانات أفراد العائلة";
         document.getElementById('pointsDisplay').innerText = userData.points;
         document.getElementById('pointsSub').innerText = "نقاطك الشخصية المتاحة";
         document.getElementById('tasksCount').innerText = dadTasks.filter(t => t.status !== 'approved').length;
@@ -2389,11 +2613,24 @@
           const member = familyData[key];
           (member.tasks || []).forEach((task, index) => {
             anyFamilyTask = true;
+            const isExam = (task.isExam && task.examQuestions);
             let proofDetails = '';
             if (task.proofText) proofDetails += `<div class="proof-text-box">📝 الإثبات: ${task.proofText}</div>`;
+            if (isExam && task.examResult) {
+              proofDetails += `<div class="proof-text-box" style="background:#f0fdf4; border-color:#86efac;">🎓 النتيجة: ${task.examResult.correctCount}/${task.examResult.totalCount} (${task.examResult.percentage}%) — كسب +${task.examResult.earnedPoints} نقطة</div>`;
+            }
 
             let actionHTML = '';
-            if (task.status === 'approved') {
+            if (isExam) {
+              actionHTML = `
+                <div class="proof-actions">
+                  <button class="btn btn-purple" style="padding:6px 11px;" onclick="openExamSheet('${key}', ${index})">
+                    ${task.status === 'approved' ? 'عرض ورقة التصحيح 📄' : 'معاينة الأسئلة 👁️'}
+                  </button>
+                  <button class="btn btn-red" style="padding:6px 10px;" onclick="deleteTaskByDad('${key}', ${index})" title="حذف الامتحان">🗑️</button>
+                </div>
+              `;
+            } else if (task.status === 'approved') {
               actionHTML = `
                 <div class="proof-actions">
                   ${task.proofImg ? `<img src="${task.proofImg}" class="proof-thumb" onclick="openModal('${task.proofImg}')">` : ''}
@@ -2423,6 +2660,7 @@
               <div class="task-item ${task.status === 'approved' ? 'done' : task.status === 'pending' ? 'pending-review' : ''}">
                 <div>
                   <span class="member-tag">${member.name}</span>
+                  ${isExam ? `<span class="exam-badge">📝 امتحان ذكي (${task.examQuestions.length} أسئلة)</span>` : ''}
                   <span class="task-title">${task.title}</span>
                   <span class="badge">+${task.reward} نقاط</span>
                   <br>${proofDetails}
@@ -2434,22 +2672,37 @@
         });
 
         if (!anyFamilyTask) {
-          tasksList.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مهام مرسلة لأفراد العائلة حالياً — أضف مهمة جديدة من اللوحة بالأعلى 👆</p>';
+          tasksList.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مهام أو امتحانات مرسلة لأفراد العائلة حالياً — أضف مهمة أو امتحاناً من اللوحة بالأعلى 👆</p>';
         }
       } else {
         const myTasks = userData.tasks || [];
-        document.getElementById('tasksHeader').innerText = `✅ مهام ${userData.name} المطلوبة`;
+        document.getElementById('tasksHeader').innerText = `✅ مهام وامتحانات ${userData.name} المطلوبة`;
         document.getElementById('pointsDisplay').innerText = userData.points;
         document.getElementById('pointsSub').innerText = "نقطة متاحة للاستبدال";
         document.getElementById('tasksCount').innerText = myTasks.filter(t => t.status !== 'approved').length;
-        document.getElementById('tasksSub').innerText = "مهام غير معتمدة بعد";
+        document.getElementById('tasksSub').innerText = "مهام وامتحانات غير منتهية";
 
         if (myTasks.length === 0) {
-          tasksList.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مهام مطلوبة منك حالياً 🎉</p>';
+          tasksList.innerHTML = '<p style="color:#94a3b8; font-size:13px;">لا توجد مهام أو امتحانات مطلوبة منك حالياً 🎉</p>';
         } else {
           myTasks.forEach((task, index) => {
+            const isExam = (task.isExam && task.examQuestions);
             let rightSideHTML = '';
-            if (task.status === 'approved') {
+
+            if (isExam) {
+              if (task.status === 'approved' && task.examResult) {
+                rightSideHTML = `
+                  <div class="proof-actions">
+                    <span style="color:#16a34a; font-weight:bold;">🎓 النتيجة: ${task.examResult.correctCount}/${task.examResult.totalCount} (+${task.examResult.earnedPoints} نقطة)</span>
+                    <button class="btn btn-blue" style="padding:6px 11px;" onclick="openExamSheet('${currentUser}', ${index})">مراجعة الإجابات 📄</button>
+                  </div>
+                `;
+              } else {
+                rightSideHTML = `
+                  <button class="btn btn-purple" onclick="openExamSheet('${currentUser}', ${index})">ابدأ حل الامتحان الآن ✍️</button>
+                `;
+              }
+            } else if (task.status === 'approved') {
               rightSideHTML = `<span>🎉 تم الاعتماد وإضافة +${task.reward} نقاط!</span>`;
             } else if (task.status === 'pending') {
               rightSideHTML = `
@@ -2471,6 +2724,7 @@
             tasksList.innerHTML += `
               <div class="task-item ${task.status === 'approved' ? 'done' : task.status === 'pending' ? 'pending-review' : ''}">
                 <div>
+                  ${isExam ? `<span class="exam-badge">📝 امتحان ذكي (${task.examQuestions.length} أسئلة)</span>` : ''}
                   <span class="task-title">${task.title}</span>
                   <span class="badge">+${task.reward} نقاط</span>
                   ${task.rejected ? `<span style="color:#dc2626; font-size:12px; display:block;">⚠️ تم رفض الإثبات السابق، أعد المحاولة.</span>` : ''}
@@ -3275,37 +3529,86 @@
       `).join('');
     }
 
+    // زر إضافة مهمة أو امتحان ذكي من لوحة تحكم أ. أيمن
     document.getElementById('addTaskBtn').addEventListener('click', async function() {
+      const category = document.getElementById('taskCategoryType').value;
       const titleInput = document.getElementById('newTaskTitle');
       const targetUser = document.getElementById('targetUser').value;
       const reward = parseInt(document.getElementById('taskPoints').value);
       const taskTitle = titleInput.value.trim();
-      if (taskTitle === '') return alert('اكتب اسم المهمة الأول!');
+
+      if (taskTitle === '') return alert('اكتب اسم المهمة أو عنوان الامتحان الأول!');
 
       if (!familyData[targetUser].tasks) familyData[targetUser].tasks = [];
-      familyData[targetUser].tasks.push({
-        id: Date.now(),
-        title: taskTitle,
-        reward: reward,
-        status: 'todo',
-        proofText: '',
-        proofImg: null,
-        rejected: false
-      });
 
-      if (targetUser !== loggedInUser) {
-        pushNotificationToUsers(
-          [targetUser],
-          "📌 مهمة جديدة من أ. أيمن",
-          `${taskTitle} (+${reward} نقاط)`,
-          false,
-          'tasksTab'
-        );
+      if (category === 'exam') {
+        if (draftExamQuestions.length === 0) {
+          return alert('أضف سؤالاً واحداً على الأقل مع إجابته النموذجية قبل إرسال الامتحان!');
+        }
+
+        const paperInput = document.getElementById('examPaperImageInput');
+        const hasPaperImg = paperInput && paperInput.files && paperInput.files.length > 0;
+
+        const finalizeExamCreation = async (imgData) => {
+          familyData[targetUser].tasks.push({
+            id: Date.now(),
+            isExam: true,
+            title: taskTitle,
+            reward: reward,
+            status: 'todo',
+            examPaperImg: imgData || null,
+            examQuestions: JSON.parse(JSON.stringify(draftExamQuestions)),
+            examResult: null
+          });
+
+          if (targetUser !== loggedInUser) {
+            pushNotificationToUsers(
+              [targetUser],
+              "📝 امتحان جديد من أ. أيمن",
+              `${taskTitle} (${draftExamQuestions.length} أسئلة • +${reward} نقطة)`,
+              true,
+              'tasksTab'
+            );
+          }
+
+          titleInput.value = '';
+          if (paperInput) paperInput.value = '';
+          draftExamQuestions = [];
+          renderDashboard();
+          await saveData();
+        };
+
+        if (hasPaperImg) {
+          compressImage(paperInput.files[0], finalizeExamCreation);
+        } else {
+          await finalizeExamCreation(null);
+        }
+      } else {
+        familyData[targetUser].tasks.push({
+          id: Date.now(),
+          isExam: false,
+          title: taskTitle,
+          reward: reward,
+          status: 'todo',
+          proofText: '',
+          proofImg: null,
+          rejected: false
+        });
+
+        if (targetUser !== loggedInUser) {
+          pushNotificationToUsers(
+            [targetUser],
+            "📌 مهمة جديدة من أ. أيمن",
+            `${taskTitle} (+${reward} نقاط)`,
+            false,
+            'tasksTab'
+          );
+        }
+
+        titleInput.value = '';
+        renderDashboard();
+        await saveData();
       }
-
-      titleInput.value = '';
-      renderDashboard();
-      await saveData();
     });
 
     generateMath();
