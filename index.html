@@ -83,7 +83,7 @@
     .box h3 { margin-bottom: 12px; color: #17365d; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; font-size: 16px; }
     .admin-panel { background: #eff6ff; border: 2px dashed #3b82f6; }
 
-    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"] { padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
+    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea { padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
     select { font-weight: bold; background: white; color: #0f172a; }
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .form-row input[type="text"], .form-row input[type="number"] { flex: 2; min-width: 140px; }
@@ -159,6 +159,8 @@
     .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
     .call-modal-box { background: white; width: 100%; max-width: 780px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
     .call-modal-header { background: #17365d; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+
+    .sync-box-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -198,7 +200,7 @@
         <div>
           <h1>🏠 العائلة السعيدة</h1>
           <span id="welcomeMsg" style="font-size:12px; opacity:0.9;">Welcome ❤️</span>
-          <span id="syncIndicator" class="sync-status">🟢 البوينتات محفوظة تلقائياً</span>
+          <span id="syncIndicator" class="sync-status">🟢 البوينتات محفوظة • جميع الألعاب = 1 نقطة</span>
         </div>
         <div class="user-badge-bar">
           <button class="notif-bell-btn" onclick="requestNativeNotifications()" title="تفعيل إشعارات الموبايل">📲 إشعارات</button>
@@ -224,7 +226,7 @@
       <!-- 1. قسم المهام -->
       <div id="tasksTab" class="tab-section active">
         <div class="box admin-panel" id="adminPanel" style="display: none;">
-          <h3>👑 لوحة تحكم Ayman Nasr (إضافة مهمة + تصفير البوينتات عند رغبتك فقط)</h3>
+          <h3>👑 لوحة تحكم Ayman Nasr (إضافة مهمة + مزامنة المهام + تصفير البوينتات)</h3>
           <div class="form-row">
             <select id="taskCategoryType">
               <option value="task">✅ مهمة عادية</option>
@@ -232,8 +234,8 @@
             </select>
             <input type="text" id="newTaskTitle" placeholder="اكتب اسم المهمة أو الامتحان...">
             <select id="targetUser">
-              <option value="ayman">إلى: Ayman Nasr (شخصي)</option>
               <option value="eyad">إلى: Eyad The King</option>
+              <option value="ayman">إلى: Ayman Nasr (شخصي)</option>
               <option value="nasr">إلى: Nasr</option>
               <option value="safa">إلى: Safa</option>
               <option value="mona">إلى: Mona</option>
@@ -247,6 +249,7 @@
             </select>
             <button class="btn btn-blue" onclick="addNewTask()">إرسال +</button>
           </div>
+          <div id="taskSendFeedback" style="font-size:12px; font-weight:bold; color:#15803d; margin-bottom:8px;"></div>
           <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span style="font-size:12px; color:#1e3a8a; font-weight:bold;">
               🔒 البوينتات تبقى محفوظة عند كل تعديل ولا تُمسح أبداً إلا إذا ضغط Ayman Nasr على التصفير:
@@ -271,9 +274,12 @@
         </div>
 
         <div class="box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <h3 style="border:none; margin:0; padding:0;" id="tasksHeader">✅ المهام المطلوبة</h3>
-            <button class="btn btn-gray" id="clearApprovedTasksBtn" style="display:none; padding:5px 10px; font-size:12px;" onclick="clearApprovedTasks()">مسح المعتمدة 🧹</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-blue" style="padding:5px 10px; font-size:12px;" onclick="refreshTasksNow()">تحديث المهام 🔄</button>
+              <button class="btn btn-gray" id="clearApprovedTasksBtn" style="display:none; padding:5px 10px; font-size:12px;" onclick="clearApprovedTasks()">مسح المعتمدة 🧹</button>
+            </div>
           </div>
           <div id="tasksList"></div>
         </div>
@@ -394,7 +400,7 @@
               <div class="more-tile-icon" style="background:#f3e8ff;">🎮</div>
               <div>
                 <span class="more-tile-title">صالة الألعاب (17 لعبة)</span>
-                <span class="more-tile-sub">100 سؤال صح/خطأ بلا تكرار + 60 سؤال</span>
+                <span class="more-tile-sub">جميع الألعاب = 1 نقطة فقط</span>
               </div>
             </div>
             <div class="more-tile" onclick="openSubSection('memoriesTab')">
@@ -415,7 +421,7 @@
               <div class="more-tile-icon" style="background:#e0f2fe;">🏅</div>
               <div>
                 <span class="more-tile-title">تحدي الأسبوع العائلي</span>
-                <span class="more-tile-sub">تحدٍ جماعي وحماسي للعائلة</span>
+                <span class="more-tile-sub">يمنح 1 نقطة فقط عند الإنجاز</span>
               </div>
             </div>
             <div class="more-tile" onclick="openSubSection('watchlistTab')">
@@ -470,8 +476,8 @@
             <div class="more-tile" onclick="openSubSection('settingsTab')">
               <div class="more-tile-icon">🔑</div>
               <div>
-                <span class="more-tile-title">كلمة المرور</span>
-                <span class="more-tile-sub">تغيير باسورد حسابك</span>
+                <span class="more-tile-title">الإشعارات وكلمة المرور</span>
+                <span class="more-tile-sub">إدارة الإشعارات ومزامنة الأجهزة</span>
               </div>
             </div>
           </div>
@@ -482,25 +488,25 @@
       <div id="gamesTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" style="margin-bottom:12px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>🎮 صالة ألعاب العائلة (17 لعبة • 100 سؤال صح/خطأ بلا تكرار • 60 سؤال)</h3>
+          <h3>🎮 صالة ألعاب العائلة (17 لعبة • جميع الألعاب تعطي 1 نقطة فقط)</h3>
 
           <div class="game-card" style="margin-bottom:15px; background:#eff6ff; border-color:#93c5fd;">
-            <h4>🌐 ما هو التحدي الأونلاين الجماعي؟ (+20 بوينت)</h4>
+            <h4>🌐 ما هو التحدي الأونلاين الجماعي؟ (+1 نقطة فقط)</h4>
             <p style="font-size:12px; color:#334155; margin:4px 0;">
-              <strong>شرح التحدي:</strong> تبعت تحدي مباشر لأي حد من إخواتك أو العائلة في أي لعبة، تتنافسوا على الفوز، وبعد حسم الجولة بتضغط «تأكيد الفوز» لإضافة +20 بوينت.
+              <strong>شرح التحدي:</strong> تبعت تحدي مباشر لأي حد من إخواتك أو العائلة في أي لعبة، تتنافسوا على الفوز، وبعد حسم الجولة بتضغط «تأكيد الفوز» لإضافة نقطة واحدة (1 نقطة).
             </p>
             <p id="onlineArenaStatus" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin:6px 0;">جاهز لإرسال تحدي مباشر لأفراد العائلة</p>
             <div class="form-row" style="justify-content:center;">
               <select id="onlineChallengerTarget"></select>
               <button class="btn btn-blue" onclick="sendOnlineGameChallenge()">إرسال تحدي أونلاين ⚔️</button>
-              <button class="btn" onclick="claimOnlineChallengeWin()">تأكيد الفوز (+20 بوينت) 🏆</button>
+              <button class="btn" onclick="claimOnlineChallengeWin()">تأكيد الفوز (+1 نقطة) 🏆</button>
             </div>
           </div>
 
           <div class="games-grid">
             <div class="game-card" style="grid-column: 1 / -1;">
               <h4>🧠 1. بنك الأسئلة والمعلومات العائلية الضخم (60 سؤالاً متجدداً)</h4>
-              <span class="level-pill" id="quizBankMetaPill">جولة 1 • بنك 60 سؤالاً • المستوى 1 (+15 بوينت)</span>
+              <span class="level-pill" id="quizBankMetaPill">جولة 1 • بنك 60 سؤالاً • المستوى 1 (+1 نقطة)</span>
               <p id="quizBankQuestionText" style="font-size:16px; font-weight:bold; color:#17365d; background:#f0f9ff; padding:12px; border-radius:12px; margin:8px 0;"></p>
               <div id="quizBankOptionsBox" style="max-width:520px; margin:0 auto;"></div>
               <div style="margin-top:8px;">
@@ -511,7 +517,7 @@
 
             <div class="game-card" style="grid-column: 1 / -1;">
               <h4>🏙️ 2. لعبة «طلع الاختلاف» في الشارع (مستويات متصاعدة)</h4>
-              <span class="level-pill" id="streetDiffPill">المستوى 1: الشارع الصباحي • باقي 4 اختلافات (+25 بوينت)</span>
+              <span class="level-pill" id="streetDiffPill">المستوى 1: الشارع الصباحي • باقي 4 اختلافات (+1 نقطة)</span>
               <div class="street-diff-pair">
                 <div class="street-scene-box">
                   <div class="street-scene-label">المشهد الأول (الأصلي)</div>
@@ -531,7 +537,7 @@
             </div>
 
             <div class="game-card">
-              <h4>❌⭕ 3. تحدي X-O أونلاين مع الإخوة (+15 بوينت)</h4>
+              <h4>❌⭕ 3. تحدي X-O أونلاين مع الإخوة (+1 نقطة)</h4>
               <div class="form-row" style="justify-content:center; margin-bottom:6px;">
                 <select id="xoModeSelect" onchange="handleXOModeChange()" style="font-size:12px;">
                   <option value="bot">ضد الجهاز</option>
@@ -546,12 +552,12 @@
             </div>
 
             <div class="game-card">
-              <h4>➗ 4. تحدي الرياضيات المتدرج (4 مستويات)</h4>
+              <h4>➗ 4. تحدي الرياضيات المتدرج (4 مستويات • +1 نقطة)</h4>
               <select id="mathLevelSelect" onchange="nextMathProblem()" style="margin-bottom:8px; font-size:12px;">
-                <option value="1">المستوى 1: جمع وطرح (+10 بوينت)</option>
-                <option value="2">المستوى 2: ضرب وقسمة (+15 بوينت)</option>
-                <option value="3">المستوى 3: عمليات مركبة (+20 بوينت)</option>
-                <option value="4">المستوى 4: تحدي المحترفين (+30 بوينت)</option>
+                <option value="1">المستوى 1: جمع وطرح (+1 نقطة)</option>
+                <option value="2">المستوى 2: ضرب وقسمة (+1 نقطة)</option>
+                <option value="3">المستوى 3: عمليات مركبة (+1 نقطة)</option>
+                <option value="4">المستوى 4: تحدي المحترفين (+1 نقطة)</option>
               </select>
               <div id="mathQuestionBox" style="font-size:21px; font-weight:bold; color:#17365d; background:#eff6ff; padding:12px; border-radius:12px; margin:6px 0; direction:ltr;">12 + 8 = ?</div>
               <div class="form-row" style="justify-content:center;">
@@ -562,11 +568,11 @@
             </div>
 
             <div class="game-card">
-              <h4>🎲 5. تخمين الرقم السري (3 مستويات)</h4>
+              <h4>🎲 5. تخمين الرقم السري (3 مستويات • +1 نقطة)</h4>
               <select id="guessLevelSelect" onchange="resetGuessGame()" style="margin-bottom:8px; font-size:12px;">
-                <option value="20">المستوى 1: 1 إلى 20 (+10 بوينت)</option>
-                <option value="50">المستوى 2: 1 إلى 50 (+15 بوينت)</option>
-                <option value="100">المستوى 3: 1 إلى 100 (+25 بوينت)</option>
+                <option value="20">المستوى 1: 1 إلى 20 (+1 نقطة)</option>
+                <option value="50">المستوى 2: 1 إلى 50 (+1 نقطة)</option>
+                <option value="100">المستوى 3: 1 إلى 100 (+1 نقطة)</option>
               </select>
               <p id="guessInfoText" style="font-size:12px; font-weight:bold; color:#b45309; background:#fef3c7; padding:8px; border-radius:8px; margin:6px 0;">لديك 5 محاولات</p>
               <div class="form-row" style="justify-content:center;">
@@ -578,8 +584,8 @@
             </div>
 
             <div class="game-card">
-              <h4>🎨 6. ذاكرة الألوان (Simon)</h4>
-              <span class="level-pill" id="simonLevelPill">المستوى 1 (+15 بوينت)</span>
+              <h4>🎨 6. ذاكرة الألوان (Simon • +1 نقطة)</h4>
+              <span class="level-pill" id="simonLevelPill">المستوى 1 (+1 نقطة)</span>
               <p id="simonInfoText" style="font-size:12px; font-weight:bold; color:#7c3aed;">احفظ ترتيب الألوان وكرره</p>
               <div class="simon-grid">
                 <div class="simon-pad pad-0" id="spad-0" onclick="tapSimonPad(0)"></div>
@@ -591,7 +597,7 @@
             </div>
 
             <div class="game-card">
-              <h4>✊✋✌️ 7. حجر ورقة مقص (+10 بوينت)</h4>
+              <h4>✊✋✌️ 7. حجر ورقة مقص (+1 نقطة)</h4>
               <div style="display:flex; justify-content:center; gap:8px; margin:10px 0;">
                 <button class="btn btn-blue" style="font-size:18px;" onclick="playRPSGame('✊')">✊</button>
                 <button class="btn btn-blue" style="font-size:18px;" onclick="playRPSGame('✋')">✋</button>
@@ -601,7 +607,7 @@
             </div>
 
             <div class="game-card">
-              <h4>🧩 8. فوازير العائلة المتنوعة (+15 بوينت)</h4>
+              <h4>🧩 8. فوازير العائلة المتنوعة (+1 نقطة)</h4>
               <p id="riddleQuestionText" style="font-size:13px; font-weight:bold; color:#17365d; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="riddleAnswerInput" placeholder="إجابتك..." style="max-width:130px;">
@@ -612,7 +618,7 @@
             </div>
 
             <div class="game-card">
-              <h4>🔤 9. رتب الحروف لتكوين الكلمة (+10 بوينت)</h4>
+              <h4>🔤 9. رتب الحروف لتكوين الكلمة (+1 نقطة)</h4>
               <div id="wordScrambledBox" style="font-size:20px; font-weight:bold; letter-spacing:4px; color:#0369a1; background:#e0f2fe; padding:10px; border-radius:10px; margin:8px 0;"></div>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="wordGuessInput" placeholder="اكتب الكلمة..." style="max-width:130px;">
@@ -622,7 +628,7 @@
             </div>
 
             <div class="game-card">
-              <h4>🔢 10. أكمل متتالية الأرقام (+10 بوينت)</h4>
+              <h4>🔢 10. أكمل متتالية الأرقام (+1 نقطة)</h4>
               <div id="seqBox" style="font-size:18px; font-weight:bold; color:#17365d; background:#f1f5f9; padding:10px; border-radius:10px; margin:8px 0; direction:ltr;"></div>
               <div class="form-row" style="justify-content:center;">
                 <input type="number" id="seqInput" placeholder="الرقم التالي" style="max-width:110px; text-align:center;">
@@ -632,14 +638,14 @@
             </div>
 
             <div class="game-card">
-              <h4>🖱️ 11. تحدي النقرات السريعة (+5 بوينت)</h4>
+              <h4>🖱️ 11. تحدي النقرات السريعة (+1 نقطة)</h4>
               <p id="clickerTimerText" style="font-size:13px; font-weight:bold; color:#dc2626; margin:6px 0;">النقرات: 0</p>
               <button class="btn btn-amber" id="clickerActionBtn" onclick="handleClickerTap()">ابدأ وانقر بسرعة ⚡</button>
               <p id="clickerMsg" style="font-size:12px; font-weight:bold; margin-top:6px;"></p>
             </div>
 
             <div class="game-card">
-              <h4>⚖️ 12. صح أم خطأ؟ (+10 بوينت • 100 سؤال مختلف بلا تكرار)</h4>
+              <h4>⚖️ 12. صح أم خطأ؟ (+1 نقطة • 100 سؤال مختلف بلا تكرار)</h4>
               <span class="level-pill" id="tfCounterPill">سؤال 1 من 100 • متبقي 99 سؤالاً لا يتكررون</span>
               <p id="tfQuestionText" style="font-size:13px; font-weight:bold; color:#17365d; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
               <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
@@ -651,14 +657,14 @@
             </div>
 
             <div class="game-card">
-              <h4>🎲 13. رمية النرد المحظوظة (+15 بوينت مع مؤقت تهدئة)</h4>
+              <h4>🎲 13. رمية النرد المحظوظة (+1 نقطة مع مؤقت تهدئة)</h4>
               <div id="diceFaceBox" style="font-size:42px; margin:8px 0;">🎲</div>
               <button class="btn btn-blue" id="rollDiceBtn" onclick="rollLuckyDice()">ارمِ النرد 🎯</button>
               <p id="diceMsg" style="font-size:12px; font-weight:bold; margin-top:6px;">انتظار 5 ثوانٍ بين كل رمية لمنع التكرار السريع</p>
             </div>
 
             <div class="game-card">
-              <h4>🌍 14. عواصم وبلدان (+15 بوينت)</h4>
+              <h4>🌍 14. عواصم وبلدان (+1 نقطة)</h4>
               <p id="capQuestionText" style="font-size:14px; font-weight:bold; color:#17365d; margin:8px 0;"></p>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="capInput" placeholder="اكتب الإجابة..." style="max-width:130px;">
@@ -668,13 +674,13 @@
             </div>
 
             <div class="game-card">
-              <h4>🕵️ 15. استخرج الكلمة المختلفة (+5 بوينت)</h4>
+              <h4>🕵️ 15. استخرج الكلمة المختلفة (+1 نقطة)</h4>
               <div id="oddWordButtons" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:10px 0;"></div>
               <p id="oddWordMsg" style="font-size:12px; font-weight:bold;"></p>
             </div>
 
             <div class="game-card">
-              <h4>🔄 16. هات عكس الكلمة (+5 بوينت)</h4>
+              <h4>🔄 16. هات عكس الكلمة (+1 نقطة)</h4>
               <div id="oppWordBox" style="font-size:18px; font-weight:bold; color:#0f766e; background:#ccfbf1; padding:8px; border-radius:10px; margin:8px 0;"></div>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="oppInput" placeholder="اكتب العكس..." style="max-width:130px;">
@@ -684,7 +690,7 @@
             </div>
 
             <div class="game-card">
-              <h4>🔐 17. افتح الخزنة السرية (+20 بوينت)</h4>
+              <h4>🔐 17. افتح الخزنة السرية (+1 نقطة)</h4>
               <p id="vaultHintText" style="font-size:12px; font-weight:bold; color:#334155; margin:8px 0;">خمن الرمز السري المكون من رقمين (10 - 99)</p>
               <div class="form-row" style="justify-content:center;">
                 <input type="number" id="vaultInput" placeholder="الرمز" style="max-width:100px; text-align:center;">
@@ -725,7 +731,7 @@
 
       <div id="weeklyChallengeTab" class="box tab-section">
         <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-        <h3>🏅 تحدي الأسبوع العائلي (+30 بوينت عند الإنجاز)</h3>
+        <h3>🏅 تحدي الأسبوع العائلي (+1 نقطة عند الإنجاز)</h3>
         <div class="form-row" id="weeklyChallengeAdminRow" style="display:none;">
           <input type="text" id="weeklyChallengeInput" placeholder="حدد تحدي الأسبوع للعائلة...">
           <button class="btn btn-blue" onclick="setWeeklyChallenge()">تحديث التحدي</button>
@@ -734,7 +740,7 @@
           <div>
             <strong id="weeklyChallengeText">تحدي الأسبوع: قراءة أو مذاكرة ساعة يومياً والالتزام بترتيب الغرفة</strong>
           </div>
-          <button class="btn" onclick="completeWeeklyChallenge()">سجّل إنجازي (+30) ✓</button>
+          <button class="btn" onclick="completeWeeklyChallenge()">سجّل إنجازي (+1 نقطة) ✓</button>
         </div>
       </div>
 
@@ -830,7 +836,34 @@
       <div id="settingsTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>🔑 تغيير كلمة المرور</h3>
+          <h3>🔔 إعدادات الإشعارات ومزامنة الأجهزة وكلمة المرور</h3>
+
+          <div class="sync-box-card">
+            <h4 style="color:#17365d; margin-bottom:6px;">📲 حالة إشعارات الموبايل</h4>
+            <p id="notifPermissionStatusText" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin-bottom:8px;"></p>
+            <p style="font-size:12px; color:#475569; margin-bottom:10px; line-height:1.5;">
+              تطبيقات الويب التثبيتية (PWA) لا تنشئ شاشة إعدادات مستقلة في إعدادات الهاتف مثل التطبيقات العادية؛ يتم التحكم في الإشعارات من هنا ومن إعدادات المتصفح/الموقع على الموبايل.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-blue" onclick="requestNativeNotifications(false)">طلب / تفعيل إذن الإشعارات 🔔</button>
+              <button class="btn" onclick="sendTestNotificationNow()">اختبار إشعار الآن 📲</button>
+            </div>
+          </div>
+
+          <div class="sync-box-card">
+            <h4 style="color:#17365d; margin-bottom:6px;">🔄 مزامنة المهام والبيانات بين جهاز والدك وجهازك</h4>
+            <p style="font-size:12px; color:#475569; margin-bottom:8px;">
+              إذا كان جهاز والدك وجهازك منفصلين دون سيرفر مشترك، انسخ كود المزامنة من جهاز والدك والصقه هنا على جهازك لتظهر جميع المهام فوراً:
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <button class="btn btn-purple" onclick="generateSyncCode()">توليد كود مزامنة المهام 📋</button>
+              <button class="btn" onclick="applySyncCode()">تطبيق كود المزامنة 📥</button>
+            </div>
+            <textarea id="syncCodeArea" rows="3" style="width:100%;" placeholder="سيظهر هنا كود المزامنة أو الصق الكود القادم من جهاز والدك..."></textarea>
+            <div id="syncCodeFeedback" style="font-size:12px; font-weight:bold; color:#15803d; margin-top:6px;"></div>
+          </div>
+
+          <h4 style="color:#17365d; margin:14px 0 8px;">🔑 تغيير كلمة المرور</h4>
           <div class="form-row">
             <input type="password" id="newPassInput" placeholder="كلمة المرور الجديدة">
             <button class="btn btn-blue" onclick="changeOwnPassword()">حفظ التغيير 💾</button>
@@ -889,6 +922,7 @@
     const PERSISTENT_APP_KEY    = "FAMILY_HUB_PERSISTENT_APP_V1";
     const SESSION_USER_KEY      = "FAMILY_HUB_SESSION_USER_V1";
     const POINTS_PER_100_EGP    = 1000;
+    const GAME_FIXED_POINTS     = 1;
 
     const USERS_INFO = {
       ayman: { name: "Ayman Nasr", role: "admin" },
@@ -936,6 +970,40 @@
     let currentUser = null;
     let activeMediaStream = null;
     let manualResetInProgress = false;
+    let familyChannel = null;
+
+    if ("BroadcastChannel" in window) {
+      familyChannel = new BroadcastChannel("FAMILY_HUB_SYNC_CHANNEL");
+      familyChannel.onmessage = (ev) => {
+        if (ev?.data?.type === "STATE_UPDATED") {
+          loadPersistentState();
+          renderAll();
+        }
+      };
+    }
+
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === PERSISTENT_APP_KEY || ev.key === PERSISTENT_POINTS_KEY || ev.key === PERSISTENT_WALLET_KEY) {
+        loadPersistentState();
+        renderAll();
+      }
+    });
+
+    function mergeTasksSafely(storedTasks, appTasks) {
+      const map = new Map();
+      const listA = Array.isArray(storedTasks) ? storedTasks : [];
+      const listB = Array.isArray(appTasks) ? appTasks : [];
+      [...listA, ...listB].forEach((t) => {
+        if (!t || !t.id) return;
+        const existing = map.get(t.id);
+        if (!existing) {
+          map.set(t.id, t);
+        } else if (existing.status !== "approved" && t.status === "approved") {
+          map.set(t.id, t);
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id));
+    }
 
     function mergePointsSafely(storedPts, appPts) {
       const result = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
@@ -945,8 +1013,8 @@
         if (manualResetInProgress) {
           result[uid] = 0;
         } else {
-          const validS = !Number.isNaN(sVal) && sVal > 0 ? sVal : (!Number.isNaN(sVal) ? sVal : 0);
-          const validA = !Number.isNaN(aVal) && aVal > 0 ? aVal : (!Number.isNaN(aVal) ? aVal : 0);
+          const validS = !Number.isNaN(sVal) ? sVal : 0;
+          const validA = !Number.isNaN(aVal) ? aVal : 0;
           result[uid] = Math.max(validS, validA);
         }
       });
@@ -954,13 +1022,16 @@
     }
 
     function loadPersistentState() {
+      let parsedApp = null;
       try {
         const rawApp = localStorage.getItem(PERSISTENT_APP_KEY);
         if (rawApp) {
-          const parsedApp = JSON.parse(rawApp);
+          parsedApp = JSON.parse(rawApp);
+          const mergedTasks = mergeTasksSafely(state.tasks, parsedApp?.tasks);
           state = {
             ...state,
             ...parsedApp,
+            tasks: mergedTasks,
             passwords: { ...state.passwords, ...(parsedApp?.passwords || {}) },
             notifications: { ...state.notifications, ...(parsedApp?.notifications || {}) },
             onlineXO: { ...state.onlineXO, ...(parsedApp?.onlineXO || {}) }
@@ -1011,6 +1082,9 @@
         withdrawals: state.withdrawals
       }));
       localStorage.setItem(PERSISTENT_APP_KEY, JSON.stringify(state));
+      if (familyChannel) {
+        try { familyChannel.postMessage({ type: "STATE_UPDATED", at: Date.now() }); } catch (e) {}
+      }
       renderAll();
     }
 
@@ -1031,9 +1105,10 @@
       alert("✅ تم تصفير البوينتات بناءً على طلب Ayman Nasr.");
     }
 
-    function awardGamePoints(pts, label) {
-      state.points[currentUser] = (state.points[currentUser] || 0) + pts;
-      showTopBanner("مبروك الفوز 🏆", `ربحت +${pts} بوينت من لعبة ${label}`);
+    function awardGamePoints(_pts, label) {
+      const fixedPts = GAME_FIXED_POINTS;
+      state.points[currentUser] = (state.points[currentUser] || 0) + fixedPts;
+      showTopBanner("مبروك الفوز 🏆", `ربحت +${fixedPts} نقطة من لعبة ${label}`);
       saveState();
     }
 
@@ -1102,17 +1177,102 @@
       saveState();
     }
 
+    function updateNotificationPermissionLabel() {
+      const el = document.getElementById("notifPermissionStatusText");
+      if (!el) return;
+      if (!("Notification" in window)) {
+        el.textContent = "حالة الإشعارات: المتصفح الحالي لا يدعم إشعارات النظام — تعمل الإشعارات الداخلية والصوتية داخل التطبيق.";
+        return;
+      }
+      const perm = Notification.permission;
+      if (perm === "granted") {
+        el.textContent = "حالة الإشعارات: مفعلة (Granted) ✅";
+      } else if (perm === "denied") {
+        el.textContent = "حالة الإشعارات: محظورة من المتصفح (Denied) ❌ — افتح إعدادات الموقع/المتصفح على الهاتف واسمح بالإشعارات.";
+      } else {
+        el.textContent = "حالة الإشعارات: بانتظار التفعيل (Default) 🔔 — اضغط على زر التفعيل بالأعلى.";
+      }
+    }
+
     function requestNativeNotifications(silent = false) {
-      if (!("Notification" in window)) return;
+      updateNotificationPermissionLabel();
+      if (!("Notification" in window)) {
+        if (!silent) showTopBanner("إشعارات داخلية 🔔", "الإشعارات الصوتية والمنبثقة داخل التطبيق مفعلة.");
+        return;
+      }
       if (Notification.permission === "default") {
         Notification.requestPermission().then((perm) => {
-          if (!silent && perm === "granted") {
-            showTopBanner("تم التفعيل ✅", "ستصلك إشعارات التطبيق صوتياً وعلى الشاشة!");
+          updateNotificationPermissionLabel();
+          if (!silent) {
+            if (perm === "granted") {
+              showTopBanner("تم التفعيل ✅", "ستصلك إشعارات التطبيق صوتياً وعلى الشاشة!");
+            } else {
+              showTopBanner("تنبيه الإشعارات ⚠️", "لم يتم منح الإذن بعد — يمكنك تفعيله من إعدادات المتصفح.");
+            }
           }
         });
       } else if (!silent) {
-        showTopBanner("الإشعارات مفعلة 🔔", "إشعارات التطبيق مفعلة.");
+        if (Notification.permission === "granted") {
+          showTopBanner("الإشعارات مفعلة 🔔", "إشعارات التطبيق مفعلة.");
+        } else {
+          showTopBanner("الإشعارات متوقفة ⚠️", "فعّل الإشعارات من إعدادات الموقع في المتصفح على هاتفك.");
+        }
       }
+    }
+
+    function sendTestNotificationNow() {
+      if (!currentUser) return;
+      pushNotification(currentUser, "🔔 إشعار تجريبي: الإشعارات تعمل داخل التطبيق بنجاح!");
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("🏠 العائلة السعيدة", { body: "إشعار تجريبي للمهام والتنبيهات" });
+        } catch (e) {}
+      }
+      saveState();
+    }
+
+    function generateSyncCode() {
+      const payload = {
+        tasks: state.tasks,
+        points: state.points,
+        claims: state.claims,
+        chat: state.chat,
+        notifications: state.notifications
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      document.getElementById("syncCodeArea").value = encoded;
+      document.getElementById("syncCodeFeedback").textContent = "✅ تم توليد كود المزامنة — انسخه وأرسله للجهاز الآخر ثم اضغط «تطبيق كود المزامنة».";
+    }
+
+    function applySyncCode() {
+      const raw = document.getElementById("syncCodeArea").value.trim();
+      if (!raw) {
+        alert("الصق كود المزامنة أولاً.");
+        return;
+      }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        state.tasks = mergeTasksSafely(state.tasks, decoded.tasks);
+        state.points = mergePointsSafely(state.points, decoded.points);
+        if (Array.isArray(decoded.claims)) {
+          const cMap = new Map([...state.claims, ...decoded.claims].map((x) => [x.id, x]));
+          state.claims = Array.from(cMap.values());
+        }
+        if (Array.isArray(decoded.chat)) {
+          const mMap = new Map([...state.chat, ...decoded.chat].map((x) => [x.id, x]));
+          state.chat = Array.from(mMap.values());
+        }
+        saveState();
+        document.getElementById("syncCodeFeedback").textContent = "✅ تم تطبيق المزامنة وتحديث جميع المهام بنجاح!";
+      } catch (e) {
+        alert("كود المزامنة غير صالح.");
+      }
+    }
+
+    function refreshTasksNow() {
+      loadPersistentState();
+      renderAll();
+      showTopBanner("تم التحديث 🔄", "تمت مزامنة قائمة المهام.");
     }
 
     function playNotifSound() {
@@ -1245,8 +1405,19 @@
       const pts = parseInt(document.getElementById("taskPoints").value, 10);
       const type = document.getElementById("taskCategoryType").value;
       if (!title) return alert("اكتب اسم المهمة أولاً");
-      state.tasks.unshift({ id: Date.now(), title, target, points: pts, type, status: "pending" });
+      const newTask = {
+        id: Date.now(),
+        title,
+        target,
+        points: pts,
+        type,
+        status: "pending",
+        createdBy: currentUser
+      };
+      state.tasks = mergeTasksSafely([newTask], state.tasks);
       document.getElementById("newTaskTitle").value = "";
+      document.getElementById("taskSendFeedback").textContent =
+        `✅ تم إرسال المهمة "${title}" إلى ${USERS_INFO[target].name} وحفظها بنجاح.`;
       pushNotification(target, `مهمة جديدة: "${title}" (+${pts} بوينت)`);
       saveState();
     }
@@ -1256,7 +1427,7 @@
       if (!t) return;
       if (currentUser === "ayman" || t.target === "ayman") {
         t.status = "approved";
-        state.points[t.target] += t.points;
+        state.points[t.target] = (state.points[t.target] || 0) + t.points;
       } else {
         t.status = "review";
         pushNotification("ayman", `أنهى ${USERS_INFO[currentUser].name} مهمة "${t.title}"`);
@@ -1268,7 +1439,7 @@
       const t = state.tasks.find((x) => x.id === id);
       if (!t || t.status === "approved") return;
       t.status = "approved";
-      state.points[t.target] += t.points;
+      state.points[t.target] = (state.points[t.target] || 0) + t.points;
       pushNotification(t.target, `تم اعتماد "${t.title}" وإضافة +${t.points} بوينت!`);
       saveState();
     }
@@ -1294,7 +1465,7 @@
       if (!pts || pts <= 0) return;
       c.status = "approved";
       c.awarded = pts;
-      state.points[c.user] += pts;
+      state.points[c.user] = (state.points[c.user] || 0) + pts;
       pushNotification(c.user, `وافق ${USERS_INFO["ayman"].name} على طلبك ومنحك +${pts} بوينت! 🎉`);
       saveState();
     }
@@ -1383,7 +1554,7 @@
       const k = `${currentUser}_${today}_${key}`;
       if (state.worship[k]) return;
       state.worship[k] = true;
-      state.points[currentUser] += 10;
+      state.points[currentUser] = (state.points[currentUser] || 0) + 10;
       saveState();
     }
 
@@ -1468,7 +1639,7 @@
       const weekKey = `wk_${currentUser}_${new Date().toISOString().slice(0, 10)}`;
       if (state.worship[weekKey]) return alert("تم تسجيل إنجازك اليوم بالفعل!");
       state.worship[weekKey] = true;
-      awardGamePoints(30, "تحدي الأسبوع");
+      awardGamePoints(1, "تحدي الأسبوع");
     }
 
     function addMovieSuggestion() {
@@ -1617,7 +1788,7 @@
       const msgEl = document.getElementById("tfMsg");
       if (msgEl) {
         msgEl.style.color = "#1d4ed8";
-        msgEl.textContent = "🔄 بدأت دورة جديدة من 100 سؤال مختلف تماماً — لا يوجد أي تكرار!";
+        msgEl.textContent = "🔄 بدأت دورة جديدة من 100 سؤال مختلف تماماً — كل إجابة صحيحة = 1 نقطة";
       }
       nextTFGame();
     }
@@ -1668,9 +1839,9 @@
       if (choice === expected) {
         if (msgEl) {
           msgEl.style.color = "#16a34a";
-          msgEl.textContent = "✅ إجابة صحيحة! +10 بوينت — جاري عرض السؤال التالي...";
+          msgEl.textContent = "✅ إجابة صحيحة! +1 نقطة — جاري عرض السؤال التالي...";
         }
-        awardGamePoints(10, "صح أم خطأ");
+        awardGamePoints(1, "صح أم خطأ");
       } else {
         if (msgEl) {
           msgEl.style.color = "#dc2626";
@@ -1681,7 +1852,7 @@
     }
 
     // ==========================================
-    // باقي الألعاب (60 سؤالاً + شارع الاختلاف + X-O أونلاين + باقي الألعاب)
+    // باقي الألعاب (60 سؤالاً + شارع الاختلاف + X-O أونلاين + باقي الألعاب) — كلها 1 نقطة
     // ==========================================
     const QUESTION_BANK_60 = [
       { q: "ما هي أكبر قارة من حيث المساحة؟", opts: ["آسيا", "أفريقيا", "أوروبا", "أمريكا الشمالية"], ans: 0, lvl: 1 },
@@ -1762,22 +1933,21 @@
       if (quizPool.length === 0) refillQuizPool();
       currentQuizItem = quizPool.pop();
       quizAnsweredCount++;
-      const pts = currentQuizItem.lvl === 1 ? 15 : currentQuizItem.lvl === 2 ? 20 : 25;
       document.getElementById("quizBankMetaPill").textContent =
-        `جولة ${quizAnsweredCount} • بنك 60 سؤالاً • المستوى ${currentQuizItem.lvl} (+${pts} بوينت)`;
+        `جولة ${quizAnsweredCount} • بنك 60 سؤالاً • المستوى ${currentQuizItem.lvl} (+1 نقطة)`;
       document.getElementById("quizBankQuestionText").textContent = currentQuizItem.q;
       document.getElementById("quizBankMsg").textContent = "";
       document.getElementById("quizBankOptionsBox").innerHTML = currentQuizItem.opts
-        .map((op, i) => `<button class="quiz-opt-btn" onclick="submitQuizBankAnswer(${i}, ${pts})">${op}</button>`)
+        .map((op, i) => `<button class="quiz-opt-btn" onclick="submitQuizBankAnswer(${i})">${op}</button>`)
         .join("");
     }
 
-    function submitQuizBankAnswer(idx, pts) {
+    function submitQuizBankAnswer(idx) {
       const msg = document.getElementById("quizBankMsg");
       if (idx === currentQuizItem.ans) {
         msg.style.color = "#16a34a";
-        msg.textContent = `✅ إجابة صحيحة! ربحت +${pts} بوينت`;
-        awardGamePoints(pts, "بنك الأسئلة");
+        msg.textContent = "✅ إجابة صحيحة! ربحت +1 نقطة";
+        awardGamePoints(1, "بنك الأسئلة");
         setTimeout(renderQuizBankQuestion, 750);
       } else {
         msg.style.color = "#dc2626";
@@ -1792,7 +1962,6 @@
         title: "الشارع الصباحي",
         sky: "#bae6fd",
         road: "#334155",
-        pts: 25,
         diffs: [
           { id: "d1", x: 122, y: 40,  r: 18 },
           { id: "d2", x: 81,  y: 87,  r: 15 },
@@ -1805,7 +1974,6 @@
         title: "شارع السوق والزحام",
         sky: "#fed7aa",
         road: "#1e293b",
-        pts: 35,
         diffs: [
           { id: "d1", x: 159, y: 100, r: 22 },
           { id: "d2", x: 51,  y: 87,  r: 15 },
@@ -1829,7 +1997,7 @@
       const lvlObj = STREET_DIFF_LEVELS.find((x) => x.level === activeStreetLevelNum) || STREET_DIFF_LEVELS[0];
       const rem = lvlObj.diffs.length - streetFoundIds.length;
       document.getElementById("streetDiffPill").textContent =
-        `المستوى ${lvlObj.level}: ${lvlObj.title} • باقي ${rem} اختلافات (+${lvlObj.pts} بوينت)`;
+        `المستوى ${lvlObj.level}: ${lvlObj.title} • باقي ${rem} اختلافات (+1 نقطة)`;
       document.getElementById("streetDiffMsg").textContent = "";
       document.getElementById("streetLeftContainer").innerHTML = buildStreetSVG(lvlObj, false, []);
       renderStreetRightScene(lvlObj);
@@ -1907,11 +2075,11 @@
           renderStreetRightScene(lvlObj);
           const rem = lvlObj.diffs.length - streetFoundIds.length;
           document.getElementById("streetDiffPill").textContent =
-            `المستوى ${lvlObj.level}: ${lvlObj.title} • باقي ${rem} اختلافات (+${lvlObj.pts} بوينت)`;
+            `المستوى ${lvlObj.level}: ${lvlObj.title} • باقي ${rem} اختلافات (+1 نقطة)`;
           if (rem === 0) {
             msg.style.color = "#16a34a";
-            msg.textContent = `🎉 رائع! أنهيت مستوى الشارع وربحت +${lvlObj.pts} بوينت!`;
-            awardGamePoints(lvlObj.pts, "طلع الاختلاف بالشارع");
+            msg.textContent = "🎉 رائع! أنهيت مستوى الشارع وربحت +1 نقطة!";
+            awardGamePoints(1, "طلع الاختلاف بالشارع");
           } else {
             msg.style.color = "#0369a1";
             msg.textContent = `✅ أحسنت! باقي ${rem} اختلافات في المشهد.`;
@@ -1990,8 +2158,8 @@
     }
 
     function claimOnlineChallengeWin() {
-      document.getElementById("onlineArenaStatus").textContent = "🏆 تم تسجيل فوزك الأونلاين (+20 بوينت)!";
-      awardGamePoints(20, "التحدي الأونلاين");
+      document.getElementById("onlineArenaStatus").textContent = "🏆 تم تسجيل فوزك الأونلاين (+1 نقطة)!";
+      awardGamePoints(1, "التحدي الأونلاين");
     }
 
     function handleXOModeChange() {
@@ -2055,8 +2223,8 @@
         const res = checkXOWinner(xoBoard);
         if (res === "X" || res === "O") {
           xoOver = true;
-          document.getElementById("xoStatusText").textContent = `🎉 فاز (${res}) في تحدي X-O أونلاين! (+15 بوينت)`;
-          awardGamePoints(15, "X-O أونلاين");
+          document.getElementById("xoStatusText").textContent = `🎉 فاز (${res}) في تحدي X-O أونلاين! (+1 نقطة)`;
+          awardGamePoints(1, "X-O أونلاين");
         } else if (res === "draw") {
           xoOver = true;
           document.getElementById("xoStatusText").textContent = "🤝 تعادل أونلاين";
@@ -2071,7 +2239,7 @@
       xoBoard[i] = "X";
       renderXO();
       let res = checkXOWinner(xoBoard);
-      if (res === "X") { xoOver = true; document.getElementById("xoStatusText").textContent = "🎉 فزت (+15 بوينت)"; awardGamePoints(15, "X-O"); return; }
+      if (res === "X") { xoOver = true; document.getElementById("xoStatusText").textContent = "🎉 فزت (+1 نقطة)"; awardGamePoints(1, "X-O"); return; }
       if (res === "draw") { xoOver = true; document.getElementById("xoStatusText").textContent = "🤝 تعادل"; return; }
       const empty = xoBoard.map((v, idx) => (v ? null : idx)).filter((v) => v !== null);
       xoBoard[empty[Math.floor(Math.random() * empty.length)]] = "O";
@@ -2093,14 +2261,12 @@
     }
 
     function checkMathGame() {
-      const lvl = parseInt(document.getElementById("mathLevelSelect").value, 10);
-      const pts = lvl === 1 ? 10 : lvl === 2 ? 15 : lvl === 3 ? 20 : 30;
       const val = parseInt(document.getElementById("mathAnswerInput").value, 10);
       const msg = document.getElementById("mathGameMsg");
       if (val === mathAns) {
         msg.style.color = "#16a34a";
-        msg.textContent = `✅ صحيح! +${pts} بوينت`;
-        awardGamePoints(pts, "الرياضيات");
+        msg.textContent = "✅ صحيح! +1 نقطة";
+        awardGamePoints(1, "الرياضيات");
         nextMathProblem();
       } else {
         msg.style.color = "#dc2626";
@@ -2119,15 +2285,13 @@
 
     function checkGuessGame() {
       if (guessLeft <= 0) return;
-      const max = parseInt(document.getElementById("guessLevelSelect").value, 10);
-      const pts = max === 20 ? 10 : max === 50 ? 15 : 25;
       const g = parseInt(document.getElementById("guessNumInput").value, 10);
       if (!g) return;
       guessLeft--;
       if (g === secretNum) {
         guessLeft = 0;
-        document.getElementById("guessGameMsg").textContent = `🎉 صحيح (${secretNum})! +${pts} بوينت`;
-        awardGamePoints(pts, "تخمين الرقم");
+        document.getElementById("guessGameMsg").textContent = `🎉 صحيح (${secretNum})! +1 نقطة`;
+        awardGamePoints(1, "تخمين الرقم");
       } else if (guessLeft === 0) {
         document.getElementById("guessGameMsg").textContent = `انتهت المحاولات! الرقم كان ${secretNum}`;
       } else {
@@ -2140,7 +2304,7 @@
       simonSeq = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
       simonStep = 0;
       simonPlaying = true;
-      document.getElementById("simonLevelPill").textContent = `المستوى ${simonLevel} (+15 بوينت)`;
+      document.getElementById("simonLevelPill").textContent = `المستوى ${simonLevel} (+1 نقطة)`;
       document.getElementById("simonInfoText").textContent = "👀 احفظ الترتيب...";
       let i = 0;
       const iv = setInterval(() => {
@@ -2162,8 +2326,8 @@
         if (simonStep === simonSeq.length) {
           simonPlaying = false;
           simonLevel++;
-          document.getElementById("simonInfoText").textContent = "🎉 ممتاز! +15 بوينت";
-          awardGamePoints(15, "ذاكرة الألوان");
+          document.getElementById("simonInfoText").textContent = "🎉 ممتاز! +1 نقطة";
+          awardGamePoints(1, "ذاكرة الألوان");
         }
       } else {
         simonPlaying = false;
@@ -2177,8 +2341,8 @@
       const msg = document.getElementById("rpsGameMsg");
       if (u === b) msg.textContent = `${u} ضد ${b} — تعادل`;
       else if ((u === "✊" && b === "✌️") || (u === "✋" && b === "✊") || (u === "✌️" && b === "✋")) {
-        msg.textContent = `${u} ضد ${b} — فزت! (+10 بوينت)`;
-        awardGamePoints(10, "حجر ورقة مقص");
+        msg.textContent = `${u} ضد ${b} — فزت! (+1 نقطة)`;
+        awardGamePoints(1, "حجر ورقة مقص");
       } else msg.textContent = `${u} ضد ${b} — فاز الجهاز`;
     }
 
@@ -2191,8 +2355,8 @@
     function checkRiddleAnswer() {
       const ans = document.getElementById("riddleAnswerInput").value.trim();
       if (RIDDLES[riddleIdx].a.some((x) => ans.includes(x))) {
-        document.getElementById("riddleMsg").textContent = "🎉 إجابة صحيحة! +15 بوينت";
-        awardGamePoints(15, "الفوازير");
+        document.getElementById("riddleMsg").textContent = "🎉 إجابة صحيحة! +1 نقطة";
+        awardGamePoints(1, "الفوازير");
         loadNextRiddle();
       } else document.getElementById("riddleMsg").textContent = "❌ حاول مرة أخرى";
     }
@@ -2206,8 +2370,8 @@
 
     function checkWordGame() {
       if (document.getElementById("wordGuessInput").value.trim() === wordTarget) {
-        document.getElementById("wordGameMsg").textContent = "🎉 صحيح! +10 بوينت";
-        awardGamePoints(10, "ترتيب الكلمات");
+        document.getElementById("wordGameMsg").textContent = "🎉 صحيح! +1 نقطة";
+        awardGamePoints(1, "ترتيب الكلمات");
         nextWordGame();
       } else document.getElementById("wordGameMsg").textContent = "❌ ليست الكلمة المطلوبة";
     }
@@ -2222,8 +2386,8 @@
 
     function checkSeqGame() {
       if (parseInt(document.getElementById("seqInput").value, 10) === seqAns) {
-        document.getElementById("seqGameMsg").textContent = "✅ ممتاز! +10 بوينت";
-        awardGamePoints(10, "متتالية الأرقام");
+        document.getElementById("seqGameMsg").textContent = "✅ ممتاز! +1 نقطة";
+        awardGamePoints(1, "متتالية الأرقام");
         nextSeqGame();
       } else document.getElementById("seqGameMsg").textContent = "❌ حاول مجدداً";
     }
@@ -2236,8 +2400,8 @@
         setTimeout(() => {
           clickerActive = false;
           if (clickerCount >= 22) {
-            document.getElementById("clickerMsg").textContent = `⚡ ${clickerCount} نقرة! +5 بوينت`;
-            awardGamePoints(5, "النقر السريع");
+            document.getElementById("clickerMsg").textContent = `⚡ ${clickerCount} نقرة! +1 نقطة`;
+            awardGamePoints(1, "النقر السريع");
           } else {
             document.getElementById("clickerMsg").textContent = `جمعت ${clickerCount} نقرة (المطلوب 22 على الأقل)`;
           }
@@ -2263,8 +2427,8 @@
       const r = Math.floor(Math.random() * 6);
       document.getElementById("diceFaceBox").textContent = faces[r];
       if (r === 5) {
-        document.getElementById("diceMsg").textContent = "🎉 رقم 6 المحظوظ! +15 بوينت (انتظر 5 ثوانٍ للرمية القادمة)";
-        awardGamePoints(15, "النرد المحظوظ");
+        document.getElementById("diceMsg").textContent = "🎉 رقم 6 المحظوظ! +1 نقطة (انتظر 5 ثوانٍ للرمية القادمة)";
+        awardGamePoints(1, "النرد المحظوظ");
       } else {
         document.getElementById("diceMsg").textContent = `ظهر الرقم ${r + 1} — انتظر 5 ثوانٍ للرمية القادمة`;
       }
@@ -2280,8 +2444,8 @@
     function checkCapGame() {
       const v = document.getElementById("capInput").value.trim();
       if (CAP_LIST[capIdx].ans.some((a) => v.includes(a))) {
-        document.getElementById("capMsg").textContent = "🌍 إجابة صحيحة! +15 بوينت";
-        awardGamePoints(15, "العواصم");
+        document.getElementById("capMsg").textContent = "🌍 إجابة صحيحة! +1 نقطة";
+        awardGamePoints(1, "العواصم");
         nextCapGame();
       } else document.getElementById("capMsg").textContent = "❌ حاول مرة أخرى";
     }
@@ -2296,8 +2460,8 @@
 
     function checkOddChoice(w) {
       if (w === ODD_LIST[oddIdx].odd) {
-        document.getElementById("oddWordMsg").textContent = "🕵️ اكتشاف صحيح! +5 بوينت";
-        awardGamePoints(5, "الكلمة المختلفة");
+        document.getElementById("oddWordMsg").textContent = "🕵️ اكتشاف صحيح! +1 نقطة";
+        awardGamePoints(1, "الكلمة المختلفة");
         nextOddGame();
       } else document.getElementById("oddWordMsg").textContent = "❌ ليست الكلمة المختلفة";
     }
@@ -2312,8 +2476,8 @@
     function checkOppGame() {
       const v = document.getElementById("oppInput").value.trim();
       if (OPP_LIST[oppIdx].opp.includes(v)) {
-        document.getElementById("oppMsg").textContent = "✅ عكس صحيح! +5 بوينت";
-        awardGamePoints(5, "عكس الكلمة");
+        document.getElementById("oppMsg").textContent = "✅ عكس صحيح! +1 نقطة";
+        awardGamePoints(1, "عكس الكلمة");
         nextOppGame();
       } else document.getElementById("oppMsg").textContent = "❌ حاول مرة أخرى";
     }
@@ -2322,8 +2486,8 @@
       const g = parseInt(document.getElementById("vaultInput").value, 10);
       if (!g) return;
       if (g === vaultCode) {
-        document.getElementById("vaultMsg").textContent = `🔓 فتحت الخزنة (${vaultCode})! +20 بوينت`;
-        awardGamePoints(20, "الخزنة السرية");
+        document.getElementById("vaultMsg").textContent = `🔓 فتحت الخزنة (${vaultCode})! +1 نقطة`;
+        awardGamePoints(1, "الخزنة السرية");
         vaultCode = Math.floor(Math.random() * 89) + 10;
       } else {
         document.getElementById("vaultHintText").textContent = `الرمز السري ${g < vaultCode ? "أكبر من " + g : "أصغر من " + g}`;
@@ -2332,6 +2496,7 @@
 
     function renderAll() {
       if (!currentUser) return;
+      updateNotificationPermissionLabel();
       const pts = state.points[currentUser] || 0;
       const earned = state.convertedMoney[currentUser] || 0;
       const withdrawn = state.withdrawnMoney[currentUser] || 0;
@@ -2352,13 +2517,16 @@
         ? myWithdrawals.map((w) => `<div style="font-size:13px; padding:7px 10px; background:#f8fafc; border-radius:8px; margin-bottom:5px; display:flex; justify-content:space-between;"><span>💸 <strong>${w.amount} ج.م</strong> (${w.note})</span><span style="color:#64748b; font-size:11px;">${w.date}</span></div>`).join("")
         : `<p style="font-size:12px; color:#94a3b8;">لم تقم بتسجيل أي سحب مالي بعد.</p>`;
 
-      const visibleTasks = currentUser === "ayman" ? state.tasks : state.tasks.filter((t) => t.target === currentUser);
+      const visibleTasks = currentUser === "ayman"
+        ? state.tasks
+        : state.tasks.filter((t) => t.target === currentUser || t.target === "all");
+
       document.getElementById("tasksList").innerHTML = visibleTasks.length
         ? visibleTasks.map((t) => `
           <div class="task-item ${t.status === "approved" ? "done" : t.status === "review" ? "pending-review" : ""}">
             <div>
               <span class="badge">${t.type === "exam" ? "📝 امتحان" : "✅ مهمة"}</span>
-              ${currentUser === "ayman" ? `<span class="member-tag">${USERS_INFO[t.target].name}</span>` : ""}
+              <span class="member-tag">${USERS_INFO[t.target]?.name || t.target}</span>
               <strong>${t.title}</strong>
               <span style="color:#16a34a; font-weight:bold; font-size:13px;"> (+${t.points} بوينت)</span>
             </div>
@@ -2370,7 +2538,7 @@
             </div>
           </div>
         `).join("")
-        : `<p style="color:#64748b; font-size:13px;">لا توجد مهام حالياً.</p>`;
+        : `<p style="color:#64748b; font-size:13px;">لا توجد مهام حالياً لـ ${USERS_INFO[currentUser].name}.</p>`;
 
       const sortedUsers = Object.keys(USERS_INFO).sort((a, b) => ((state.convertedMoney[b] * 10) + state.points[b]) - ((state.convertedMoney[a] * 10) + state.points[a]));
       document.getElementById("leaderboardList").innerHTML = sortedUsers.map((uid, idx) => {
