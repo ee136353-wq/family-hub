@@ -197,7 +197,7 @@
       <div class="header-top">
         <div>
           <h1>🏠 العائلة السعيدة</h1>
-          <span id="welcomeMsg" style="font-size:12px; opacity:0.9;">أهلاً بيك ❤️</span>
+          <span id="welcomeMsg" style="font-size:12px; opacity:0.9;">Welcome ❤️</span>
           <span id="syncIndicator" class="sync-status">🟢 البوينتات محفوظة تلقائياً</span>
         </div>
         <div class="user-badge-bar">
@@ -206,7 +206,7 @@
             🔔
             <span class="notif-badge" id="notifBadge">0</span>
           </button>
-          <span id="loggedUserLabel" style="font-weight:bold; font-size:12px; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:10px;">👤 أيمن</span>
+          <span id="loggedUserLabel" style="font-weight:bold; font-size:12px; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:10px;">👤 Ayman Nasr</span>
           <button class="logout-btn" onclick="handleLogout()">خروج</button>
 
           <div class="notif-dropdown" id="notifDropdown">
@@ -224,7 +224,7 @@
       <!-- 1. قسم المهام -->
       <div id="tasksTab" class="tab-section active">
         <div class="box admin-panel" id="adminPanel" style="display: none;">
-          <h3>👑 لوحة تحكم أ. أيمن (إضافة مهمة + تصفير البوينتات عند رغبتك فقط)</h3>
+          <h3>👑 لوحة تحكم Ayman Nasr (إضافة مهمة + تصفير البوينتات عند رغبتك فقط)</h3>
           <div class="form-row">
             <select id="taskCategoryType">
               <option value="task">✅ مهمة عادية</option>
@@ -232,11 +232,11 @@
             </select>
             <input type="text" id="newTaskTitle" placeholder="اكتب اسم المهمة أو الامتحان...">
             <select id="targetUser">
-              <option value="ayman">إلى: أيمن (شخصي)</option>
-              <option value="eyad">إلى: إياد</option>
-              <option value="nasr">إلى: نصر</option>
-              <option value="safa">إلى: صفا</option>
-              <option value="mona">إلى: منى</option>
+              <option value="ayman">إلى: Ayman Nasr (شخصي)</option>
+              <option value="eyad">إلى: Eyad The King</option>
+              <option value="nasr">إلى: Nasr</option>
+              <option value="safa">إلى: Safa</option>
+              <option value="mona">إلى: Mona</option>
             </select>
             <select id="taskPoints">
               <option value="25">25 بوينت</option>
@@ -249,10 +249,10 @@
           </div>
           <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span style="font-size:12px; color:#1e3a8a; font-weight:bold;">
-              🔒 البوينتات تبقى محفوظة عند كل تعديل ولا تُمسح أبداً إلا إذا ضغط أ. أيمن على التصفير:
+              🔒 البوينتات تبقى محفوظة عند كل تعديل ولا تُمسح أبداً إلا إذا ضغط Ayman Nasr على التصفير:
             </span>
             <button class="btn btn-red" type="button" onclick="resetPointsByDadOnly()">
-              🔄 تصفير البوينتات (أ. أيمن فقط)
+              🔄 تصفير البوينتات (Ayman Nasr فقط)
             </button>
           </div>
         </div>
@@ -341,7 +341,7 @@
         </div>
 
         <div class="box admin-panel" id="dadAddRewardBox" style="display: none;">
-          <h3>👑 إضافة مكافأة لمتجر العائلة (أ. أيمن)</h3>
+          <h3>👑 إضافة مكافأة لمتجر العائلة (Ayman Nasr)</h3>
           <div class="form-row">
             <input type="text" id="newRewardTitle" placeholder="وصف المكافأة...">
             <input type="number" id="newRewardCost" placeholder="التكلفة بالبوينت" value="200" style="max-width:140px;">
@@ -464,7 +464,7 @@
               <div class="more-tile-icon" style="background:#fef3c7;">💰</div>
               <div>
                 <span class="more-tile-title">ميزانية البيت</span>
-                <span class="more-tile-sub">خاص بالأب أ. أيمن</span>
+                <span class="more-tile-sub">خاص بـ Ayman Nasr</span>
               </div>
             </div>
             <div class="more-tile" onclick="openSubSection('settingsTab')">
@@ -639,7 +639,7 @@
             </div>
 
             <div class="game-card">
-              <h4>⚖️ 12. صح أم خطأ؟ (+10 بوينت • 100 سؤال بلا تكرار)</h4>
+              <h4>⚖️ 12. صح أم خطأ؟ (+10 بوينت • 100 سؤال مختلف بلا تكرار)</h4>
               <span class="level-pill" id="tfCounterPill">سؤال 1 من 100 • متبقي 99 سؤالاً لا يتكررون</span>
               <p id="tfQuestionText" style="font-size:13px; font-weight:bold; color:#17365d; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
               <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
@@ -799,7 +799,7 @@
           <h3>📁 ملفات العائلة</h3>
           <div class="form-row">
             <select id="msgFolderType">
-              <option value="complaints">🚨 شكوى سرية للأب فقط</option>
+              <option value="complaints">🚨 شكوى سرية لـ Ayman Nasr فقط</option>
               <option value="positives">🌟 موقف إيجابي</option>
             </select>
             <input type="text" id="msgContent" placeholder="اكتب رسالتك هنا...">
@@ -812,7 +812,7 @@
       <div id="budgetTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>💰 ميزانية ومصروفات البيت (سري للأب)</h3>
+          <h3>💰 ميزانية ومصروفات البيت (سري لـ Ayman Nasr)</h3>
           <div class="form-row">
             <input type="number" id="monthlyIncomeInput" placeholder="الدخل الشهري (ج.م)">
             <button class="btn btn-blue" onclick="setMonthlyIncome()">حفظ الدخل</button>
@@ -891,11 +891,11 @@
     const POINTS_PER_100_EGP    = 1000;
 
     const USERS_INFO = {
-      ayman: { name: "أ. أيمن (الأب)", role: "admin" },
-      eyad:  { name: "إياد", role: "member" },
-      nasr:  { name: "نصر", role: "member" },
-      safa:  { name: "صفا", role: "member" },
-      mona:  { name: "منى", role: "member" }
+      ayman: { name: "Ayman Nasr", role: "admin" },
+      eyad:  { name: "Eyad The King", role: "member" },
+      nasr:  { name: "Nasr", role: "member" },
+      safa:  { name: "Safa", role: "member" },
+      mona:  { name: "Mona", role: "member" }
     };
 
     let state = {
@@ -1016,10 +1016,10 @@
 
     function resetPointsByDadOnly() {
       if (currentUser !== "ayman") {
-        alert("التصفير متاح لأستاذ أيمن فقط.");
+        alert("التصفير متاح لـ Ayman Nasr فقط.");
         return;
       }
-      if (!confirm("هل أنت متأكد يا أ. أيمن من تصفير البوينتات الحالية للجميع إلى 0؟")) return;
+      if (!confirm("هل أنت متأكد يا Ayman Nasr من تصفير البوينتات الحالية للجميع إلى 0؟")) return;
       manualResetInProgress = true;
       Object.keys(USERS_INFO).forEach((uid) => {
         state.points[uid] = 0;
@@ -1028,7 +1028,7 @@
       localStorage.setItem(PERSISTENT_APP_KEY, JSON.stringify(state));
       manualResetInProgress = false;
       renderAll();
-      alert("✅ تم تصفير البوينتات بناءً على طلب أ. أيمن.");
+      alert("✅ تم تصفير البوينتات بناءً على طلب Ayman Nasr.");
     }
 
     function awardGamePoints(pts, label) {
@@ -1073,7 +1073,7 @@
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("appContainer").style.display = "block";
       document.getElementById("loggedUserLabel").textContent = "👤 " + USERS_INFO[currentUser].name;
-      document.getElementById("welcomeMsg").textContent = "أهلاً " + USERS_INFO[currentUser].name + " ❤️";
+      document.getElementById("welcomeMsg").textContent = "Welcome " + USERS_INFO[currentUser].name + " ❤️";
 
       if (currentUser === "ayman") {
         document.getElementById("adminPanel").style.display = "block";
@@ -1295,7 +1295,7 @@
       c.status = "approved";
       c.awarded = pts;
       state.points[c.user] += pts;
-      pushNotification(c.user, `وافق أ. أيمن على طلبك ومنحك +${pts} بوينت! 🎉`);
+      pushNotification(c.user, `وافق ${USERS_INFO["ayman"].name} على طلبك ومنحك +${pts} بوينت! 🎉`);
       saveState();
     }
 
@@ -1492,172 +1492,168 @@
     }
 
     // ==========================================
-    // 100 سؤال متنوع لصح أم خطأ — ممنوع التكرار تماماً حتى انتهاء الـ 100 سؤال
+    // 100 سؤال متنوع ومختلف تماماً لصح أم خطأ — بدون تكرار حتى انتهاء الـ 100 سؤال
     // ==========================================
-    const TF_LIST_100 = [
-      { id: 1, q: "الشمس كوكب وليست نجماً؟", ans: false },
-      { id: 2, q: "الماء يغلي عند 100 درجة مئوية في الظروف العادية؟", ans: true },
-      { id: 3, q: "القاهرة هي عاصمة مصر؟", ans: true },
-      { id: 4, q: "المحيط الهادئ أصغر من المحيط الهندي؟", ans: false },
-      { id: 5, q: "السنة الكبيسة تحتوي على 366 يوماً؟", ans: true },
-      { id: 6, q: "الخفاش هو الطائر الوحيد الذي يطير؟", ans: false },
-      { id: 7, q: "القلب يضخ الدم إلى جميع أجزاء الجسم؟", ans: true },
-      { id: 8, q: "عاصمة اليابان هي بكين؟", ans: false },
-      { id: 9, q: "نهر النيل هو أطول أنهار العالم غالباً؟", ans: true },
-      { id: 10, q: "الزهرة هي أقرب كوكب إلى الشمس؟", ans: false },
-      { id: 11, q: "الماس أصلب من الذهب الطبيعي؟", ans: true },
-      { id: 12, q: "عدد أيام الأسبوع سبعة أيام؟", ans: true },
-      { id: 13, q: "النعامة تستطيع الطيران لمسافات طويلة؟", ans: false },
-      { id: 14, q: "الرئة هي المسؤولة عن تبادل الأكسجين وثاني أكسيد الكربون؟", ans: true },
-      { id: 15, q: "عاصمة فرنسا هي مدريد؟", ans: false },
-      { id: 16, q: "الكيلومتر يساوي 1000 متر؟", ans: true },
-      { id: 17, q: "القمر يصدر ضوءاً ذاتياً مثل الشمس؟", ans: false },
-      { id: 18, q: "الزئبق معدن سائل في درجة الحرارة العادية؟", ans: true },
-      { id: 19, q: "أكبر قارة في العالم هي أفريقيا؟", ans: false },
-      { id: 20, q: "الدقيقة الواحدة تساوي 60 ثانية؟", ans: true },
-      { id: 21, q: "البطريق يعيش في المناطق الباردة والقطبية؟", ans: true },
-      { id: 22, q: "المثلث له أربعة أضلاع؟", ans: false },
-      { id: 23, q: "عاصمة إيطاليا هي روما؟", ans: true },
-      { id: 24, q: "الذرة أصغر من الخلية الحية في الحجم؟", ans: true },
-      { id: 25, q: "كوكب المشتري أصغر من كوكب الأرض؟", ans: false },
-      { id: 26, q: "الغرام يساوي 1000 ملليغرام؟", ans: true },
-      { id: 27, q: "البحر الأحمر يقع شمال البحر الأبيض المتوسط؟", ans: false },
-      { id: 28, q: "الصقر الشاهين يُعرف بسرعته العالية أثناء الانقضاض؟", ans: true },
-      { id: 29, q: "عاصمة المملكة المتحدة هي لندن؟", ans: true },
-      { id: 30, q: "عدد أصفار المليار هو 6 أصفار؟", ans: false },
-      { id: 31, q: "الحديد ينجذب إلى المغناطيس؟", ans: true },
-      { id: 32, q: "اللغة الرسمية في البرازيل هي الإسبانية؟", ans: false },
-      { id: 33, q: "الكبد هو أكبر غدة داخلية في جسم الإنسان؟", ans: true },
-      { id: 34, q: "الضوء ينتقل في الفراغ بسرعة أقل من الصوت؟", ans: false },
-      { id: 35, q: "عاصمة ألمانيا هي برلين؟", ans: true },
-      { id: 36, q: "مجموع زوايا المثلث يساوي 180 درجة؟", ans: true },
-      { id: 37, q: "الحوت الأزرق هو أكبر حيوان عاش على الأرض؟", ans: true },
-      { id: 38, q: "الذهب عنصر كيميائي رمزه Fe؟", ans: false },
-      { id: 39, q: "الماء يتجمد عند 0 درجة مئوية في الظروف العادية؟", ans: true },
-      { id: 40, q: "الجزائر هي أكبر دولة عربية من حيث المساحة؟", ans: true },
-      { id: 41, q: "عاصمة كندا هي تورونتو؟", ans: false },
-      { id: 42, q: "الشهر الهجري قد يكون 29 أو 30 يوماً؟", ans: true },
-      { id: 43, q: "الفهد أسرع من الأسد في الجري لمسافات قصيرة؟", ans: true },
-      { id: 44, q: "كوكب عطارد يمتلك حلقات جليدية مثل زحل؟", ans: false },
-      { id: 45, q: "الأكسجين يشكل النسبة الأكبر في الغلاف الجوي للأرض؟", ans: false },
-      { id: 46, q: "النيتروجين هو الغاز الأكثر وفرة في هواء الأرض؟", ans: true },
-      { id: 47, q: "عاصمة تركيا هي أنقرة؟", ans: true },
-      { id: 48, q: "الأخطبوط له ثلاثة قلوب؟", ans: true },
-      { id: 49, q: "الرقم 2 هو عدد أولي؟", ans: true },
-      { id: 50, q: "الرقم 1 يُعد عدداً أولياً؟", ans: false },
-      { id: 51, q: "عاصمة المغرب هي الرباط؟", ans: true },
-      { id: 52, q: "الجمل يستطيع تخزين الماء في سنامه كسائل نقي؟", ans: false },
-      { id: 53, q: "الريال هو العملة الرسمية للسعودية؟", ans: true },
-      { id: 54, q: "المتر يساوي 100 سنتيمتر؟", ans: true },
-      { id: 55, q: "أعمق نقطة في المحيطات تقع في خندق ماريانا؟", ans: true },
-      { id: 56, q: "عاصمة تونس هي صفاقس؟", ans: false },
-      { id: 57, q: "النباتات الخضراء تحتوي على مادة الكلوروفيل؟", ans: true },
-      { id: 58, q: "الزرافة أطول من الفيل الأفريقي؟", ans: true },
-      { id: 59, q: "الساعة الواحدة تساوي 3600 ثانية؟", ans: true },
-      { id: 60, q: "عاصمة إسبانيا هي برشلونة؟", ans: false },
-      { id: 61, q: "المدريد هي عاصمة إسبانيا؟", ans: true },
-      { id: 62, q: "الكواكب تدور حول الشمس بفعل الجاذبية؟", ans: true },
-      { id: 63, q: "الفضة موصل ضعيف للحرارة والكهرباء؟", ans: false },
-      { id: 64, q: "الفضة من أفضل المعادن توصيلاً للكهرباء؟", ans: true },
-      { id: 65, q: "الزلازل تُقاس غالباً بمقياس ريختر؟", ans: true },
-      { id: 66, q: "عاصمة الأردن هي عمان؟", ans: true },
-      { id: 67, q: "البطريق يستطيع الطيران في الهواء؟", ans: false },
-      { id: 68, q: "المغناطيس له قطبان: شمالي وجنوبي؟", ans: true },
-      { id: 69, q: "الأرض تدور حول محورها مرة كل 24 ساعة تقريباً؟", ans: true },
-      { id: 70, q: "كوكب الزهرة أبرد من كوكب أورانوس؟", ans: false },
-      { id: 71, q: "الزهرة هو الكوكب الأكثر سخونة في المجموعة الشمسية؟", ans: true },
-      { id: 72, q: "عاصمة اليونان هي أثينا؟", ans: true },
-      { id: 73, q: "النحاس معدن لونه أحمر مائل للبرتقالي؟", ans: true },
-      { id: 74, q: "عدد أضلاع الشكل الثماني هو 6؟", ans: false },
-      { id: 75, q: "الشكل الثماني المنتظم له 8 أضلاع؟", ans: true },
-      { id: 76, q: "الدب القطبي يعيش في القطب الجنوبي؟", ans: false },
-      { id: 77, q: "الدب القطبي يعيش في نصف الكرة الشمالي؟", ans: true },
-      { id: 78, q: "الصوت ينتقل في الماء أسرع من انتقاله في الهواء؟", ans: true },
-      { id: 79, q: "عاصمة روسيا هي موسكو؟", ans: true },
-      { id: 80, q: "الطن يساوي 100 كيلوغرام؟", ans: false },
-      { id: 81, q: "الطن المتري يساوي 1000 كيلوغرام؟", ans: true },
-      { id: 82, q: "الدم المؤكسج يكون غنياً بالأكسجين؟", ans: true },
-      { id: 83, q: "عاصمة البرتغال هي لشبونة؟", ans: true },
-      { id: 84, q: "أستراليا تُعد قارة ودولة في الوقت نفسه؟", ans: true },
-      { id: 85, q: "الكربون عنصر أساسي في المركبات العضوية؟", ans: true },
-      { id: 86, q: "المربع أضلاعه غير متساوية في الطول؟", ans: false },
-      { id: 87, q: "المربع جميع أضلاعه متساوية وزواياه قائمة؟", ans: true },
-      { id: 88, q: "عاصمة السويد هي ستوكهولم؟", ans: true },
-      { id: 89, q: "الترمومتر يُستخدم لقياس درجة الحرارة؟", ans: true },
-      { id: 90, q: "البارومتر يُستخدم لقياس سرعة الرياح فقط؟", ans: false },
-      { id: 91, q: "البارومتر يُستخدم لقياس الضغط الجوي؟", ans: true },
-      { id: 92, q: "الماء النقي يمتص جميع ألوان الطيف فيبدو أسود؟", ans: false },
-      { id: 93, q: "الجسم البشري يحتوي على ماء بنسبة كبيرة؟", ans: true },
-      { id: 94, q: "عاصمة النرويج هي أوسلو؟", ans: true },
-      { id: 95, q: "العدد 50 هو نصف العدد 100؟", ans: true },
-      { id: 96, q: "البومة تستطيع إدارة رأسها بزاوية واسعة جداً؟", ans: true },
-      { id: 97, q: "نهر الأمازون يقع في قارة أفريقيا؟", ans: false },
-      { id: 98, q: "نهر الأمازون يقع في قارة أمريكا الجنوبية؟", ans: true },
-      { id: 99, q: "التنفس الخلوي يساعد الكائنات الحية على إنتاج الطاقة؟", ans: true },
-      { id: 100, q: "عدد أيام شهر فبراير في السنة العادية هو 28 يوماً؟", ans: true }
+    const TF_RAW_QUESTIONS = [
+      ["الشمس نجم وليست كوكباً؟", true],
+      ["الماء يغلي عند 100 درجة مئوية في الظروف العادية؟", true],
+      ["القاهرة هي عاصمة مصر؟", true],
+      ["المحيط الهادئ أصغر من المحيط الهندي؟", false],
+      ["السنة الكبيسة تحتوي على 366 يوماً؟", true],
+      ["الخفاش هو الطائر الوحيد الذي يطير؟", false],
+      ["القلب يضخ الدم إلى جميع أجزاء الجسم؟", true],
+      ["عاصمة اليابان هي بكين؟", false],
+      ["نهر النيل هو أطول أنهار العالم غالباً؟", true],
+      ["الزهرة هي أقرب كوكب إلى الشمس؟", false],
+      ["الماس أصلب من الذهب الطبيعي؟", true],
+      ["عدد أيام الأسبوع سبعة أيام؟", true],
+      ["النعامة تستطيع الطيران لمسافات طويلة؟", false],
+      ["الرئة هي المسؤولة عن تبادل الأكسجين وثاني أكسيد الكربون؟", true],
+      ["عاصمة فرنسا هي مدريد؟", false],
+      ["الكيلومتر يساوي 1000 متر؟", true],
+      ["القمر يصدر ضوءاً ذاتياً مثل الشمس؟", false],
+      ["الزئبق معدن سائل في درجة الحرارة العادية؟", true],
+      ["أكبر قارة في العالم هي أفريقيا؟", false],
+      ["الدقيقة الواحدة تساوي 60 ثانية؟", true],
+      ["البطريق يعيش في المناطق الباردة والقطبية؟", true],
+      ["المثلث له أربعة أضلاع؟", false],
+      ["عاصمة إيطاليا هي روما؟", true],
+      ["الذرة أصغر من الخلية الحية في الحجم؟", true],
+      ["كوكب المشتري أصغر من كوكب الأرض؟", false],
+      ["الغرام يساوي 1000 ملليغرام؟", true],
+      ["البحر الأحمر يقع شمال البحر الأبيض المتوسط؟", false],
+      ["الصقر الشاهين يُعرف بسرعته العالية أثناء الانقضاض؟", true],
+      ["عاصمة المملكة المتحدة هي لندن؟", true],
+      ["عدد أصفار المليار هو 6 أصفار؟", false],
+      ["الحديد ينجذب إلى المغناطيس؟", true],
+      ["اللغة الرسمية في البرازيل هي الإسبانية؟", false],
+      ["الكبد هو أكبر غدة داخلية في جسم الإنسان؟", true],
+      ["الضوء ينتقل في الفراغ بسرعة أقل من الصوت؟", false],
+      ["عاصمة ألمانيا هي برلين؟", true],
+      ["مجموع زوايا المثلث يساوي 180 درجة؟", true],
+      ["الحوت الأزرق هو أكبر حيوان عاش على الأرض؟", true],
+      ["الذهب عنصر كيميائي رمزه Fe؟", false],
+      ["الماء يتجمد عند 0 درجة مئوية في الظروف العادية؟", true],
+      ["الجزائر هي أكبر دولة عربية من حيث المساحة؟", true],
+      ["عاصمة كندا هي تورونتو؟", false],
+      ["الشهر الهجري قد يكون 29 أو 30 يوماً؟", true],
+      ["الفهد أسرع من الأسد في الجري لمسافات قصيرة؟", true],
+      ["كوكب عطارد يمتلك حلقات جليدية مثل زحل؟", false],
+      ["الأكسجين يشكل النسبة الأكبر في الغلاف الجوي للأرض؟", false],
+      ["النيتروجين هو الغاز الأكثر وفرة في هواء الأرض؟", true],
+      ["عاصمة تركيا هي أنقرة؟", true],
+      ["الأخطبوط له ثلاثة قلوب؟", true],
+      ["الرقم 2 هو عدد أولي؟", true],
+      ["الرقم 1 يُعد عدداً أولياً؟", false],
+      ["عاصمة المغرب هي الرباط؟", true],
+      ["الجمل يستطيع تخزين الماء في سنامه كسائل نقي؟", false],
+      ["الريال هو العملة الرسمية للسعودية؟", true],
+      ["المتر يساوي 100 سنتيمتر؟", true],
+      ["أعمق نقطة في المحيطات تقع في خندق ماريانا؟", true],
+      ["عاصمة تونس هي صفاقس؟", false],
+      ["النباتات الخضراء تحتوي على مادة الكلوروفيل؟", true],
+      ["الزرافة أطول من الفيل الأفريقي؟", true],
+      ["الساعة الواحدة تساوي 3600 ثانية؟", true],
+      ["مدريد هي عاصمة إسبانيا؟", true],
+      ["الكواكب تدور حول الشمس بفعل الجاذبية؟", true],
+      ["الفضة موصل ضعيف للحرارة والكهرباء؟", false],
+      ["الفضة من أفضل المعادن توصيلاً للكهرباء؟", true],
+      ["الزلازل تُقاس غالباً بمقياس ريختر؟", true],
+      ["عاصمة الأردن هي عمان؟", true],
+      ["البطريق يستطيع الطيران في الهواء؟", false],
+      ["المغناطيس له قطبان: شمالي وجنوبي؟", true],
+      ["الأرض تدور حول محورها مرة كل 24 ساعة تقريباً؟", true],
+      ["كوكب الزهرة أبرد من كوكب أورانوس؟", false],
+      ["الزهرة هو الكوكب الأكثر سخونة في المجموعة الشمسية؟", true],
+      ["عاصمة اليونان هي أثينا؟", true],
+      ["النحاس معدن لونه أحمر مائل للبرتقالي؟", true],
+      ["عدد أضلاع الشكل الثماني هو 6؟", false],
+      ["الشكل الثماني المنتظم له 8 أضلاع؟", true],
+      ["الدب القطبي يعيش في القطب الجنوبي؟", false],
+      ["الدب القطبي يعيش في نصف الكرة الشمالي؟", true],
+      ["الصوت ينتقل في الماء أسرع من انتقاله في الهواء؟", true],
+      ["عاصمة روسيا هي موسكو؟", true],
+      ["الطن يساوي 100 كيلوغرام؟", false],
+      ["الطن المتري يساوي 1000 كيلوغرام؟", true],
+      ["الدم المؤكسج يكون غنياً بالأكسجين؟", true],
+      ["عاصمة البرتغال هي لشبونة؟", true],
+      ["أستراليا تُعد قارة ودولة في الوقت نفسه؟", true],
+      ["الكربون عنصر أساسي في المركبات العضوية؟", true],
+      ["المربع أضلاعه غير متساوية في الطول؟", false],
+      ["المربع جميع أضلاعه متساوية وزواياه قائمة؟", true],
+      ["عاصمة السويد هي ستوكهولم؟", true],
+      ["الترمومتر يُستخدم لقياس درجة الحرارة؟", true],
+      ["البارومتر يُستخدم لقياس سرعة الرياح فقط؟", false],
+      ["البارومتر يُستخدم لقياس الضغط الجوي؟", true],
+      ["الماء النقي يمتص جميع ألوان الطيف فيبدو أسود؟", false],
+      ["الجسم البشري يحتوي على ماء بنسبة كبيرة؟", true],
+      ["عاصمة النرويج هي أوسلو؟", true],
+      ["العدد 50 هو نصف العدد 100؟", true],
+      ["البومة تستطيع إدارة رأسها بزاوية واسعة جداً؟", true],
+      ["نهر الأمازون يقع في قارة أفريقيا؟", false],
+      ["نهر الأمازون يقع في قارة أمريكا الجنوبية؟", true],
+      ["التنفس الخلوي يساعد الكائنات الحية على إنتاج الطاقة؟", true],
+      ["عدد أيام شهر فبراير في السنة العادية هو 28 يوماً؟", true],
+      ["البحر الميت يقع في قارة أوروبا؟", false]
     ];
 
-    let tfRemainingQueue = [];
-    let tfAskedIds = new Set();
+    const TF_LIST_100 = TF_RAW_QUESTIONS.slice(0, 100).map(([q, ans], idx) => ({
+      id: idx + 1,
+      q,
+      ans
+    }));
+
+    let shuffledTFList = [];
+    let tfCursor = 0;
     let currentTFQuestion = null;
 
     function resetTFHundredDeck() {
-      tfAskedIds = new Set();
-      tfRemainingQueue = TF_LIST_100.map((item) => ({ ...item }));
-      for (let i = tfRemainingQueue.length - 1; i > 0; i--) {
+      shuffledTFList = TF_LIST_100.map((x) => ({ ...x }));
+      for (let i = shuffledTFList.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [tfRemainingQueue[i], tfRemainingQueue[j]] = [tfRemainingQueue[j], tfRemainingQueue[i]];
+        [shuffledTFList[i], shuffledTFList[j]] = [shuffledTFList[j], shuffledTFList[i]];
       }
+      tfCursor = 0;
       const msgEl = document.getElementById("tfMsg");
       if (msgEl) {
         msgEl.style.color = "#1d4ed8";
-        msgEl.textContent = "🔄 بدأت دورة جديدة من 100 سؤال مختلف — لن يتكرر أي سؤال!";
+        msgEl.textContent = "🔄 بدأت دورة جديدة من 100 سؤال مختلف تماماً — لا يوجد أي تكرار!";
       }
       nextTFGame();
     }
 
     function nextTFGame() {
-      if (tfRemainingQueue.length === 0 && tfAskedIds.size === 0) {
+      if (!Array.isArray(shuffledTFList) || shuffledTFList.length !== 100) {
         resetTFHundredDeck();
         return;
       }
-
-      if (tfRemainingQueue.length === 0) {
+      if (tfCursor >= shuffledTFList.length) {
         const pillEl = document.getElementById("tfCounterPill");
         const qEl = document.getElementById("tfQuestionText");
         const msgEl = document.getElementById("tfMsg");
-        if (pillEl) pillEl.textContent = "اكتملت جميع الـ 100 سؤال بدون تكرار! 🎉";
-        if (qEl) qEl.textContent = "أنهيت جميع الـ 100 سؤال! اضغط «دورة 100 جديدة» لبدء جولة جديدة.";
+        if (pillEl) pillEl.textContent = "أنهيت جميع الـ 100 سؤال بدون تكرار! 🎉";
+        if (qEl) qEl.textContent = "تم عرض جميع الـ 100 سؤال مرة واحدة! اضغط «دورة 100 جديدة» للبدء من جديد.";
         if (msgEl) {
           msgEl.style.color = "#16a34a";
-          msgEl.textContent = "🏆 أحسنت! أجبت على كل الـ 100 سؤال مرة واحدة فقط دون أي تكرار.";
+          msgEl.textContent = "🏆 أحسنت! 100 سؤال مختلف اكتملوا بالكامل.";
         }
         currentTFQuestion = null;
         return;
       }
 
-      let picked = tfRemainingQueue.pop();
-      while (picked && tfAskedIds.has(picked.id) && tfRemainingQueue.length > 0) {
-        picked = tfRemainingQueue.pop();
-      }
-      if (!picked || tfAskedIds.has(picked.id)) {
-        resetTFHundredDeck();
-        return;
-      }
+      const item = shuffledTFList[tfCursor];
+      tfCursor++;
+      currentTFQuestion = item;
+      tfAns = item.ans;
 
-      tfAskedIds.add(picked.id);
-      currentTFQuestion = picked;
-      tfAns = picked.ans;
-
-      const answeredNum = tfAskedIds.size;
-      const leftNum = tfRemainingQueue.length;
+      const leftCount = shuffledTFList.length - tfCursor;
       const pillEl = document.getElementById("tfCounterPill");
       const qEl = document.getElementById("tfQuestionText");
       if (pillEl) {
-        pillEl.textContent = `سؤال ${answeredNum} من 100 • متبقي ${leftNum} سؤالاً لا يتكررون`;
+        pillEl.textContent = `سؤال ${tfCursor} من 100 • متبقي ${leftCount} سؤالاً لا يتكررون`;
       }
       if (qEl) {
-        qEl.textContent = picked.q;
+        qEl.textContent = item.q;
       }
     }
 
@@ -1668,18 +1664,17 @@
       }
       const msgEl = document.getElementById("tfMsg");
       const expected = currentTFQuestion.ans;
-      const answeredText = currentTFQuestion.q;
 
       if (choice === expected) {
         if (msgEl) {
           msgEl.style.color = "#16a34a";
-          msgEl.textContent = `✅ إجابة صحيحة! +10 بوينت («${answeredText}»)`;
+          msgEl.textContent = "✅ إجابة صحيحة! +10 بوينت — جاري عرض السؤال التالي...";
         }
         awardGamePoints(10, "صح أم خطأ");
       } else {
         if (msgEl) {
           msgEl.style.color = "#dc2626";
-          msgEl.textContent = `❌ إجابة غير صحيحة (الصحيح: ${expected ? "صح" : "خطأ"})`;
+          msgEl.textContent = `❌ إجابة غير صحيحة (الصحيح: ${expected ? "صح" : "خطأ"}) — جاري عرض السؤال التالي...`;
         }
       }
       nextTFGame();
