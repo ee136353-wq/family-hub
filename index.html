@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#17365d">
+  <meta name="theme-color" content="#0f294a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="العائلة السعيدة">
@@ -16,55 +16,57 @@
   <title>العائلة السعيدة | Family Hub</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #f0f4f8; color: #1e293b; min-height: 100vh; padding-bottom: 84px; }
+    body { background: linear-gradient(180deg, #e8eff7 0%, #f4f7fb 100%); color: #0f172a; min-height: 100vh; padding-bottom: 88px; }
 
-    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #17365d, #2563eb); padding: 20px; position: fixed; inset: 0; z-index: 5000; }
-    .login-card { background: white; width: 100%; max-width: 400px; padding: 34px 26px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.25); text-align: center; }
-    .login-card h1 { color: #17365d; font-size: 26px; margin-bottom: 6px; }
+    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #0f294a, #1d4ed8, #2563eb); padding: 20px; position: fixed; inset: 0; z-index: 5000; }
+    .login-card { background: #ffffff; width: 100%; max-width: 410px; padding: 34px 26px; border-radius: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.28); text-align: center; }
+    .login-card h1 { color: #0f294a; font-size: 27px; margin-bottom: 6px; }
     .login-card p { color: #64748b; font-size: 14px; margin-bottom: 22px; }
     .input-group { text-align: right; margin-bottom: 15px; }
     .input-group label { display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 6px; }
     .input-group input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 15px; }
     .remember-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin-bottom: 14px; font-weight: bold; }
-    .login-btn { width: 100%; background: #2563eb; color: white; border: none; padding: 13px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .login-btn { width: 100%; background: linear-gradient(135deg, #1d4ed8, #2563eb); color: white; border: none; padding: 13px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
     .login-error { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 12px; display: none; }
 
     #appContainer { display: none; }
-    header { background: linear-gradient(135deg, #17365d, #2563eb); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 900; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    header { background: linear-gradient(135deg, #0f294a, #1e40af, #2563eb); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 900; box-shadow: 0 6px 18px rgba(15,41,74,0.22); }
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    header h1 { font-size: 18px; margin-bottom: 2px; }
-    .sync-status { font-size: 11px; background: rgba(255,255,255,0.18); padding: 2px 9px; border-radius: 20px; display: inline-block; }
+    header h1 { font-size: 19px; margin-bottom: 3px; }
+    .sync-status { font-size: 11px; background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 20px; display: inline-block; font-weight: bold; }
     .user-badge-bar { display: flex; align-items: center; gap: 6px; position: relative; flex-wrap: wrap; }
-    .notif-bell-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 7px 10px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 13px; position: relative; }
-    .notif-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 999px; display: none; border: 2px solid #17365d; }
-    .logout-btn { background: #dc2626; color: white; border: none; padding: 7px 10px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 12px; }
+    .notif-bell-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 7px 11px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 13px; position: relative; }
+    .notif-bell-btn:active { transform: scale(0.97); }
+    .notif-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 999px; display: none; border: 2px solid #0f294a; }
+    .logout-btn { background: #dc2626; color: white; border: none; padding: 7px 11px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 12px; }
 
-    .notif-dropdown { display: none; position: absolute; top: 44px; left: 0; width: 320px; max-width: 90vw; background: white; color: #1e293b; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); z-index: 999; border: 1px solid #cbd5e1; overflow: hidden; }
-    .notif-dropdown-header { background: #f8fafc; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; color: #17365d; }
+    .notif-dropdown { display: none; position: absolute; top: 46px; left: 0; width: 325px; max-width: 92vw; background: white; color: #1e293b; border-radius: 16px; box-shadow: 0 14px 32px rgba(0,0,0,0.28); z-index: 999; border: 1px solid #cbd5e1; overflow: hidden; }
+    .notif-dropdown-header { background: #f8fafc; padding: 11px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; color: #0f294a; }
     .notif-dropdown-list { max-height: 290px; overflow-y: auto; }
     .notif-item { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 13px; line-height: 1.5; }
     .notif-item.unread { background: #eff6ff; border-right: 4px solid #2563eb; }
     .notif-item-time { display: block; font-size: 11px; color: #64748b; margin-top: 3px; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items: center; z-index: 1200; box-shadow: 0 -4px 16px rgba(0,0,0,0.08); padding-bottom: env(safe-area-inset-bottom); }
-    .b-nav-item { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748b; font-size: 11px; font-weight: bold; cursor: pointer; height: 100%; position: relative; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: #ffffff; border-top: 1px solid #dbe4ef; display: flex; justify-content: space-around; align-items: center; z-index: 1200; box-shadow: 0 -6px 20px rgba(15,41,74,0.1); padding-bottom: env(safe-area-inset-bottom); }
+    .b-nav-item { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748b; font-size: 11px; font-weight: bold; cursor: pointer; height: 100%; position: relative; transition: 0.2s; }
     .b-nav-item .b-icon { font-size: 20px; line-height: 1; }
-    .b-nav-item.active { color: #2563eb; }
-    .b-nav-item.active::before { content: ""; position: absolute; top: 0; width: 36px; height: 3px; background: #2563eb; border-radius: 0 0 4px 4px; }
+    .b-nav-item.active { color: #1d4ed8; transform: translateY(-1px); }
+    .b-nav-item.active::before { content: ""; position: absolute; top: 0; width: 40px; height: 3.5px; background: #1d4ed8; border-radius: 0 0 6px 6px; }
     .b-nav-badge { position: absolute; top: 6px; right: 24%; background: #ef4444; color: white; font-size: 10px; padding: 1px 5px; border-radius: 999px; display: none; }
 
     .more-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
-    .more-tile { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: right; }
-    .more-tile-icon { font-size: 22px; width: 42px; height: 42px; background: #eff6ff; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .more-tile-title { font-weight: bold; font-size: 14px; color: #17365d; display: block; }
+    .more-tile { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; box-shadow: 0 4px 12px rgba(15,41,74,0.05); text-align: right; transition: 0.18s; }
+    .more-tile:hover { border-color: #93c5fd; transform: translateY(-2px); }
+    .more-tile-icon { font-size: 22px; width: 44px; height: 44px; background: #eff6ff; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .more-tile-title { font-weight: bold; font-size: 14px; color: #0f294a; display: block; }
     .more-tile-sub { font-size: 11px; color: #64748b; }
 
     .wa-banner-container { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 3000; width: 94%; max-width: 430px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
-    .wa-msg-banner { pointer-events: auto; background: #ffffff; color: #0f172a; border-radius: 16px; padding: 13px 16px; box-shadow: 0 12px 35px rgba(0,0,0,0.28); border-right: 6px solid #25d366; display: flex; align-items: center; gap: 12px; animation: dropDownBanner 0.35s ease; cursor: pointer; }
+    .wa-msg-banner { pointer-events: auto; background: #ffffff; color: #0f172a; border-radius: 16px; padding: 13px 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.3); border-right: 6px solid #16a34a; display: flex; align-items: center; gap: 12px; animation: dropDownBanner 0.35s ease; cursor: pointer; }
     .wa-msg-banner.urgent-banner { border-right-color: #ef4444; background: #fef2f2; }
     .wa-avatar { width: 42px; height: 42px; border-radius: 50%; background: #dcfce7; color: #15803d; display: flex; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; flex-shrink: 0; }
     .wa-banner-body { flex: 1; text-align: right; }
-    .wa-sender-name { font-weight: bold; font-size: 14px; color: #17365d; }
+    .wa-sender-name { font-weight: bold; font-size: 14px; color: #0f294a; }
     .wa-msg-text { font-size: 13px; color: #1e293b; line-height: 1.4; }
     @keyframes dropDownBanner { from { transform: translateY(-120%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
@@ -73,22 +75,23 @@
     .tab-section.active { display: block; }
 
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .card { background: white; padding: 15px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-right: 5px solid #2563eb; }
+    .card { background: white; padding: 16px; border-radius: 16px; box-shadow: 0 6px 16px rgba(15,41,74,0.06); border-right: 5px solid #2563eb; }
     .card.points { border-right-color: #16a34a; }
     .card.money { border-right-color: #f59e0b; background: linear-gradient(135deg, #ffffff, #fffbeb); }
     .card h2 { font-size: 25px; margin: 6px 0 3px; color: #0f172a; }
     .card p { font-size: 12px; color: #64748b; }
 
-    .box { background: white; padding: 16px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 18px; }
-    .box h3 { margin-bottom: 12px; color: #17365d; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; font-size: 16px; }
-    .admin-panel { background: #eff6ff; border: 2px dashed #3b82f6; }
+    .box { background: white; padding: 18px; border-radius: 16px; box-shadow: 0 6px 16px rgba(15,41,74,0.06); margin-bottom: 18px; border: 1px solid #edf2f7; }
+    .box h3 { margin-bottom: 12px; color: #0f294a; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; font-size: 16px; }
+    .admin-panel { background: linear-gradient(135deg, #eff6ff, #f8fafc); border: 2px dashed #3b82f6; }
 
-    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea { padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
+    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea { padding: 10px 12px; border-radius: 11px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
     select { font-weight: bold; background: white; color: #0f172a; }
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .form-row input[type="text"], .form-row input[type="number"] { flex: 2; min-width: 140px; }
 
-    button.btn { background: #16a34a; color: white; border: none; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 13px; }
+    button.btn { background: #16a34a; color: white; border: none; padding: 10px 14px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 13px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+    button.btn:active { transform: scale(0.98); }
     button.btn-blue { background: #2563eb; }
     button.btn-red { background: #dc2626; }
     button.btn-gray { background: #64748b; }
@@ -96,7 +99,7 @@
     button.btn-purple { background: #7c3aed; }
     button:disabled { background: #94a3b8; cursor: default; }
 
-    .wallet-hero { background: linear-gradient(135deg, #065f46, #16a34a); color: white; border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25); }
+    .wallet-hero { background: linear-gradient(135deg, #065f46, #16a34a); color: white; border-radius: 18px; padding: 18px; margin-bottom: 18px; box-shadow: 0 10px 24px rgba(22, 163, 74, 0.25); }
     .wallet-hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .wallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(0,0,0,0.18); padding: 12px; border-radius: 12px; text-align: center; }
     .wallet-stat-val { font-size: 19px; font-weight: bold; display: block; margin-top: 3px; }
@@ -104,19 +107,30 @@
     .progress-bar-wrap { background: rgba(255,255,255,0.25); height: 10px; border-radius: 999px; overflow: hidden; margin-top: 12px; }
     .progress-bar-fill { background: #fde047; height: 100%; transition: width 0.4s ease; }
 
-    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
-    .task-item.done { background: #f0fdf4; border-color: #bbf7d0; }
-    .task-item.pending-review { background: #fffbeb; border-color: #fde68a; }
-    .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-right: 6px; }
-    .member-tag { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-left: 6px; }
+    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; background: #ffffff; }
+    .task-item.in-progress { background: #eff6ff; border-color: #93c5fd; border-right: 5px solid #2563eb; }
+    .task-item.done { background: #f0fdf4; border-color: #86efac; border-right: 5px solid #16a34a; }
+    .task-item.pending-review { background: #fffbeb; border-color: #fcd34d; border-right: 5px solid #d97706; }
+    .task-item.expired { background: #fef2f2; border-color: #fecaca; border-right: 5px solid #dc2626; opacity: 0.85; }
+
+    .evidence-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12px; color: #334155; }
+    .evidence-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; margin-top: 6px; }
+
+    .status-pill-progress { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .status-pill-review { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .status-pill-done { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .status-pill-expired { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+
+    .badge { background: #e0e7ff; color: #1e3a8a; padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: bold; margin-right: 6px; }
+    .member-tag { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: bold; margin-left: 6px; }
 
     .rewards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .reward-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .reward-cost { background: #fef3c7; color: #b45309; font-weight: bold; padding: 4px 12px; border-radius: 20px; display: inline-block; font-size: 13px; margin: 0 auto; }
 
-    .call-bar { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .chat-box { background: #efeae2; border: 1px solid #cbd5e1; border-radius: 14px; height: 330px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .chat-msg { max-width: 82%; padding: 9px 13px; border-radius: 12px; font-size: 14px; line-height: 1.5; background: white; border: 1px solid #e2e8f0; align-self: flex-start; }
+    .call-bar { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border: 1px solid #bfdbfe; padding: 11px 13px; border-radius: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .chat-box { background: #efeae2; border: 1px solid #cbd5e1; border-radius: 16px; height: 340px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .chat-msg { max-width: 82%; padding: 9px 13px; border-radius: 13px; font-size: 14px; line-height: 1.5; background: white; border: 1px solid #e2e8f0; align-self: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
     .chat-msg.mine { background: #dcf8c6; border-color: #bbf7d0; align-self: flex-end; }
     .chat-msg.urgent-call { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; align-self: center; max-width: 95%; text-align: center; font-weight: bold; }
     .chat-msg.call-invite { background: #eff6ff; border: 2px solid #2563eb; color: #1e3a8a; align-self: center; max-width: 95%; text-align: center; }
@@ -128,8 +142,8 @@
     .worship-card.completed { background: #f0fdf4; border-color: #86efac; }
 
     .leaderboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-    .leader-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 12px; text-align: center; }
-    .leader-card strong { display: block; font-size: 15px; margin-bottom: 4px; color: #17365d; }
+    .leader-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 14px; text-align: center; }
+    .leader-card strong { display: block; font-size: 15px; margin-bottom: 4px; color: #0f294a; }
     .leader-card span { color: #16a34a; font-weight: bold; font-size: 16px; }
 
     .budget-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
@@ -137,10 +151,10 @@
 
     .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 15px; }
     .game-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
-    .game-card h4 { color: #17365d; margin-bottom: 6px; font-size: 15px; }
+    .game-card h4 { color: #0f294a; margin-bottom: 6px; font-size: 15px; }
     .level-pill { display: inline-block; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 12px; margin-bottom: 8px; }
     .xo-board { display: grid; grid-template-columns: repeat(3, 72px); gap: 7px; justify-content: center; margin: 10px auto; }
-    .xo-cell { width: 72px; height: 72px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; font-size: 26px; font-weight: bold; color: #17365d; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .xo-cell { width: 72px; height: 72px; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; font-size: 26px; font-weight: bold; color: #0f294a; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .simon-grid { display: grid; grid-template-columns: repeat(2, 82px); gap: 9px; justify-content: center; margin: 10px auto; }
     .simon-pad { width: 82px; height: 82px; border-radius: 14px; border: 2px solid rgba(0,0,0,0.15); cursor: pointer; opacity: 0.72; transition: 0.15s; }
     .simon-pad.flash { opacity: 1; transform: scale(1.06); box-shadow: 0 0 18px rgba(0,0,0,0.3); }
@@ -151,14 +165,15 @@
 
     .street-diff-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 10px 0; }
     .street-scene-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 8px; }
-    .street-scene-label { font-size: 12px; font-weight: bold; color: #17365d; margin-bottom: 6px; }
+    .street-scene-label { font-size: 12px; font-weight: bold; color: #0f294a; margin-bottom: 6px; }
     .quiz-opt-btn { display: block; width: 100%; text-align: right; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; padding: 8px 12px; border-radius: 10px; margin-bottom: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
     .quiz-opt-btn:hover { background: #eff6ff; border-color: #2563eb; }
 
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 4000; padding: 15px; }
     .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
-    .call-modal-box { background: white; width: 100%; max-width: 780px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-    .call-modal-header { background: #17365d; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-card { background: #ffffff; color: #0f172a; width: 100%; max-width: 440px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: right; }
+    .call-modal-box { background: white; width: 100%; max-width: 780px; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .call-modal-header { background: #0f294a; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
 
     .sync-box-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 12px; }
   </style>
@@ -199,8 +214,8 @@
       <div class="header-top">
         <div>
           <h1>🏠 العائلة السعيدة</h1>
-          <span id="welcomeMsg" style="font-size:12px; opacity:0.9;">Welcome ❤️</span>
-          <span id="syncIndicator" class="sync-status">🟢 مراجع ومحدث • جميع الألعاب = 1 نقطة</span>
+          <span id="welcomeMsg" style="font-size:12px; opacity:0.92;">Welcome ❤️</span>
+          <span id="syncIndicator" class="sync-status">⚡ 5000 نقطة = 100 ج.م • تجديد يومي 12:00 ص</span>
         </div>
         <div class="user-badge-bar">
           <button class="notif-bell-btn" onclick="requestNativeNotifications(false)" title="تفعيل إشعارات الموبايل">📲 إشعارات</button>
@@ -226,10 +241,10 @@
       <!-- 1. قسم المهام -->
       <div id="tasksTab" class="tab-section active">
         <div class="box admin-panel" id="adminPanel" style="display: none;">
-          <h3>👑 لوحة تحكم Ayman Nasr (إضافة مهمة + مزامنة المهام + تصفير البوينتات)</h3>
+          <h3>👑 لوحة تحكم Ayman Nasr (إرسال مهمة يومية + مراجعة الأدلة والاعتماد)</h3>
           <div class="form-row">
             <select id="taskCategoryType">
-              <option value="task">✅ مهمة عادية</option>
+              <option value="task">✅ مهمة يومية</option>
               <option value="exam">📝 امتحان / ورقة عمل</option>
             </select>
             <input type="text" id="newTaskTitle" placeholder="اكتب اسم المهمة أو الامتحان...">
@@ -249,10 +264,10 @@
             </select>
             <button class="btn btn-blue" onclick="addNewTask()">إرسال +</button>
           </div>
-          <div id="taskSendFeedback" style="font-size:12px; font-weight:bold; color:#15803d; margin-bottom:8px;"></div>
+          <div id="taskSendFeedback" style="font-size:12px; font-weight:bold; color:#1d4ed8; margin-bottom:8px;"></div>
           <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <span style="font-size:12px; color:#1e3a8a; font-weight:bold;">
-              🔒 البوينتات تبقى محفوظة عند كل تعديل ولا تُمسح أبداً إلا إذا ضغط Ayman Nasr على التصفير:
+              🕛 تتجدد المهام تلقائياً كل 24 ساعة عند الساعة 12:00 منتصف الليل، والبوينتات محفوظة دائماً:
             </span>
             <button class="btn btn-red" type="button" onclick="resetPointsByDadOnly()">
               🔄 تصفير البوينتات (Ayman Nasr فقط)
@@ -264,7 +279,7 @@
           <div class="card points">
             <span>رصيد البونطات الحالي 🏆</span>
             <h2 id="pointsDisplay">0</h2>
-            <p>يتحول كل 1000 بوينت لـ 100 ج.م</p>
+            <p>يتحول كل 5000 بوينت لـ 100 ج.م</p>
           </div>
           <div class="card money">
             <span>الرصيد المالي المتبقي 💵</span>
@@ -275,10 +290,13 @@
 
         <div class="box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-            <h3 style="border:none; margin:0; padding:0;" id="tasksHeader">✅ المهام المطلوبة</h3>
+            <div>
+              <h3 style="border:none; margin:0; padding:0;" id="tasksHeader">✅ المهام المطلوبة اليوم</h3>
+              <span id="dailyCycleInfo" style="font-size:11px; color:#64748b; font-weight:bold;"></span>
+            </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-blue" style="padding:5px 10px; font-size:12px;" onclick="refreshTasksNow()">تحديث المهام 🔄</button>
-              <button class="btn btn-gray" id="clearApprovedTasksBtn" style="display:none; padding:5px 10px; font-size:12px;" onclick="clearApprovedTasks()">مسح المعتمدة 🧹</button>
+              <button class="btn btn-amber" id="dadResetDayBtn" style="display:none; padding:5px 10px; font-size:12px;" onclick="forceDailyMidnightReset(true)">تجديد يومي فوري 🕛</button>
             </div>
           </div>
           <div id="tasksList"></div>
@@ -311,9 +329,9 @@
           <div class="wallet-hero-top">
             <div>
               <h3 style="font-size:18px; margin-bottom:2px;">💳 محفظة المكافآت المالية</h3>
-              <span style="font-size:12px; opacity:0.9;">التحويل التلقائي: كل <strong>1000 بوينت = 100 جنيه</strong></span>
+              <span style="font-size:12px; opacity:0.9;">التحويل التلقائي: كل <strong>5000 بوينت = 100 جنيه</strong></span>
             </div>
-            <span style="background:rgba(255,255,255,0.2); padding:5px 12px; border-radius:20px; font-size:13px; font-weight:bold;" id="walletNextConversionText">باقي 1000 بوينت للتحويل القادم</span>
+            <span style="background:rgba(255,255,255,0.2); padding:5px 12px; border-radius:20px; font-size:13px; font-weight:bold;" id="walletNextConversionText">باقي 5000 بوينت للتحويل القادم</span>
           </div>
 
           <div class="wallet-grid">
@@ -371,7 +389,7 @@
 
           <div class="call-bar">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span style="font-weight:bold; color:#17365d; font-size:13px;">📞 اتصل بـ:</span>
+              <span style="font-weight:bold; color:#0f294a; font-size:13px;">📞 اتصل بـ:</span>
               <select id="callTargetSelect" style="padding:7px 10px; font-size:13px;"></select>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -507,7 +525,7 @@
             <div class="game-card" style="grid-column: 1 / -1;">
               <h4>🧠 1. بنك الأسئلة والمعلومات العائلية الضخم (60 سؤالاً متجدداً)</h4>
               <span class="level-pill" id="quizBankMetaPill">جولة 1 • بنك 60 سؤالاً • المستوى 1 (+1 نقطة)</span>
-              <p id="quizBankQuestionText" style="font-size:16px; font-weight:bold; color:#17365d; background:#f0f9ff; padding:12px; border-radius:12px; margin:8px 0;"></p>
+              <p id="quizBankQuestionText" style="font-size:16px; font-weight:bold; color:#0f294a; background:#f0f9ff; padding:12px; border-radius:12px; margin:8px 0;"></p>
               <div id="quizBankOptionsBox" style="max-width:520px; margin:0 auto;"></div>
               <div style="margin-top:8px;">
                 <button class="btn btn-gray" style="padding:6px 12px; font-size:12px;" onclick="renderQuizBankQuestion()">سؤال آخر 🔄</button>
@@ -559,7 +577,7 @@
                 <option value="3">المستوى 3: عمليات مركبة (+1 نقطة)</option>
                 <option value="4">المستوى 4: تحدي المحترفين (+1 نقطة)</option>
               </select>
-              <div id="mathQuestionBox" style="font-size:21px; font-weight:bold; color:#17365d; background:#eff6ff; padding:12px; border-radius:12px; margin:6px 0; direction:ltr;">12 + 8 = ?</div>
+              <div id="mathQuestionBox" style="font-size:21px; font-weight:bold; color:#0f294a; background:#eff6ff; padding:12px; border-radius:12px; margin:6px 0; direction:ltr;">12 + 8 = ?</div>
               <div class="form-row" style="justify-content:center;">
                 <input type="number" id="mathAnswerInput" placeholder="الإجابة" style="max-width:110px; text-align:center;">
                 <button class="btn" onclick="checkMathGame()">تأكيد ✓</button>
@@ -603,12 +621,12 @@
                 <button class="btn btn-blue" style="font-size:18px;" onclick="playRPSGame('✋')">✋</button>
                 <button class="btn btn-blue" style="font-size:18px;" onclick="playRPSGame('✌️')">✌️</button>
               </div>
-              <p id="rpsGameMsg" style="font-size:12px; font-weight:bold; color:#17365d;">اختر حركتك للفوز!</p>
+              <p id="rpsGameMsg" style="font-size:12px; font-weight:bold; color:#0f294a;">اختر حركتك للفوز!</p>
             </div>
 
             <div class="game-card">
               <h4>🧩 8. فوازير العائلة المتنوعة (+1 نقطة)</h4>
-              <p id="riddleQuestionText" style="font-size:13px; font-weight:bold; color:#17365d; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
+              <p id="riddleQuestionText" style="font-size:13px; font-weight:bold; color:#0f294a; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="riddleAnswerInput" placeholder="إجابتك..." style="max-width:130px;">
                 <button class="btn btn-purple" onclick="checkRiddleAnswer()">تحقق ✓</button>
@@ -629,7 +647,7 @@
 
             <div class="game-card">
               <h4>🔢 10. أكمل متتالية الأرقام (+1 نقطة)</h4>
-              <div id="seqBox" style="font-size:18px; font-weight:bold; color:#17365d; background:#f1f5f9; padding:10px; border-radius:10px; margin:8px 0; direction:ltr;"></div>
+              <div id="seqBox" style="font-size:18px; font-weight:bold; color:#0f294a; background:#f1f5f9; padding:10px; border-radius:10px; margin:8px 0; direction:ltr;"></div>
               <div class="form-row" style="justify-content:center;">
                 <input type="number" id="seqInput" placeholder="الرقم التالي" style="max-width:110px; text-align:center;">
                 <button class="btn btn-blue" onclick="checkSeqGame()">تأكيد ✓</button>
@@ -647,7 +665,7 @@
             <div class="game-card">
               <h4>⚖️ 12. صح أم خطأ؟ (+1 نقطة • 100 سؤال مختلف بلا تكرار)</h4>
               <span class="level-pill" id="tfCounterPill">سؤال 1 من 100 • متبقي 99 سؤالاً لا يتكررون</span>
-              <p id="tfQuestionText" style="font-size:13px; font-weight:bold; color:#17365d; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
+              <p id="tfQuestionText" style="font-size:13px; font-weight:bold; color:#0f294a; background:#f8fafc; padding:10px; border-radius:10px; margin:8px 0;"></p>
               <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
                 <button class="btn" onclick="answerTF(true)">صح ✓</button>
                 <button class="btn btn-red" onclick="answerTF(false)">خطأ ✕</button>
@@ -665,7 +683,7 @@
 
             <div class="game-card">
               <h4>🌍 14. عواصم وبلدان (+1 نقطة)</h4>
-              <p id="capQuestionText" style="font-size:14px; font-weight:bold; color:#17365d; margin:8px 0;"></p>
+              <p id="capQuestionText" style="font-size:14px; font-weight:bold; color:#0f294a; margin:8px 0;"></p>
               <div class="form-row" style="justify-content:center;">
                 <input type="text" id="capInput" placeholder="اكتب الإجابة..." style="max-width:130px;">
                 <button class="btn btn-purple" onclick="checkCapGame()">إرسال ✓</button>
@@ -828,7 +846,7 @@
             <input type="number" id="expenseAmountInput" placeholder="المبلغ">
             <button class="btn" onclick="addDailyExpense()">إضافة مصروف +</button>
           </div>
-          <p id="budgetSummaryText" style="font-weight:bold; color:#17365d; margin:10px 0;"></p>
+          <p id="budgetSummaryText" style="font-weight:bold; color:#0f294a; margin:10px 0;"></p>
           <table class="budget-table"><tbody id="expensesTableBody"></tbody></table>
         </div>
       </div>
@@ -839,7 +857,7 @@
           <h3>🔔 إعدادات الإشعارات ومزامنة الأجهزة وكلمة المرور</h3>
 
           <div class="sync-box-card">
-            <h4 style="color:#17365d; margin-bottom:6px;">📲 حالة إشعارات الموبايل</h4>
+            <h4 style="color:#0f294a; margin-bottom:6px;">📲 حالة إشعارات الموبايل</h4>
             <p id="notifPermissionStatusText" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin-bottom:8px;"></p>
             <p style="font-size:12px; color:#475569; margin-bottom:10px; line-height:1.5;">
               تطبيقات الويب التثبيتية (PWA) لا تنشئ شاشة إعدادات مستقلة في إعدادات الهاتف مثل التطبيقات العادية؛ يتم التحكم في الإشعارات من هنا ومن إعدادات المتصفح/الموقع على الموبايل.
@@ -851,7 +869,7 @@
           </div>
 
           <div class="sync-box-card">
-            <h4 style="color:#17365d; margin-bottom:6px;">🔄 مزامنة المهام والبيانات بين جهاز والدك وجهازك</h4>
+            <h4 style="color:#0f294a; margin-bottom:6px;">🔄 مزامنة المهام والبيانات بين جهاز والدك وجهازك</h4>
             <p style="font-size:12px; color:#475569; margin-bottom:8px;">
               انسخ كود المزامنة من جهاز والدك والصقه هنا على جهازك لتظهر جميع المهام والشات والتنبيهات فوراً:
             </p>
@@ -863,7 +881,7 @@
             <div id="syncCodeFeedback" style="font-size:12px; font-weight:bold; color:#15803d; margin-top:6px;"></div>
           </div>
 
-          <h4 style="color:#17365d; margin:14px 0 8px;">🔑 تغيير كلمة المرور</h4>
+          <h4 style="color:#0f294a; margin:14px 0 8px;">🔑 تغيير كلمة المرور</h4>
           <div class="form-row">
             <input type="password" id="newPassInput" placeholder="كلمة المرور الجديدة">
             <button class="btn btn-blue" onclick="changeOwnPassword()">حفظ التغيير 💾</button>
@@ -898,6 +916,30 @@
     </nav>
   </div>
 
+  <!-- نافذة إرسال دليل الإنجاز للفرد -->
+  <div id="evidenceModal" class="modal">
+    <div class="modal-card">
+      <h3 style="margin-bottom:8px; color:#0f294a;">📸 إرسال دليل إنجاز المهمة</h3>
+      <p id="evidenceTaskTitleLabel" style="font-size:13px; color:#334155; font-weight:bold; margin-bottom:10px;"></p>
+
+      <div class="input-group">
+        <label for="evidenceImageInput">صورة الدليل (اختياري / موصى به)</label>
+        <input type="file" id="evidenceImageInput" accept="image/*" style="width:100%;" onchange="previewEvidenceFile(this)">
+        <img id="evidencePreviewImg" style="display:none; width:100%; max-height:170px; object-fit:cover; border-radius:10px; margin-top:8px; border:1px solid #cbd5e1;">
+      </div>
+
+      <div class="input-group">
+        <label for="evidenceNoteInput">شرح أو ملاحظة عن الإنجاز</label>
+        <input type="text" id="evidenceNoteInput" placeholder="اكتب ما تم إنجازه أو أرفق صورة...">
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-gray" onclick="closeEvidenceModal()">إلغاء</button>
+        <button class="btn" onclick="submitTaskEvidence()">إرسال للمراجعة ✓</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة المكالمة الصوتية والمرئية المباشرة -->
   <div id="callModal" class="modal">
     <div class="call-modal-box">
@@ -921,7 +963,7 @@
     const PERSISTENT_WALLET_KEY = "FAMILY_HUB_PERSISTENT_WALLET_V1";
     const PERSISTENT_APP_KEY    = "FAMILY_HUB_PERSISTENT_APP_V1";
     const SESSION_USER_KEY      = "FAMILY_HUB_SESSION_USER_V1";
-    const POINTS_PER_100_EGP    = 1000;
+    const POINTS_PER_100_EGP    = 5000;
     const GAME_FIXED_POINTS     = 1;
 
     const USERS_INFO = {
@@ -932,7 +974,16 @@
       mona:  { name: "Mona", role: "member" }
     };
 
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     let state = {
+      activeDayKey: getTodayKey(),
       passwords: { ayman: "1234", eyad: "1234", nasr: "1234", safa: "1234", mona: "1234" },
       points: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
       convertedMoney: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
@@ -971,12 +1022,15 @@
     let activeMediaStream = null;
     let manualResetInProgress = false;
     let familyChannel = null;
+    let pendingEvidenceTaskId = null;
+    let pendingEvidenceImageData = "";
 
     if ("BroadcastChannel" in window) {
       familyChannel = new BroadcastChannel("FAMILY_HUB_SYNC_CHANNEL");
       familyChannel.onmessage = (ev) => {
         if (ev?.data?.type === "STATE_UPDATED") {
           loadPersistentState();
+          syncDailyMidnightCycle();
           renderAll();
         }
       };
@@ -985,6 +1039,7 @@
     window.addEventListener("storage", (ev) => {
       if (ev.key === PERSISTENT_APP_KEY || ev.key === PERSISTENT_POINTS_KEY || ev.key === PERSISTENT_WALLET_KEY) {
         loadPersistentState();
+        syncDailyMidnightCycle();
         renderAll();
       }
     });
@@ -995,14 +1050,52 @@
       const listB = Array.isArray(appTasks) ? appTasks : [];
       [...listA, ...listB].forEach((t) => {
         if (!t || !t.id) return;
+        const item = {
+          ...t,
+          dayKey: t.dayKey || getTodayKey(),
+          status: t.status || "pending",
+          attemptsLeft: typeof t.attemptsLeft === "number" ? t.attemptsLeft : 2,
+          evidenceNote: t.evidenceNote || "",
+          evidenceImage: t.evidenceImage || ""
+        };
         const existing = map.get(t.id);
-        if (!existing) {
-          map.set(t.id, t);
-        } else if (existing.status !== "approved" && t.status === "approved") {
-          map.set(t.id, t);
+        if (!existing || Number(item.updatedAt || item.id) >= Number(existing.updatedAt || existing.id)) {
+          map.set(t.id, item);
         }
       });
       return Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id));
+    }
+
+    function syncDailyMidnightCycle(forceReset = false) {
+      const today = getTodayKey();
+      const dayChanged = forceReset || (state.activeDayKey && state.activeDayKey !== today);
+
+      if (dayChanged) {
+        state.activeDayKey = today;
+        state.tasks = (state.tasks || []).map((t) => ({
+          ...t,
+          dayKey: today,
+          status: "pending",
+          attemptsLeft: 2,
+          evidenceNote: "",
+          evidenceImage: "",
+          updatedAt: Date.now()
+        }));
+        pushNotification("all", `🕛 تم بدء يوم جديد (${today}): تم تصفير وتجديد المهام اليومية تلقائياً!`);
+        saveState();
+      } else if (!state.activeDayKey) {
+        state.activeDayKey = today;
+      }
+    }
+
+    function forceDailyMidnightReset(manualByDad = false) {
+      if (manualByDad && currentUser !== "ayman") {
+        alert("التجديد اليدوي الفوري متاح لـ Ayman Nasr فقط.");
+        return;
+      }
+      if (manualByDad && !confirm("هل تريد تصفير وتجديد جميع المهام اليومية وإعادة محاولاتها لليوم الآن؟")) return;
+      state.activeDayKey = "";
+      syncDailyMidnightCycle(true);
     }
 
     function mergeChatSafely(listA, listB) {
@@ -1040,6 +1133,7 @@
           state = {
             ...state,
             ...parsedApp,
+            activeDayKey: parsedApp?.activeDayKey || state.activeDayKey || getTodayKey(),
             tasks: mergedTasks,
             chat: mergedChat,
             passwords: { ...state.passwords, ...(parsedApp?.passwords || {}) },
@@ -1124,6 +1218,10 @@
 
     function checkAutoLogin() {
       loadPersistentState();
+      syncDailyMidnightCycle();
+      setInterval(() => {
+        syncDailyMidnightCycle();
+      }, 60000);
       const savedUser = localStorage.getItem(SESSION_USER_KEY);
       if (savedUser && USERS_INFO[savedUser]) {
         currentUser = savedUser;
@@ -1164,7 +1262,7 @@
         document.getElementById("adminPanel").style.display = "block";
         document.getElementById("dadAddRewardBox").style.display = "block";
         document.getElementById("dadBudgetTile").style.display = "flex";
-        document.getElementById("clearApprovedTasksBtn").style.display = "inline-block";
+        document.getElementById("dadResetDayBtn").style.display = "inline-block";
         document.getElementById("weeklyChallengeAdminRow").style.display = "flex";
       }
 
@@ -1184,6 +1282,7 @@
       initAllGames();
       requestNativeNotifications(true);
       checkUnreadMessagesOnOpen();
+      syncDailyMidnightCycle();
       saveState();
     }
 
@@ -1243,6 +1342,7 @@
 
     function generateSyncCode() {
       const payload = {
+        activeDayKey: state.activeDayKey,
         tasks: state.tasks,
         points: state.points,
         claims: state.claims,
@@ -1278,8 +1378,9 @@
 
     function refreshTasksNow() {
       loadPersistentState();
+      syncDailyMidnightCycle();
       renderAll();
-      showTopBanner("تم التحديث 🔄", "تمت مزامنة قائمة المهام.");
+      showTopBanner("تم التحديث 🔄", "تمت مزامنة قائمة المهام اليومية.");
     }
 
     function playNotifSound() {
@@ -1356,7 +1457,7 @@
       const targetId = document.getElementById("callTargetSelect").value;
       const targetName = USERS_INFO[targetId]?.name || "العائلة";
       const callMsg = {
-        id: Date.now(),
+        id: Date.now() + Math.floor(Math.random() * 100),
         sender: currentUser,
         text: `${withVideo ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية"} بدأها ${USERS_INFO[currentUser]?.name || currentUser} مع ${targetName}`,
         callInvite: true,
@@ -1399,7 +1500,7 @@
       document.getElementById(tabId).classList.add("active");
       if (btnEl) btnEl.classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
-      if (tabId === "chatTab") renderAll();
+      if (tabId === "chatTab" || tabId === "tasksTab") renderAll();
     }
 
     function openSubSection(tabId) {
@@ -1414,47 +1515,117 @@
       const pts = parseInt(document.getElementById("taskPoints").value, 10);
       const type = document.getElementById("taskCategoryType").value;
       if (!title) return alert("اكتب اسم المهمة أولاً");
+
       const newTask = {
-        id: Date.now(),
+        id: Date.now() + Math.floor(Math.random() * 100),
+        dayKey: getTodayKey(),
         title,
         target,
         points: pts,
         type,
         status: "pending",
-        createdBy: currentUser
+        attemptsLeft: 2,
+        evidenceNote: "",
+        evidenceImage: "",
+        createdBy: currentUser,
+        updatedAt: Date.now()
       };
       state.tasks = mergeTasksSafely([newTask], state.tasks);
       document.getElementById("newTaskTitle").value = "";
       document.getElementById("taskSendFeedback").textContent =
-        `✅ تم إرسال المهمة "${title}" إلى ${USERS_INFO[target].name} وحفظها بنجاح.`;
-      pushNotification(target, `مهمة جديدة: "${title}" (+${pts} بوينت)`);
+        `⏳ تم إرسال المهمة "${title}" إلى ${USERS_INFO[target].name} وهي الآن «قيد التنفيذ» لليوم.`;
+      pushNotification(target, `مهمة جديدة لليوم قيد التنفيذ: "${title}" (+${pts} بوينت)`);
       saveState();
     }
 
-    function completeTask(id) {
-      const t = state.tasks.find((x) => x.id === id);
+    function openEvidenceModal(taskId) {
+      const t = state.tasks.find((x) => x.id === taskId);
       if (!t) return;
-      if (currentUser === "ayman" || t.target === "ayman") {
-        t.status = "approved";
-        state.points[t.target] = (state.points[t.target] || 0) + t.points;
-      } else {
-        t.status = "review";
-        pushNotification("ayman", `أنهى ${USERS_INFO[currentUser].name} مهمة "${t.title}"`);
+      if ((t.attemptsLeft ?? 2) <= 0) {
+        alert("انتهت المحاولات المسموحة لهذه المهمة اليوم.");
+        return;
       }
+      pendingEvidenceTaskId = taskId;
+      pendingEvidenceImageData = "";
+      document.getElementById("evidenceTaskTitleLabel").textContent = `المهمة: ${t.title} (+${t.points} بوينت)`;
+      document.getElementById("evidenceNoteInput").value = "";
+      document.getElementById("evidenceImageInput").value = "";
+      const prevImg = document.getElementById("evidencePreviewImg");
+      prevImg.style.display = "none";
+      prevImg.src = "";
+      document.getElementById("evidenceModal").style.display = "flex";
+    }
+
+    function closeEvidenceModal() {
+      pendingEvidenceTaskId = null;
+      pendingEvidenceImageData = "";
+      document.getElementById("evidenceModal").style.display = "none";
+    }
+
+    function previewEvidenceFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingEvidenceImageData = e.target.result;
+        const prevImg = document.getElementById("evidencePreviewImg");
+        prevImg.src = pendingEvidenceImageData;
+        prevImg.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitTaskEvidence() {
+      if (!pendingEvidenceTaskId) return;
+      const t = state.tasks.find((x) => x.id === pendingEvidenceTaskId);
+      if (!t) return;
+      const note = document.getElementById("evidenceNoteInput").value.trim();
+      if (!note && !pendingEvidenceImageData) {
+        alert("من فضلك ارفق صورة الدليل أو اكتب شرحاً للإنجاز قبل الإرسال.");
+        return;
+      }
+
+      t.evidenceNote = note || "تم إرفاق صورة الدليل";
+      t.evidenceImage = pendingEvidenceImageData || "";
+      t.attemptsLeft = Math.max(0, (t.attemptsLeft ?? 2) - 1);
+      t.status = "review";
+      t.updatedAt = Date.now();
+
+      pushNotification("ayman", `📩 أرسل ${USERS_INFO[currentUser].name} إنجاز ودليل مهمة "${t.title}" — بانتظار اعتمادك`);
+      closeEvidenceModal();
       saveState();
     }
 
     function approveTask(id) {
+      if (currentUser !== "ayman") return alert("الاعتماد متاح لـ Ayman Nasr فقط.");
       const t = state.tasks.find((x) => x.id === id);
-      if (!t || t.status === "approved") return;
-      t.status = "approved";
-      state.points[t.target] = (state.points[t.target] || 0) + t.points;
-      pushNotification(t.target, `تم اعتماد "${t.title}" وإضافة +${t.points} بوينت!`);
+      if (!t) return;
+
+      const targetUid = t.target;
+      const ptsAwarded = Number(t.points) || 0;
+      const taskTitle = t.title;
+
+      state.points[targetUid] = (state.points[targetUid] || 0) + ptsAwarded;
+      state.tasks = state.tasks.filter((x) => x.id !== id);
+      pushNotification(targetUid, `✅ تم اعتماد مهمة "${taskTitle}" وإضافة +${ptsAwarded} بوينت لرصيدك!`);
       saveState();
     }
 
-    function clearApprovedTasks() {
-      state.tasks = state.tasks.filter((t) => t.status !== "approved");
+    function rejectTaskApproval(id) {
+      if (currentUser !== "ayman") return alert("قرار الاعتماد متاح لـ Ayman Nasr فقط.");
+      const t = state.tasks.find((x) => x.id === id);
+      if (!t) return;
+
+      const remainingRetries = Number(t.attemptsLeft ?? 0);
+      if (remainingRetries > 0) {
+        t.status = "pending";
+        t.updatedAt = Date.now();
+        pushNotification(t.target, `⚠️ لم يتم اعتماد دليل مهمة "${t.title}" — لديك محاولة واحدة إضافية فقط لإعادة التنفيذ وإرسال الدليل.`);
+      } else {
+        t.status = "expired";
+        t.updatedAt = Date.now();
+        pushNotification(t.target, `❌ لم يتم اعتماد مهمة "${t.title}" وانتهت المحاولات المسموحة لها اليوم.`);
+      }
       saveState();
     }
 
@@ -2468,9 +2639,9 @@
 
     function checkCapGame() {
       const v = document.getElementById("capInput").value.trim();
-      if (CAP_LIST[capIdx].ans.some((a) => v.includes(a))) {
-        document.getElementById("capMsg").textContent = "🌍 إجابة صحيحة! +1 نقطة";
-        awardGamePoints(1, "العواصم");
+      if (CAP_LIST[capIdx].ans.includes(v)) {
+        document.getElementById("capMsg").textContent = "✅ صحيح! +1 نقطة";
+        awardGamePoints(1, "عواصم وبلدان");
         nextCapGame();
       } else document.getElementById("capMsg").textContent = "❌ حاول مرة أخرى";
     }
@@ -2478,33 +2649,34 @@
     let oddIdx = 0;
     function nextOddGame() {
       oddIdx = (oddIdx + 1) % ODD_LIST.length;
-      document.getElementById("oddWordButtons").innerHTML = ODD_LIST[oddIdx].words
-        .map((w) => `<button class="btn btn-gray" onclick="checkOddChoice('${w}')">${w}</button>`)
+      const item = ODD_LIST[oddIdx];
+      document.getElementById("oddWordButtons").innerHTML = item.words
+        .map((w) => `<button class="btn btn-blue" onclick="checkOddChoice('${w}')">${w}</button>`)
         .join("");
     }
 
     function checkOddChoice(w) {
       if (w === ODD_LIST[oddIdx].odd) {
-        document.getElementById("oddWordMsg").textContent = "🕵️ اكتشاف صحيح! +1 نقطة";
+        document.getElementById("oddWordMsg").textContent = "✅ أحسنت! +1 نقطة";
         awardGamePoints(1, "الكلمة المختلفة");
         nextOddGame();
-      } else document.getElementById("oddWordMsg").textContent = "❌ ليست الكلمة المختلفة";
+      } else document.getElementById("oddWordMsg").textContent = "❌ ليست المختلفة";
     }
 
     let oppIdx = 0;
     function nextOppGame() {
       oppIdx = (oppIdx + 1) % OPP_LIST.length;
+      oppAns = OPP_LIST[oppIdx].opp[0];
       document.getElementById("oppWordBox").textContent = OPP_LIST[oppIdx].word;
       document.getElementById("oppInput").value = "";
     }
 
     function checkOppGame() {
-      const v = document.getElementById("oppInput").value.trim();
-      if (OPP_LIST[oppIdx].opp.includes(v)) {
-        document.getElementById("oppMsg").textContent = "✅ عكس صحيح! +1 نقطة";
+      if (document.getElementById("oppInput").value.trim() === oppAns) {
+        document.getElementById("oppMsg").textContent = "✅ ممتاز! +1 نقطة";
         awardGamePoints(1, "عكس الكلمة");
         nextOppGame();
-      } else document.getElementById("oppMsg").textContent = "❌ حاول مرة أخرى";
+      } else document.getElementById("oppMsg").textContent = `❌ العكس الصحيح: ${oppAns}`;
     }
 
     function checkVaultGame() {
@@ -2514,139 +2686,209 @@
         document.getElementById("vaultMsg").textContent = `🔓 فتحت الخزنة (${vaultCode})! +1 نقطة`;
         awardGamePoints(1, "الخزنة السرية");
         vaultCode = Math.floor(Math.random() * 89) + 10;
+      } else if (g < vaultCode) {
+        document.getElementById("vaultHintText").textContent = "الرمز السري أكبر من ذلك ↑";
       } else {
-        document.getElementById("vaultHintText").textContent = `الرمز السري ${g < vaultCode ? "أكبر من " + g : "أصغر من " + g}`;
+        document.getElementById("vaultHintText").textContent = "الرمز السري أصغر من ذلك ↓";
       }
     }
 
     function renderAll() {
       if (!currentUser) return;
       updateNotificationPermissionLabel();
-      const pts = state.points[currentUser] || 0;
-      const earned = state.convertedMoney[currentUser] || 0;
-      const withdrawn = state.withdrawnMoney[currentUser] || 0;
-      const remaining = earned - withdrawn;
 
-      document.getElementById("pointsDisplay").textContent = pts + " بوينت";
-      document.getElementById("walletMoneyQuickDisplay").textContent = remaining + " ج.م";
-      document.getElementById("walletTotalEarned").textContent = earned + " ج.م";
-      document.getElementById("walletTotalWithdrawn").textContent = withdrawn + " ج.م";
-      document.getElementById("walletRemainingCash").textContent = remaining + " ج.م";
+      const myPts = state.points[currentUser] || 0;
+      const myEarned = state.convertedMoney[currentUser] || 0;
+      const myWithdrawn = state.withdrawnMoney[currentUser] || 0;
+      const myRemaining = Math.max(0, myEarned - myWithdrawn);
+      const remForNext = POINTS_PER_100_EGP - (myPts % POINTS_PER_100_EGP);
+      const progPct = Math.min(100, ((myPts % POINTS_PER_100_EGP) / POINTS_PER_100_EGP) * 100);
 
-      const remPts = POINTS_PER_100_EGP - (pts % POINTS_PER_100_EGP);
-      document.getElementById("walletNextConversionText").textContent = `باقي ${remPts} بوينت لـ 100 ج.م جديدة`;
-      document.getElementById("walletProgressBar").style.width = ((pts % POINTS_PER_100_EGP) / POINTS_PER_100_EGP * 100) + "%";
+      document.getElementById("pointsDisplay").textContent = myPts;
+      document.getElementById("walletMoneyQuickDisplay").textContent = `${myRemaining} ج.م`;
+      document.getElementById("walletTotalEarned").textContent = `${myEarned} ج.م`;
+      document.getElementById("walletTotalWithdrawn").textContent = `${myWithdrawn} ج.م`;
+      document.getElementById("walletRemainingCash").textContent = `${myRemaining} ج.م`;
+      document.getElementById("walletNextConversionText").textContent = `باقي ${remForNext} بوينت لتحويل 100 ج.م جديدة`;
+      document.getElementById("walletProgressBar").style.width = `${progPct}%`;
+      document.getElementById("dailyCycleInfo").textContent = `📅 دورة المهام اليومية: ${state.activeDayKey || getTodayKey()} (تتجدد تلقائياً 12:00 منتصف الليل)`;
 
-      const myWithdrawals = state.withdrawals.filter((w) => w.user === currentUser);
-      document.getElementById("withdrawalsHistoryBox").innerHTML = myWithdrawals.length
-        ? myWithdrawals.map((w) => `<div style="font-size:13px; padding:7px 10px; background:#f8fafc; border-radius:8px; margin-bottom:5px; display:flex; justify-content:space-between;"><span>💸 <strong>${w.amount} ج.م</strong> (${w.note})</span><span style="color:#64748b; font-size:11px;">${w.date}</span></div>`).join("")
-        : `<p style="font-size:12px; color:#94a3b8;">لم تقم بتسجيل أي سحب مالي بعد.</p>`;
+      const myW = state.withdrawals.filter((w) => w.user === currentUser);
+      document.getElementById("withdrawalsHistoryBox").innerHTML = myW.length
+        ? myW.map((w) => `<div style="font-size:12px; padding:6px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:5px;">💸 سحبت <strong>${w.amount} ج.م</strong> (${w.note}) — <span style="color:#64748b;">${w.date}</span></div>`).join("")
+        : `<p style="font-size:12px; color:#64748b;">لم تسجل أي سحوبات بعد.</p>`;
 
-      const visibleTasks = currentUser === "ayman"
-        ? state.tasks
-        : state.tasks.filter((t) => t.target === currentUser || t.target === "all");
+      document.getElementById("leaderboardList").innerHTML = Object.keys(USERS_INFO)
+        .map((uid) => {
+          const remCash = Math.max(0, (state.convertedMoney[uid] || 0) - (state.withdrawnMoney[uid] || 0));
+          return `<div class="leader-card"><strong>${USERS_INFO[uid].name}</strong><span>${state.points[uid] || 0} بوينت</span><small style="display:block; color:#b45309; font-weight:bold; margin-top:3px;">💵 ${remCash} ج.م</small></div>`;
+        })
+        .join("");
+
+      const visibleTasks = (state.tasks || []).filter((t) => {
+        if (currentUser === "ayman") return true;
+        return t.target === currentUser;
+      });
 
       document.getElementById("tasksList").innerHTML = visibleTasks.length
-        ? visibleTasks.map((t) => `
-          <div class="task-item ${t.status === "approved" ? "done" : t.status === "review" ? "pending-review" : ""}">
-            <div>
-              <span class="badge">${t.type === "exam" ? "📝 امتحان" : "✅ مهمة"}</span>
-              <span class="member-tag">${USERS_INFO[t.target]?.name || t.target}</span>
-              <strong>${t.title}</strong>
-              <span style="color:#16a34a; font-weight:bold; font-size:13px;"> (+${t.points} بوينت)</span>
-            </div>
-            <div>
-              ${t.status === "pending" ? `<button class="btn" onclick="completeTask(${t.id})">تم الإنجاز ✓</button>` : ""}
-              ${t.status === "review" && currentUser === "ayman" ? `<button class="btn btn-amber" onclick="approveTask(${t.id})">اعتماد 👑</button>` : ""}
-              ${t.status === "review" && currentUser !== "ayman" ? `<span style="color:#d97706; font-size:12px; font-weight:bold;">⏳ بانتظار الاعتماد</span>` : ""}
-              ${t.status === "approved" ? `<span style="color:#16a34a; font-weight:bold; font-size:12px;">✅ معتمدة</span>` : ""}
-            </div>
-          </div>
-        `).join("")
-        : `<p style="color:#64748b; font-size:13px;">لا توجد مهام حالياً لـ ${USERS_INFO[currentUser].name}.</p>`;
+        ? visibleTasks.map((t) => {
+            const targetName = USERS_INFO[t.target]?.name || t.target;
+            const attemptsLeft = typeof t.attemptsLeft === "number" ? t.attemptsLeft : 2;
+            let cls = "in-progress";
+            let statusBadge = `<span class="status-pill-progress">⏳ قيد التنفيذ</span>`;
 
-      const sortedUsers = Object.keys(USERS_INFO).sort((a, b) => ((state.convertedMoney[b] * 10) + state.points[b]) - ((state.convertedMoney[a] * 10) + state.points[a]));
-      document.getElementById("leaderboardList").innerHTML = sortedUsers.map((uid, idx) => {
-        const remCash = (state.convertedMoney[uid] || 0) - (state.withdrawnMoney[uid] || 0);
-        return `<div class="leader-card"><strong>${idx === 0 ? "👑 " : ""}${USERS_INFO[uid].name}</strong><span>${state.points[uid] || 0} بوينت</span><div style="font-size:12px; color:#d97706; font-weight:bold; margin-top:3px;">💵 متبقي: ${remCash} ج.م</div></div>`;
-      }).join("");
+            if (t.status === "review") {
+              cls = "pending-review";
+              statusBadge = `<span class="status-pill-review">🔍 بانتظار الاعتماد</span>`;
+            } else if (t.status === "expired") {
+              cls = "expired";
+              statusBadge = `<span class="status-pill-expired">❌ انتهت المحاولات</span>`;
+            }
+
+            let evidenceHtml = "";
+            if (t.evidenceNote || t.evidenceImage) {
+              evidenceHtml = `
+                <div class="evidence-box">
+                  <strong>📎 دليل الإنجاز:</strong> ${t.evidenceNote || ""}
+                  ${t.evidenceImage ? `<div><img src="${t.evidenceImage}" class="evidence-thumb" onclick="openModalImg('${t.evidenceImage}')"></div>` : ""}
+                </div>
+              `;
+            }
+
+            let actionsHtml = "";
+            if (currentUser === "ayman") {
+              if (t.status === "review") {
+                actionsHtml = `
+                  <button class="btn" onclick="approveTask(${t.id})">اعتماد ✓</button>
+                  <button class="btn btn-red" onclick="rejectTaskApproval(${t.id})">عدم اعتماد ✕</button>
+                `;
+              } else if (t.status === "pending") {
+                actionsHtml = `<span style="font-size:12px; color:#1e40af; font-weight:bold;">⏳ بانتظار إنجاز ${targetName}</span>`;
+              }
+            } else {
+              if (t.status === "pending" && attemptsLeft > 0) {
+                actionsHtml = `<button class="btn" onclick="openEvidenceModal(${t.id})">إنجاز + إرسال دليل 📸</button>`;
+              } else if (t.status === "review") {
+                actionsHtml = `<span class="status-pill-review">🔍 تم الإرسال — بانتظار اعتماد Ayman Nasr</span>`;
+              }
+            }
+
+            return `
+              <div class="task-item ${cls}">
+                <div style="flex:1; min-width:210px;">
+                  <div>
+                    <span class="badge">${t.type === "exam" ? "📝 امتحان" : "✅ مهمة"}</span>
+                    <strong>${t.title}</strong>
+                    <span class="member-tag">${targetName}</span>
+                    <span style="font-size:11px; color:#64748b; font-weight:bold;">(محاولات متبقية: ${attemptsLeft})</span>
+                  </div>
+                  ${evidenceHtml}
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  ${statusBadge}
+                  <strong style="color:#15803d;">+${t.points} بوينت</strong>
+                  ${actionsHtml}
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="color:#64748b; text-align:center;">لا توجد مهام نشطة حالياً — يتم تجديد المهام تلقائياً كل يوم الساعة 12:00 منتصف الليل.</p>`;
 
       const pendingClaims = state.claims.filter((c) => c.status === "pending").length;
       const cBadge = document.getElementById("claimsNavBadge");
-      if (currentUser === "ayman" && pendingClaims > 0) { cBadge.style.display = "inline-block"; cBadge.textContent = pendingClaims; } else { cBadge.style.display = "none"; }
+      cBadge.style.display = pendingClaims > 0 ? "inline-block" : "none";
+      cBadge.textContent = pendingClaims;
 
       document.getElementById("claimsListContainer").innerHTML = state.claims.length
         ? state.claims.map((c) => `
-          <div class="task-item ${c.status === "approved" ? "done" : "pending-review"}">
-            <div><span class="member-tag">${USERS_INFO[c.user].name}</span><span>${c.reason}</span></div>
-            <div>
-              ${c.status === "pending" && currentUser === "ayman" ? `<button class="btn btn-amber" onclick="approveClaim(${c.id})">منح بونطات 🏅</button>` : ""}
-              ${c.status === "pending" && currentUser !== "ayman" ? `<span style="font-size:12px; color:#d97706;">⏳ قيد المراجعة</span>` : ""}
-              ${c.status === "approved" ? `<span style="color:#16a34a; font-weight:bold;">✅ +${c.awarded} بوينت</span>` : ""}
+            <div class="task-item ${c.status === "approved" ? "done" : "pending-review"}">
+              <div><strong>${USERS_INFO[c.user]?.name || c.user}</strong>: ${c.reason}</div>
+              <div>
+                ${c.status === "approved"
+                  ? `<span style="color:#15803d; font-weight:bold;">✅ معتمد (+${c.awarded} بوينت)</span>`
+                  : currentUser === "ayman"
+                    ? `<button class="btn" onclick="approveClaim(${c.id})">منح بوينتات ✓</button>`
+                    : `<span>⏳ بانتظار اعتماد Ayman Nasr</span>`}
+              </div>
             </div>
+          `).join("")
+        : `<p style="color:#64748b; text-align:center;">لا توجد طلبات استحقاق بعد.</p>`;
+
+      document.getElementById("rewardsCatalogGrid").innerHTML = state.rewards
+        .map((r) => `
+          <div class="reward-card">
+            <h4>${r.title}</h4>
+            <span class="reward-cost">${r.cost} بوينت</span>
+            <button class="btn btn-amber" onclick="redeemReward(${r.id})">استبدال</button>
           </div>
-        `).join("")
-        : `<p style="color:#64748b; font-size:13px;">لا توجد طلبات استحقاق بعد.</p>`;
+        `).join("");
 
-      document.getElementById("rewardsCatalogGrid").innerHTML = state.rewards.map((r) => `
-        <div class="reward-card">
-          <h4>${r.title}</h4>
-          <span class="reward-cost">${r.cost} بوينت</span>
-          <button class="btn btn-blue" onclick="redeemReward(${r.id})">استبدال الآن 🎁</button>
-        </div>
-      `).join("");
+      document.getElementById("familyChatBox").innerHTML = state.chat
+        .map((m) => {
+          if (m.urgent) return `<div class="chat-msg urgent-call">${m.text} <span style="font-size:11px;">(${m.time})</span></div>`;
+          if (m.callInvite) return `<div class="chat-msg call-invite">${m.text} <span style="font-size:11px;">(${m.time})</span></div>`;
+          const isMine = m.sender === currentUser;
+          return `
+            <div class="chat-msg ${isMine ? "mine" : ""}">
+              <div class="chat-meta">${USERS_INFO[m.sender]?.name || m.sender} • ${m.time}</div>
+              ${m.text ? `<div>${m.text}</div>` : ""}
+              ${m.image ? `<img src="${m.image}" style="max-width:210px; border-radius:10px; margin-top:6px; cursor:pointer;" onclick="openModalImg('${m.image}')">` : ""}
+            </div>
+          `;
+        }).join("");
 
-      const chatBox = document.getElementById("familyChatBox");
-      chatBox.innerHTML = state.chat.map((m) => `
-        <div class="chat-msg ${m.urgent ? "urgent-call" : (m.callInvite ? "call-invite" : (m.sender === currentUser ? "mine" : ""))}">
-          <div class="chat-meta">${USERS_INFO[m.sender]?.name || m.sender} • ${m.time || ""}</div>
-          ${m.text ? `<div>${m.text}</div>` : ""}
-          ${m.image ? `<img src="${m.image}" style="max-width:200px; border-radius:8px; margin-top:5px;" onclick="document.getElementById('modalImg').src=this.src; document.getElementById('imageModal').style.display='flex';">` : ""}
-        </div>
-      `).join("");
-      chatBox.scrollTop = chatBox.scrollHeight;
+      document.getElementById("shoppingListContainer").innerHTML = state.shopping
+        .map((s) => `<div class="task-item"><span>🛒 <strong>${s.text}</strong> <small style="color:#64748b;">(بواسطة ${s.by})</small></span></div>`)
+        .join("");
 
-      document.getElementById("shoppingListContainer").innerHTML = state.shopping.map((s) => `
-        <div class="task-item ${s.done ? "done" : ""}">
-          <span>${s.text} <small style="color:#64748b;">(${s.by})</small></span>
-          <button class="btn" onclick="s.done=!s.done; saveState()">${s.done ? "تم الشراء ✓" : "شراء"}</button>
-        </div>
-      `).join("");
+      const todayStr = new Date().toDateString();
+      const wItems = [
+        { k: "fajr", label: "صلاة الفجر" },
+        { k: "dhuhr", label: "صلاة الظهر" },
+        { k: "asr", label: "صلاة العصر" },
+        { k: "maghrib", label: "صلاة المغرب" },
+        { k: "isha", label: "صلاة العشاء" },
+        { k: "adhkar", label: "أذكار الصباح والمساء" }
+      ];
+      document.getElementById("worshipGridContainer").innerHTML = wItems
+        .map((w) => {
+          const done = !!state.worship[`${currentUser}_${todayStr}_${w.k}`];
+          return `<div class="worship-card ${done ? "completed" : ""}"><span>${w.label}</span><button class="btn" ${done ? "disabled" : ""} onclick="toggleWorship('${w.k}')">${done ? "تم ✓" : "+10"}</button></div>`;
+        }).join("");
 
-      const today = new Date().toDateString();
-      const prayers = ["الفجر", "الظهر", "العصر", "المغرب", "العشاء", "أذكار الصباح والمساء"];
-      document.getElementById("worshipGridContainer").innerHTML = prayers.map((p) => {
-        const done = state.worship[`${currentUser}_${today}_${p}`];
-        return `<div class="worship-card ${done ? "completed" : ""}"><strong>🕌 ${p}</strong><button class="btn" ${done ? "disabled" : ""} onclick="toggleWorship('${p}')">${done ? "تم +10 ✓" : "إنجاز"}</button></div>`;
-      }).join("");
+      document.getElementById("eventsListContainer").innerHTML = state.events
+        .map((ev) => `<div class="task-item"><strong>📅 ${ev.title}</strong><span>${ev.date}</span></div>`)
+        .join("");
 
-      document.getElementById("eventsListContainer").innerHTML = state.events.map((ev) => `<div class="task-item"><strong>📌 ${ev.title}</strong><span class="badge">${ev.date}</span></div>`).join("");
+      const visibleMsgs = state.messages.filter((m) => m.type !== "complaints" || currentUser === "ayman");
+      document.getElementById("familyMessagesList").innerHTML = visibleMsgs
+        .map((m) => `<div class="task-item"><div><span class="badge">${m.type === "complaints" ? "🚨 شكوى سرية" : "🌟 إيجابي"}</span> <strong>${m.from}:</strong> ${m.content}</div></div>`)
+        .join("");
 
-      const visMsgs = state.messages.filter((m) => m.type !== "complaints" || currentUser === "ayman");
-      document.getElementById("familyMessagesList").innerHTML = visMsgs.map((m) => `<div class="task-item"><div><span class="badge">${m.type === "complaints" ? "🚨 شكوى سرية" : "🌟 إيجابية"}</span> <strong>${m.from}:</strong> ${m.content}</div></div>`).join("");
+      document.getElementById("memoriesListContainer").innerHTML = state.memories
+        .map((m) => `<div class="task-item"><div><strong>📸 ${m.title}</strong> (${m.date}) — ${m.note} <small style="color:#64748b;">[${m.by}]</small></div></div>`)
+        .join("");
 
-      document.getElementById("memoriesListContainer").innerHTML = (state.memories || []).map((m) => `
-        <div class="task-item done"><div><strong>📸 ${m.title}</strong> <span class="badge">${m.date}</span><div style="font-size:12px; color:#475569; margin-top:3px;">${m.note || ""} (${m.by})</div></div></div>
-      `).join("") || `<p style="color:#64748b; font-size:13px;">لا توجد ذكريات مسجلة بعد.</p>`;
+      document.getElementById("dishOptionsContainer").innerHTML = state.dishes
+        .map((d) => `<div class="task-item"><div><strong>🍽️ ${d.title}</strong> — <span class="badge">الأصوات: ${d.votes.length}</span></div><button class="btn" onclick="voteDish(${d.id})">تصويت ✓</button></div>`)
+        .join("");
 
-      document.getElementById("dishOptionsContainer").innerHTML = (state.dishes || []).map((d) => `
-        <div class="task-item"><div><strong>🍽️ ${d.title}</strong> <span class="badge">${d.votes.length} أصوات</span></div><button class="btn" onclick="voteDish(${d.id})">تصويت 👍</button></div>
-      `).join("");
+      document.getElementById("weeklyChallengeText").textContent = state.weeklyChallenge;
 
-      document.getElementById("weeklyChallengeText").textContent = "تحدي الأسبوع: " + (state.weeklyChallenge || "");
+      document.getElementById("moviesListContainer").innerHTML = state.movies
+        .map((mv) => `<div class="task-item"><div><strong>🎬 ${mv.title}</strong> — <span style="color:#64748b;">${mv.note}</span> <small>(رشّحه: ${mv.by})</small></div></div>`)
+        .join("");
 
-      document.getElementById("moviesListContainer").innerHTML = (state.movies || []).map((mv) => `
-        <div class="task-item"><div><strong>🎬 ${mv.title}</strong> <span class="member-tag">${mv.note}</span><div style="font-size:11px; color:#64748b;">مقترح بواسطة: ${mv.by}</div></div></div>
-      `).join("");
-
-      document.getElementById("emergencyListContainer").innerHTML = (state.emergency || []).map((em) => `
-        <div class="task-item"><strong>🚑 ${em.label}</strong><span class="badge">${em.value}</span></div>
-      `).join("");
+      document.getElementById("emergencyListContainer").innerHTML = state.emergency
+        .map((em) => `<div class="task-item"><strong>🚑 ${em.label}</strong><span class="badge">${em.value}</span></div>`)
+        .join("");
 
       if (currentUser === "ayman") {
-        const spent = state.budget.expenses.reduce((s, e) => s + e.amount, 0);
-        document.getElementById("budgetSummaryText").textContent = `الدخل: ${state.budget.income} ج.م | المصروف: ${spent} ج.م | المتبقي: ${state.budget.income - spent} ج.م`;
-        document.getElementById("expensesTableBody").innerHTML = state.budget.expenses.map((e) => `<tr><td>${e.title}</td><td><strong>${e.amount} ج.م</strong></td></tr>`).join("");
+        const totalExp = state.budget.expenses.reduce((acc, x) => acc + x.amount, 0);
+        document.getElementById("budgetSummaryText").textContent = `الدخل: ${state.budget.income} ج.م | المصروفات: ${totalExp} ج.م | المتبقي: ${state.budget.income - totalExp} ج.م`;
+        document.getElementById("expensesTableBody").innerHTML = state.budget.expenses
+          .map((ex) => `<tr><td>${ex.title}</td><td>${ex.amount} ج.م</td></tr>`)
+          .join("");
       }
 
       renderNotifications();
@@ -2656,11 +2898,16 @@
       const list = state.notifications[currentUser] || [];
       const unread = list.filter((n) => n.unread).length;
       const badge = document.getElementById("notifBadge");
-      if (unread > 0) { badge.style.display = "inline-block"; badge.textContent = unread; } else { badge.style.display = "none"; }
-
+      badge.style.display = unread > 0 ? "inline-block" : "none";
+      badge.textContent = unread;
       document.getElementById("notifDropdownList").innerHTML = list.length
-        ? list.map((n) => `<div class="notif-item ${n.unread ? "unread" : ""}">${n.text}<span class="notif-item-time">${n.time}</span></div>`).join("")
-        : `<div style="padding:14px; text-align:center; color:#64748b; font-size:13px;">لا توجد إشعارات حالياً</div>`;
+        ? list.map((n) => `<div class="notif-item ${n.unread ? "unread" : ""}"><div>${n.text}</div><span class="notif-item-time">${n.time}</span></div>`).join("")
+        : `<div class="notif-item" style="text-align:center; color:#64748b;">لا توجد إشعارات حالياً</div>`;
+    }
+
+    function openModalImg(src) {
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imageModal").style.display = "flex";
     }
 
     checkAutoLogin();
