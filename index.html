@@ -103,6 +103,7 @@
 
     .task-item { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; background: #ffffff; }
     .task-item.in-progress { background: #eff6ff; border-color: #93c5fd; border-right: 5px solid #2563eb; }
+    .task-item.open-member { background: #f0fdf4; border-color: #86efac; border-right: 5px solid #16a34a; }
     .task-item.done { background: #f0fdf4; border-color: #86efac; border-right: 5px solid #16a34a; }
     .task-item.pending-review { background: #fffbeb; border-color: #fcd34d; border-right: 5px solid #d97706; }
     .task-item.expired { background: #fef2f2; border-color: #fecaca; border-right: 5px solid #dc2626; opacity: 0.85; }
@@ -112,10 +113,14 @@
     .star-badge { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 3px; }
     .question-box { background: linear-gradient(135deg, #f0f9ff, #eff6ff); border: 1px solid #bae6fd; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
 
-    .evidence-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12px; color: #334155; }
-    .evidence-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; margin-top: 6px; }
+    .evidence-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 9px 11px; margin-top: 8px; font-size: 12px; color: #334155; }
+    .evidence-entry { padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+    .evidence-entry:last-child { border-bottom: none; }
+    .evidence-thumbs-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .evidence-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; }
 
     .status-pill-progress { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .status-pill-open { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
     .status-pill-review { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
     .status-pill-done { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
     .status-pill-expired { background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
@@ -171,7 +176,7 @@
 
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 4000; padding: 15px; }
     .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
-    .modal-card { background: #ffffff; color: #0f172a; width: 100%; max-width: 440px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: right; }
+    .modal-card { background: #ffffff; color: #0f172a; width: 100%; max-width: 450px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: right; max-height: 90vh; overflow-y: auto; }
     .call-modal-box { background: white; width: 100%; max-width: 780px; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
     .call-modal-header { background: #0f294a; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
 
@@ -250,6 +255,7 @@
             <input type="text" id="newTaskTitle" placeholder="اكتب اسم المهمة أو الامتحان..." onkeypress="if(event.key==='Enter') addNewTask()">
             <select id="targetUser">
               <option value="eyad">إلى: Eyad The King</option>
+              <option value="all">إلى: كل العائلة</option>
               <option value="ayman">إلى: Ayman Nasr (شخصي)</option>
               <option value="nasr">إلى: Nasr</option>
               <option value="safa">إلى: Safa</option>
@@ -1013,26 +1019,28 @@
     </nav>
   </div>
 
-  <!-- نافذة إرسال دليل الإنجاز للفرد -->
+  <!-- نافذة إرسال دليل الإنجاز للفرد (تدعم إرسال أكثر من إثبات وصورة) -->
   <div id="evidenceModal" class="modal">
     <div class="modal-card">
-      <h3 style="margin-bottom:8px; color:#0f294a;">📸 إرسال دليل إنجاز المهمة</h3>
+      <h3 style="margin-bottom:8px; color:#0f294a;">📸 إرسال إثبات إنجاز المهمة</h3>
       <p id="evidenceTaskTitleLabel" style="font-size:13px; color:#334155; font-weight:bold; margin-bottom:10px;"></p>
 
+      <div id="existingTaskEvidencesBox" class="evidence-box" style="display:none; margin-bottom:10px;"></div>
+
       <div class="input-group">
-        <label for="evidenceImageInput">صورة الدليل (اختياري / موصى به)</label>
-        <input type="file" id="evidenceImageInput" accept="image/*" style="width:100%;" onchange="previewEvidenceFile(this)">
-        <img id="evidencePreviewImg" style="display:none; width:100%; max-height:170px; object-fit:cover; border-radius:10px; margin-top:8px; border:1px solid #cbd5e1;">
+        <label for="evidenceImageInput">إرفاق صورة أو أكثر كإثبات</label>
+        <input type="file" id="evidenceImageInput" accept="image/*" multiple style="width:100%;" onchange="previewEvidenceFiles(this)">
+        <div id="evidencePreviewRow" class="evidence-thumbs-row"></div>
       </div>
 
       <div class="input-group">
-        <label for="evidenceNoteInput">شرح أو ملاحظة عن الإنجاز</label>
-        <input type="text" id="evidenceNoteInput" placeholder="اكتب ما تم إنجازه أو أرفق صورة...">
+        <label for="evidenceNoteInput">اكتب إثبات أو شرح إنك خلّصت المهمة</label>
+        <input type="text" id="evidenceNoteInput" placeholder="اكتب إثبات إنك خلّصت المهمة...">
       </div>
 
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
         <button class="btn btn-gray" type="button" onclick="closeEvidenceModal()">إلغاء</button>
-        <button class="btn" type="button" onclick="submitTaskEvidence()">إرسال للمراجعة ✓</button>
+        <button class="btn" type="button" onclick="submitTaskEvidence()">إرسال الإثبات ✓</button>
       </div>
     </div>
   </div>
@@ -1128,7 +1136,7 @@
     let manualResetInProgress = false;
     let familyChannel = null;
     let pendingEvidenceTaskId = null;
-    let pendingEvidenceImageData = "";
+    let pendingEvidenceImages = [];
 
     if ("BroadcastChannel" in window) {
       try {
@@ -1151,23 +1159,52 @@
       }
     });
 
+    function normalizeTaskEvidences(t) {
+      const list = Array.isArray(t.evidences) ? [...t.evidences] : [];
+      if (list.length === 0 && (t.evidenceNote || t.evidenceImage)) {
+        list.push({
+          id: t.id + "_init",
+          by: t.evidenceBy || t.target || "member",
+          note: t.evidenceNote || "",
+          images: t.evidenceImage ? [t.evidenceImage] : [],
+          time: t.evidenceTime || ""
+        });
+      }
+      return list;
+    }
+
     function mergeTasksSafely(storedTasks, appTasks) {
       const map = new Map();
       const listA = Array.isArray(storedTasks) ? storedTasks : [];
       const listB = Array.isArray(appTasks) ? appTasks : [];
       [...listA, ...listB].forEach((t) => {
         if (!t || !t.id) return;
+        const evList = normalizeTaskEvidences(t);
         const item = {
           ...t,
           dayKey: t.dayKey || getTodayKey(),
           status: t.status || "pending",
           attemptsLeft: typeof t.attemptsLeft === "number" ? t.attemptsLeft : 2,
-          evidenceNote: t.evidenceNote || "",
-          evidenceImage: t.evidenceImage || ""
+          evidences: evList,
+          evidenceNote: evList.length ? evList[evList.length - 1].note : (t.evidenceNote || ""),
+          evidenceImage: evList.length && evList[evList.length - 1].images?.length ? evList[evList.length - 1].images[0] : (t.evidenceImage || "")
         };
         const existing = map.get(t.id);
-        if (!existing || Number(item.updatedAt || item.id) >= Number(existing.updatedAt || existing.id)) {
+        if (!existing) {
           map.set(t.id, item);
+        } else {
+          const mergedEvMap = new Map();
+          [...(existing.evidences || []), ...(item.evidences || [])].forEach((ev, idx) => {
+            mergedEvMap.set(ev.id || idx, ev);
+          });
+          const mergedEvs = Array.from(mergedEvMap.values());
+          const newer = Number(item.updatedAt || item.id) >= Number(existing.updatedAt || existing.id) ? item : existing;
+          map.set(t.id, {
+            ...newer,
+            evidences: mergedEvs,
+            evidenceNote: mergedEvs.length ? mergedEvs[mergedEvs.length - 1].note : newer.evidenceNote,
+            evidenceImage: mergedEvs.length && mergedEvs[mergedEvs.length - 1].images?.length ? mergedEvs[mergedEvs.length - 1].images[0] : newer.evidenceImage
+          });
         }
       });
       return Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id));
@@ -1184,6 +1221,7 @@
           dayKey: today,
           status: "pending",
           attemptsLeft: 2,
+          evidences: [],
           evidenceNote: "",
           evidenceImage: "",
           updatedAt: Date.now()
@@ -1680,6 +1718,7 @@
         return;
       }
 
+      const targetLabel = target === "all" ? "كل العائلة" : (USERS_INFO[target]?.name || target);
       const newTask = {
         id: Date.now() + Math.floor(Math.random() * 1000),
         dayKey: getTodayKey(),
@@ -1689,6 +1728,7 @@
         type,
         status: "pending",
         attemptsLeft: 2,
+        evidences: [],
         evidenceNote: "",
         evidenceImage: "",
         createdBy: currentUser,
@@ -1697,46 +1737,63 @@
       state.tasks = mergeTasksSafely([newTask], state.tasks);
       titleInput.value = "";
       document.getElementById("taskSendFeedback").textContent =
-        `⏳ تم إرسال المهمة "${title}" إلى ${USERS_INFO[target].name} وهي الآن «قيد التنفيذ» لليوم.`;
-      pushNotification(target, `مهمة جديدة لليوم قيد التنفيذ: "${title}" (+${pts} بوينت)`);
+        `✅ تم إرسال المهمة "${title}" إلى ${targetLabel} ووصلت فوراً (تظهر لك قيد التنفيذ وتظهر للباقي للعمل وإرسال الإثباتات).`;
+      pushNotification(target === "all" ? "all" : target, `مهمة جديدة: "${title}" (+${pts} بوينت)`);
       saveState();
     }
 
     function openEvidenceModal(taskId) {
       const t = state.tasks.find((x) => x.id === taskId);
       if (!t) return;
-      if ((t.attemptsLeft ?? 2) <= 0) {
-        alert("انتهت المحاولات المسموحة لهذه المهمة اليوم.");
-        return;
-      }
       pendingEvidenceTaskId = taskId;
-      pendingEvidenceImageData = "";
+      pendingEvidenceImages = [];
       document.getElementById("evidenceTaskTitleLabel").textContent = `المهمة: ${t.title} (+${t.points} بوينت)`;
       document.getElementById("evidenceNoteInput").value = "";
       document.getElementById("evidenceImageInput").value = "";
-      const prevImg = document.getElementById("evidencePreviewImg");
-      prevImg.style.display = "none";
-      prevImg.src = "";
+      document.getElementById("evidencePreviewRow").innerHTML = "";
+
+      const existingList = normalizeTaskEvidences(t);
+      const existingBox = document.getElementById("existingTaskEvidencesBox");
+      if (existingList.length > 0) {
+        existingBox.style.display = "block";
+        existingBox.innerHTML = `<div style="font-weight:bold; margin-bottom:4px;">📎 الإثباتات المرسلة سابقاً (${existingList.length}):</div>` +
+          existingList.map((ev) => `
+            <div class="evidence-entry">
+              <div><strong>${ev.byName || USERS_INFO[ev.by]?.name || ev.by}:</strong> ${ev.note || ""} <span style="color:#64748b; font-size:10px;">${ev.time || ""}</span></div>
+              ${(ev.images && ev.images.length) ? `<div class="evidence-thumbs-row">${ev.images.map((img) => `<img src="${img}" class="evidence-thumb" onclick="openModalImg('${img}')">`).join("")}</div>` : ""}
+            </div>
+          `).join("");
+      } else {
+        existingBox.style.display = "none";
+        existingBox.innerHTML = "";
+      }
+
       document.getElementById("evidenceModal").style.display = "flex";
     }
 
     function closeEvidenceModal() {
       pendingEvidenceTaskId = null;
-      pendingEvidenceImageData = "";
+      pendingEvidenceImages = [];
       document.getElementById("evidenceModal").style.display = "none";
     }
 
-    function previewEvidenceFile(input) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingEvidenceImageData = e.target.result;
-        const prevImg = document.getElementById("evidencePreviewImg");
-        prevImg.src = pendingEvidenceImageData;
-        prevImg.style.display = "block";
-      };
-      reader.readAsDataURL(file);
+    function previewEvidenceFiles(input) {
+      const files = Array.from(input.files || []);
+      pendingEvidenceImages = [];
+      const row = document.getElementById("evidencePreviewRow");
+      row.innerHTML = "";
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          pendingEvidenceImages.push(dataUrl);
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.className = "evidence-thumb";
+          row.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function submitTaskEvidence() {
@@ -1744,18 +1801,30 @@
       const t = state.tasks.find((x) => x.id === pendingEvidenceTaskId);
       if (!t) return;
       const note = document.getElementById("evidenceNoteInput").value.trim();
-      if (!note && !pendingEvidenceImageData) {
-        alert("من فضلك ارفق صورة الدليل أو اكتب شرحاً للإنجاز قبل الإرسال.");
+      if (!note && pendingEvidenceImages.length === 0) {
+        alert("من فضلك اكتب إثبات الإنجاز أو أرفق صورة إثبات قبل الإرسال.");
         return;
       }
 
-      t.evidenceNote = note || "تم إرفاق صورة الدليل";
-      t.evidenceImage = pendingEvidenceImageData || "";
-      t.attemptsLeft = Math.max(0, (t.attemptsLeft ?? 2) - 1);
+      const evList = normalizeTaskEvidences(t);
+      const newEntry = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        by: currentUser,
+        byName: USERS_INFO[currentUser]?.name || currentUser,
+        note: note || "إرفاق صورة إثبات إنجاز المهمة",
+        images: [...pendingEvidenceImages],
+        time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      };
+      evList.push(newEntry);
+
+      t.evidences = evList;
+      t.evidenceNote = newEntry.note;
+      t.evidenceImage = newEntry.images[0] || "";
       t.status = "review";
       t.updatedAt = Date.now();
 
-      pushNotification("ayman", `📩 أرسل ${USERS_INFO[currentUser].name} إنجاز ودليل مهمة "${t.title}" — بانتظار اعتمادك`);
+      pushNotification("ayman", `📩 أرسل ${USERS_INFO[currentUser].name} إثبات إنجاز مهمة "${t.title}" (إجمالي الإثباتات: ${evList.length})`);
+      showTopBanner("تم إرسال الإثبات ✅", "تم إضافة إثباتك بنجاح ويمكنك إرسال إثبات إضافي متى شئت.");
       closeEvidenceModal();
       saveState();
     }
@@ -1765,7 +1834,7 @@
       const t = state.tasks.find((x) => x.id === id);
       if (!t) return;
 
-      const targetUid = t.target;
+      const targetUid = t.target === "all" ? currentUser : t.target;
       const ptsAwarded = Number(t.points) || 0;
       const taskTitle = t.title;
 
@@ -1781,7 +1850,7 @@
       state.approvedHistory = state.approvedHistory.slice(0, 25);
 
       state.tasks = state.tasks.filter((x) => x.id !== id);
-      pushNotification(targetUid, `✅ تم اعتماد مهمة "${taskTitle}" وإضافة +${ptsAwarded} بوينت لرصيدك!`);
+      pushNotification(t.target === "all" ? "all" : targetUid, `✅ تم اعتماد مهمة "${taskTitle}" وإضافة +${ptsAwarded} بوينت!`);
       saveState();
     }
 
@@ -1790,16 +1859,9 @@
       const t = state.tasks.find((x) => x.id === id);
       if (!t) return;
 
-      const remainingRetries = Number(t.attemptsLeft ?? 0);
-      if (remainingRetries > 0) {
-        t.status = "pending";
-        t.updatedAt = Date.now();
-        pushNotification(t.target, `⚠️ لم يتم اعتماد دليل مهمة "${t.title}" — لديك محاولة واحدة إضافية فقط لإعادة التنفيذ وإرسال الدليل.`);
-      } else {
-        t.status = "expired";
-        t.updatedAt = Date.now();
-        pushNotification(t.target, `❌ لم يتم اعتماد مهمة "${t.title}" وانتهت المحاولات المسموحة لها اليوم.`);
-      }
+      t.status = "pending";
+      t.updatedAt = Date.now();
+      pushNotification(t.target === "all" ? "all" : t.target, `⚠️ تمت إعادة مهمة "${t.title}" لإرسال إثباتات إضافية أو مراجعتها.`);
       saveState();
     }
 
@@ -3316,7 +3378,8 @@
       const today = getTodayKey();
       const visibleTasks = (state.tasks || []).filter((t) => {
         if ((t.dayKey || today) !== today) return false;
-        return currentUser === "ayman" || t.target === currentUser;
+        if (currentUser === "ayman") return true;
+        return t.target === "all" || t.target === currentUser;
       });
 
       document.getElementById("dailyCycleInfo").textContent =
@@ -3325,35 +3388,58 @@
       const remainingCount = visibleTasks.filter((t) => t.status === "pending").length;
       const reviewCount = visibleTasks.filter((t) => t.status === "review").length;
       document.getElementById("endOfDaySummaryBanner").textContent =
-        `🕛 ملخص آخر اليوم (قبل 12 منتصف الليل): يوجد ${remainingCount} مهمة قيد التنفيذ و${reviewCount} بانتظار الاعتماد — يتم تجديد المهام تلقائياً عند منتصف الليل.`;
+        `🕛 ملخص آخر اليوم (قبل 12 منتصف الليل): يوجد ${remainingCount} مهمة قيد التنفيذ و${reviewCount} مرسلة إثباتاتها — يتم تجديد المهام تلقائياً عند منتصف الليل.`;
 
       document.getElementById("tasksList").innerHTML = visibleTasks.length
         ? visibleTasks.map((t) => {
-            const leftAttempts = typeof t.attemptsLeft === "number" ? t.attemptsLeft : 2;
-            const isLastAttempt = t.status === "pending" && leftAttempts === 1;
-            const statusClass = t.status === "review" ? "pending-review" : (t.status === "expired" ? "expired" : "in-progress");
-            const statusBadge = t.status === "review"
-              ? `<span class="status-pill-review">⏳ بانتظار الاعتماد</span>`
-              : (t.status === "expired"
-                ? `<span class="status-pill-expired">❌ انتهت المحاولات</span>`
-                : `<span class="status-pill-progress">🔵 قيد التنفيذ (${leftAttempts} محاولة)</span>`);
-            const lastAttemptTag = isLastAttempt ? `<span class="last-attempt-pill">⚠️ محاولة أخيرة!</span>` : "";
+            const evList = normalizeTaskEvidences(t);
+            const isAdminView = currentUser === "ayman";
+            const targetLabel = t.target === "all" ? "كل العائلة" : (USERS_INFO[t.target]?.name || t.target);
 
-            const evidenceHtml = (t.evidenceNote || t.evidenceImage) ? `
+            let statusClass = "open-member";
+            let statusBadge = `<span class="status-pill-open">🟢 متاحة للعمل وإرسال الإثبات</span>`;
+
+            if (isAdminView) {
+              if (t.status === "review") {
+                statusClass = "pending-review";
+                statusBadge = `<span class="status-pill-review">⏳ قيد التنفيذ (تم إرسال ${evList.length} إثبات)</span>`;
+              } else if (t.status === "expired") {
+                statusClass = "expired";
+                statusBadge = `<span class="status-pill-expired">❌ انتهت</span>`;
+              } else {
+                statusClass = "in-progress";
+                statusBadge = `<span class="status-pill-progress">🔵 قيد التنفيذ</span>`;
+              }
+            } else {
+              if (t.status === "review") {
+                statusClass = "open-member";
+                statusBadge = `<span class="status-pill-open">✅ تم إرسال إثبات (${evList.length}) — يمكنك إضافة إثبات آخر</span>`;
+              } else if (t.status === "expired") {
+                statusClass = "expired";
+                statusBadge = `<span class="status-pill-expired">❌ مغلقة</span>`;
+              }
+            }
+
+            const evidenceHtml = evList.length ? `
               <div class="evidence-box">
-                <div><strong>الدليل المرسل:</strong> ${t.evidenceNote || ""}</div>
-                ${t.evidenceImage ? `<img src="${t.evidenceImage}" class="evidence-thumb" onclick="openModalImg('${t.evidenceImage}')">` : ""}
+                <div style="font-weight:bold; margin-bottom:4px;">📎 الإثباتات (${evList.length}):</div>
+                ${evList.map((ev) => `
+                  <div class="evidence-entry">
+                    <div><strong>${ev.byName || USERS_INFO[ev.by]?.name || ev.by}:</strong> ${ev.note || ""} <span style="color:#64748b; font-size:10px;">${ev.time || ""}</span></div>
+                    ${(ev.images && ev.images.length) ? `<div class="evidence-thumbs-row">${ev.images.map((img) => `<img src="${img}" class="evidence-thumb" onclick="openModalImg('${img}')">`).join("")}</div>` : ""}
+                  </div>
+                `).join("")}
               </div>
             ` : "";
 
             let actionBtns = "";
-            if (currentUser === "ayman" && t.status === "review") {
+            if (isAdminView) {
               actionBtns = `
                 <button class="btn" type="button" onclick="approveTask(${t.id})">اعتماد ✓</button>
                 <button class="btn btn-red" type="button" onclick="rejectTaskApproval(${t.id})">رفض / إعادة</button>
               `;
-            } else if (t.target === currentUser && t.status === "pending" && leftAttempts > 0) {
-              actionBtns = `<button class="btn btn-blue" type="button" onclick="openEvidenceModal(${t.id})">إرسال الإنجاز والدليل 📸</button>`;
+            } else if (t.status !== "expired") {
+              actionBtns = `<button class="btn btn-blue" type="button" onclick="openEvidenceModal(${t.id})">إرسال إثبات وصورة 📸</button>`;
             }
 
             return `
@@ -3362,9 +3448,8 @@
                   <div>
                     <span class="badge">${t.type === "exam" ? "📝 امتحان" : "✅ مهمة"}</span>
                     <strong>${t.title}</strong>
-                    <span class="member-tag">👤 ${USERS_INFO[t.target]?.name || t.target}</span>
+                    <span class="member-tag">👤 ${targetLabel}</span>
                     <span class="badge">+${t.points} بوينت</span>
-                    ${lastAttemptTag}
                   </div>
                   ${evidenceHtml}
                 </div>
