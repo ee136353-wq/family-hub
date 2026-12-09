@@ -439,6 +439,13 @@
                 <span class="more-tile-sub">شكاوى وإيجابيات</span>
               </div>
             </div>
+            <div class="more-tile" onclick="openSubSection('gamesTab')">
+              <div class="more-tile-icon" style="background:#f3e8ff;">🎮</div>
+              <div>
+                <span class="more-tile-title">الألعاب والتحديات</span>
+                <span class="more-tile-sub">ألعاب عائلية وبوينتات</span>
+              </div>
+            </div>
             <div class="more-tile" id="dadBudgetTile" style="display:none;" onclick="openSubSection('budgetTab')">
               <div class="more-tile-icon" style="background:#fef3c7;">💰</div>
               <div>
@@ -503,6 +510,44 @@
             <button class="btn btn-blue" type="button" onclick="sendFamilyMessage()">إرسال 📥</button>
           </div>
           <div id="familyMessagesList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div id="gamesTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>🎮 ركن الألعاب والتحديات العائلية</h3>
+          <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+            العب واكسب بوينتات تضاف فوراً لرصيدك وتتحول تلقائياً في المحفظة وتُحفظ على السحابة.
+          </p>
+
+          <div class="stats" style="margin-bottom:14px;">
+            <div class="card points">
+              <span>رصيدك من الألعاب 🎮</span>
+              <h2 id="gameScoreDisplay">0</h2>
+              <p>يُضاف مباشرة إلى بوينتات حسابك</p>
+            </div>
+          </div>
+
+          <div class="box" style="background:#f8fafc; margin-bottom:14px;">
+            <h3>⚡ تحدي الرياضيات السريع (+15 بوينت)</h3>
+            <p id="mathGameQuestion" style="font-size:16px; font-weight:bold; color:#0f294a; margin-bottom:10px;"></p>
+            <div class="form-row">
+              <input type="number" id="mathGameAnswerInput" placeholder="اكتب الناتج..." onkeypress="if(event.key==='Enter') checkMathGameAnswer()">
+              <button class="btn" type="button" onclick="checkMathGameAnswer()">تحقق ✓</button>
+              <button class="btn btn-gray" type="button" onclick="generateMathQuestion()">سؤال جديد 🔄</button>
+            </div>
+            <div id="mathGameFeedback" style="font-size:13px; font-weight:bold; color:#15803d;"></div>
+          </div>
+
+          <div class="box" style="background:#f8fafc; margin-bottom:0;">
+            <h3>⭕❌ لعبة إكس أو (الفوز = +20 بوينت)</h3>
+            <div id="tttStatusText" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;">دورك الآن (❌) ضد الجهاز (⭕)</div>
+            <div id="tttBoard" style="display:grid; grid-template-columns:repeat(3, 76px); gap:8px; justify-content:center; margin-bottom:12px;"></div>
+            <div style="text-align:center;">
+              <button class="btn btn-blue" type="button" onclick="resetTicTacToe()">جولة جديدة 🔄</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -671,6 +716,7 @@
       lastUpdatedAt: 0,
       passwords: { ayman: "1234", eyad: "1234", nasr: "1234", safa: "1234", mona: "1234" },
       points: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
+      gameScores: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
       convertedMoney: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
       withdrawnMoney: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
       withdrawals: [],
@@ -699,6 +745,9 @@
     let familyChannel = null;
     let cloudSyncTimer = null;
     let isSyncingFromCloud = false;
+    let currentMathProblem = null;
+    let tttBoardState = Array(9).fill("");
+    let tttGameOver = false;
 
     if ("BroadcastChannel" in window) {
       try {
@@ -856,6 +905,7 @@
             tasks: mergeTasksSafely(parsedApp.tasks, []),
             chat: mergeChatSafely(parsedApp.chat, []),
             approvedHistory: Array.isArray(parsedApp.approvedHistory) ? parsedApp.approvedHistory : [],
+            gameScores: { ...state.gameScores, ...(parsedApp.gameScores || {}) },
             passwords: { ...state.passwords, ...(parsedApp.passwords || {}) },
             notifications: { ...state.notifications, ...(parsedApp.notifications || {}) }
           };
@@ -924,6 +974,7 @@
           tasks: mergeTasksSafely(remoteTs >= localTs ? remote.tasks : state.tasks, remoteTs >= localTs ? state.tasks : remote.tasks),
           chat: mergeChatSafely(state.chat, remote.chat),
           approvedHistory: Array.isArray(remote.approvedHistory) ? remote.approvedHistory : (state.approvedHistory || []),
+          gameScores: { ...state.gameScores, ...(remote.gameScores || {}) },
           passwords: { ...state.passwords, ...(remote.passwords || {}) },
           points: { ...state.points, ...(remote.points || {}) },
           convertedMoney: { ...state.convertedMoney, ...(remote.convertedMoney || {}) },
@@ -1152,6 +1203,7 @@
         tasks: state.tasks,
         approvedHistory: state.approvedHistory,
         points: state.points,
+        gameScores: state.gameScores,
         convertedMoney: state.convertedMoney,
         withdrawnMoney: state.withdrawnMoney,
         withdrawals: state.withdrawals,
@@ -1212,6 +1264,7 @@
             }
           });
         }
+        if (decoded.gameScores) state.gameScores = { ...state.gameScores, ...decoded.gameScores };
         if (decoded.convertedMoney) state.convertedMoney = { ...state.convertedMoney, ...decoded.convertedMoney };
         if (decoded.withdrawnMoney) state.withdrawnMoney = { ...state.withdrawnMoney, ...decoded.withdrawnMoney };
         if (Array.isArray(decoded.withdrawals)) state.withdrawals = decoded.withdrawals;
@@ -1681,6 +1734,103 @@
       saveState();
     }
 
+    function awardGamePoints(pts, label) {
+      if (!currentUser) return;
+      if (!state.gameScores) state.gameScores = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
+      state.gameScores[currentUser] = (state.gameScores[currentUser] || 0) + pts;
+      state.points[currentUser] = (state.points[currentUser] || 0) + pts;
+      pushNotification(currentUser, `🎮 ربحت +${pts} بوينت من ${label}!`);
+      saveState();
+    }
+
+    function generateMathQuestion() {
+      const a = Math.floor(Math.random() * 12) + 2;
+      const b = Math.floor(Math.random() * 10) + 2;
+      const isAdd = Math.random() > 0.45;
+      currentMathProblem = isAdd
+        ? { text: `كم ناتج: ${a} + ${b} ؟`, answer: a + b }
+        : { text: `كم ناتج: ${a} × ${b} ؟`, answer: a * b };
+      const qEl = document.getElementById("mathGameQuestion");
+      if (qEl) qEl.textContent = currentMathProblem.text;
+      const inp = document.getElementById("mathGameAnswerInput");
+      if (inp) inp.value = "";
+    }
+
+    function checkMathGameAnswer() {
+      if (!currentMathProblem) generateMathQuestion();
+      const inp = document.getElementById("mathGameAnswerInput");
+      const fb = document.getElementById("mathGameFeedback");
+      const userVal = parseInt(inp?.value, 10);
+      if (Number.isNaN(userVal)) {
+        if (fb) fb.textContent = "اكتب رقماً أولاً.";
+        return;
+      }
+      if (userVal === currentMathProblem.answer) {
+        if (fb) fb.textContent = "✅ إجابة صحيحة! تمت إضافة +15 بوينت.";
+        awardGamePoints(15, "تحدي الرياضيات السريع");
+        generateMathQuestion();
+      } else {
+        if (fb) fb.textContent = "❌ ليست صحيحة، حاول مرة أخرى.";
+      }
+    }
+
+    function checkTttWinner(b) {
+      const lines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      for (const [x,y,z] of lines) {
+        if (b[x] && b[x] === b[y] && b[x] === b[z]) return b[x];
+      }
+      return b.every((cell) => cell !== "") ? "draw" : null;
+    }
+
+    function renderTicTacToe() {
+      const boardEl = document.getElementById("tttBoard");
+      if (!boardEl) return;
+      boardEl.innerHTML = tttBoardState.map((val, idx) => `
+        <button type="button" onclick="playTttCell(${idx})" style="width:76px; height:76px; font-size:26px; font-weight:bold; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; cursor:pointer;">
+          ${val}
+        </button>
+      `).join("");
+    }
+
+    function playTttCell(idx) {
+      const stEl = document.getElementById("tttStatusText");
+      if (tttGameOver || tttBoardState[idx] !== "") return;
+      tttBoardState[idx] = "❌";
+      let res = checkTttWinner(tttBoardState);
+      if (!res) {
+        const emptyIndices = tttBoardState.map((v, i) => v === "" ? i : -1).filter((i) => i !== -1);
+        if (emptyIndices.length) {
+          const pick = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+          tttBoardState[pick] = "⭕";
+          res = checkTttWinner(tttBoardState);
+        }
+      }
+      renderTicTacToe();
+      if (res === "❌") {
+        tttGameOver = true;
+        if (stEl) stEl.textContent = "🏆 مبروك! فزت في الجولة (+20 بوينت)";
+        awardGamePoints(20, "لعبة إكس أو");
+      } else if (res === "⭕") {
+        tttGameOver = true;
+        if (stEl) stEl.textContent = "حظ أوفر في الجولة القادمة!";
+      } else if (res === "draw") {
+        tttGameOver = true;
+        if (stEl) stEl.textContent = "تعادل! اضغط جولة جديدة للعب مرة أخرى.";
+      }
+    }
+
+    function resetTicTacToe() {
+      tttBoardState = Array(9).fill("");
+      tttGameOver = false;
+      const stEl = document.getElementById("tttStatusText");
+      if (stEl) stEl.textContent = "دورك الآن (❌) ضد الجهاز (⭕)";
+      renderTicTacToe();
+    }
+
     function renderAll() {
       if (!currentUser) return;
       updateNotificationPermissionLabel();
@@ -1693,6 +1843,12 @@
 
       document.getElementById("pointsDisplay").textContent = myPts;
       document.getElementById("walletMoneyQuickDisplay").textContent = `${remainingCash} ج.م`;
+
+      if (!state.gameScores) state.gameScores = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
+      const gameScoreEl = document.getElementById("gameScoreDisplay");
+      if (gameScoreEl) gameScoreEl.textContent = state.gameScores[currentUser] || 0;
+      if (!currentMathProblem) generateMathQuestion();
+      renderTicTacToe();
 
       const remForNext100 = POINTS_PER_100_EGP - (myPts % POINTS_PER_100_EGP);
       const pct = Math.min(100, Math.round(((myPts % POINTS_PER_100_EGP) / POINTS_PER_100_EGP) * 100));
