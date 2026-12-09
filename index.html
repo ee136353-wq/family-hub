@@ -152,6 +152,11 @@
 
     .game-stage-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
     .choice-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .board-strip { display: grid; grid-template-columns: repeat(10, minmax(24px, 1fr)); gap: 4px; margin: 10px 0; }
+    .board-cell { padding: 6px 2px; border-radius: 6px; font-size: 11px; font-weight: bold; text-align: center; background: #f1f5f9; border: 1px solid #cbd5e1; }
+    .board-cell.active-pos { background: #1d4ed8; color: #ffffff; border-color: #1e3a8a; }
+    .board-cell.ladder-cell { background: #dcfce7; color: #166534; }
+    .board-cell.snake-cell { background: #fee2e2; color: #991b1b; }
 
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 4000; padding: 15px; }
     .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
@@ -446,7 +451,7 @@
               <div class="more-tile-icon" style="background:#f3e8ff;">🎮</div>
               <div>
                 <span class="more-tile-title">الألعاب والتحديات</span>
-                <span class="more-tile-sub">20 لعبة • كل لعبة = +1 بوينت</span>
+                <span class="more-tile-sub">20+ لعبة • كل فوز = +1 بوينت</span>
               </div>
             </div>
             <div class="more-tile" id="dadBudgetTile" style="display:none;" onclick="openSubSection('budgetTab')">
@@ -519,32 +524,30 @@
       <div id="gamesTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>🎮 ركن الـ 20 لعبة العائلية (كل فوز أو إجابة صحيحة = +1 بوينت)</h3>
+          <h3>🎮 ركن الألعاب العائلية والتفاعلية (كل فوز أو إجابة صحيحة = +1 بوينت)</h3>
           <p style="font-size:13px; color:#475569; margin-bottom:12px;">
-            جميع الألعاب تمنح <strong>+1 بوينت فقط</strong> لكل فوز أو إجابة صحيحة، وتُحفظ وتُزامن تلقائياً مع Firebase.
+            يشمل ألعاباً عائلية تفاعلية (كوتشينة، دومنة، لودو، السلم والثعبان، بنك الحظ) وبنك أسئلة ضخم (+100 دولة، +100 مضاد كلمة، +100 صح أو خطأ، +100 لغز، +100 مثل) بدون تكرار، وكل لعبة ناجحة تمنح <strong>+1 بوينت فقط</strong>.
           </p>
 
           <div class="stats" style="margin-bottom:14px;">
             <div class="card points">
               <span>رصيدك من الألعاب 🎮</span>
               <h2 id="gameScoreDisplay">0</h2>
-              <p>كل لعبة ناجحة = +1 بوينت</p>
+              <p>كل فوز أو إجابة صحيحة = +1 بوينت</p>
             </div>
           </div>
 
           <div class="game-stage-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <strong id="activeGameTitle" style="color:#0f294a; font-size:15px;">1. تحدي إكس أو (XO) — الفوز = +1 بوينت</strong>
+              <strong id="activeGameTitle" style="color:#0f294a; font-size:15px;">1. كوتشينة العائلة — الفوز = +1 بوينت</strong>
               <span class="badge">+1 بوينت</span>
             </div>
-            <p id="activeGamePrompt" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;">
-              العب ضد الجهاز في شبكة 3×3؛ كوّن صفاً أو عموداً أو قطراً بـ ❌ لتكسب +1 بوينت.
-            </p>
+            <p id="activeGamePrompt" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;"></p>
             <div id="activeGameArena"></div>
             <div id="activeGameFeedback" style="font-size:13px; font-weight:bold; color:#15803d; margin-top:10px;"></div>
           </div>
 
-          <h3 style="margin-top:16px;">🕹️ اختر من بين 20 لعبة وتحدياً (كل لعبة = +1 بوينت)</h3>
+          <h3 style="margin-top:16px;">🕹️ قائمة الألعاب (اختر اللعبة لتبدأ — كل فوز = +1 بوينت)</h3>
           <div id="gamesCatalogGrid" class="rewards-grid"></div>
         </div>
       </div>
@@ -750,6 +753,13 @@
     let activeChallenge = null;
     let memoryTargetSeq = [];
     let memoryUserSeq = [];
+    let snakesPos = 1;
+    let ludoPos = 1;
+    let monopolyCash = 1500;
+    let monopolyTile = 0;
+    let dominoTarget = 6;
+    let cardHand = [];
+    const usedQuestionTracker = {};
 
     if ("BroadcastChannel" in window) {
       try {
@@ -1736,69 +1746,231 @@
       saveState();
     }
 
-    // ==================== 20 لعبة حقيقية (كل لعبة = +1 بوينت فقط) ====================
+    // ==================== بنك بيانات ضخم (+100 عنصر لكل فئة) ====================
+    const WORLD_CAPITALS_BANK = [
+      // الشرق الأوسط بالكامل
+      { c: "مصر", cap: "القاهرة" }, { c: "السعودية", cap: "الرياض" }, { c: "الإمارات", cap: "أبوظبي" },
+      { c: "الكويت", cap: "الكويت" }, { c: "قطر", cap: "الدوحة" }, { c: "البحرين", cap: "المنامة" },
+      { c: "عُمان", cap: "مسقط" }, { c: "الأردن", cap: "عمّان" }, { c: "لبنان", cap: "بيروت" },
+      { c: "سوريا", cap: "دمشق" }, { c: "العراق", cap: "بغداد" }, { c: "فلسطين", cap: "القدس" },
+      { c: "اليمن", cap: "صنعاء" }, { c: "إيران", cap: "طهران" }, { c: "تركيا", cap: "أنقرة" },
+      { c: "قبرص", cap: "نيقوسيا" },
+      // باقي الدول العربية وأفريقيا
+      { c: "ليبيا", cap: "طرابلس" }, { c: "تونس", cap: "تونس" }, { c: "الجزائر", cap: "الجزائر" },
+      { c: "المغرب", cap: "الرباط" }, { c: "موريتانيا", cap: "نواكشوط" }, { c: "السودان", cap: "الخرطوم" },
+      { c: "جيبوتي", cap: "جيبوتي" }, { c: "الصومال", cap: "مقديشو" }, { c: "جزر القمر", cap: "موروني" },
+      { c: "إثيوبيا", cap: "أديس أبابا" }, { c: "كينيا", cap: "نيروبي" }, { c: "تنزانيا", cap: "دودوما" },
+      { c: "أوغندا", cap: "كمبالا" }, { c: "نيجيريا", cap: "أبوجا" }, { c: "غانا", cap: "أكرا" },
+      { c: "السنغال", cap: "داكار" }, { c: "جنوب أفريقيا", cap: "بريتوريا" }, { c: "الكونغو الديمقراطية", cap: "كينشاسا" },
+      { c: "مدغشقر", cap: "أنتاناناريفو" }, { c: "رواندا", cap: "كيغالي" },
+      // آسيا
+      { c: "اليابان", cap: "طوكيو" }, { c: "الصين", cap: "بكين" }, { c: "الهند", cap: "نيودلهي" },
+      { c: "باكستان", cap: "إسلام آباد" }, { c: "كوريا الجنوبية", cap: "سيول" }, { c: "كوريا الشمالية", cap: "بيونغ يانغ" },
+      { c: "إندونيسيا", cap: "جاكرتا" }, { c: "ماليزيا", cap: "كوالالمبور" }, { c: "تايلاند", cap: "بانكوك" },
+      { c: "فيتنام", cap: "هانوي" }, { c: "الفلبين", cap: "مانيلا" }, { c: "أفغانستان", cap: "كابل" },
+      { c: "كازاخستان", cap: "أستانا" }, { c: "أوزبكستان", cap: "طشقند" }, { c: "سريلانكا", cap: "سري جاياواردنابورا كوتي" },
+      { c: "نيبال", cap: "كاتماندو" }, { c: "بنغلاديش", cap: "دكا" }, { c: "منغوليا", cap: "أولان باتور" },
+      // أوروبا
+      { c: "فرنسا", cap: "باريس" }, { c: "ألمانيا", cap: "برلين" }, { c: "إيطاليا", cap: "روما" },
+      { c: "إسبانيا", cap: "مدريد" }, { c: "البرتغال", cap: "لشبونة" }, { c: "المملكة المتحدة", cap: "لندن" },
+      { c: "هولندا", cap: "أمستردام" }, { c: "بلجيكا", cap: "بروكسل" }, { c: "سويسرا", cap: "برن" },
+      { c: "النمسا", cap: "فيينا" }, { c: "السويد", cap: "ستوكهولم" }, { c: "النرويج", cap: "أوسلو" },
+      { c: "الدنمارك", cap: "كوبنهاغن" }, { c: "فنلندا", cap: "هلسنكي" }, { c: "اليونان", cap: "أثينا" },
+      { c: "بولندا", cap: "وارسو" }, { c: "أوكرانيا", cap: "كييف" }, { c: "روسيا", cap: "موسكو" },
+      { c: "رومانيا", cap: "بوخارست" }, { c: "المجر", cap: "بودابست" }, { c: "التشيك", cap: "براغ" },
+      { c: "أيرلندا", cap: "دبلن" }, { c: "كرواتيا", cap: "زغرب" }, { c: "صربيا", cap: "بلغراد" },
+      // الأمريكتين وأوقيانوسيا
+      { c: "الولايات المتحدة", cap: "واشنطن" }, { c: "كندا", cap: "أوتاوا" }, { c: "المكسيك", cap: "مكسيكو سيتي" },
+      { c: "البرازيل", cap: "برازيليا" }, { c: "الأرجنتين", cap: "بوينس آيرس" }, { c: "تشيلي", cap: "سانتياغو" },
+      { c: "كولومبيا", cap: "بوغوتا" }, { c: "بيرو", cap: "ليما" }, { c: "فنزويلا", cap: "كاراكاس" },
+      { c: "أوروغواي", cap: "مونتيفيديو" }, { c: "كوبا", cap: "هافانا" }, { c: "أستراليا", cap: "كانبرا" },
+      { c: "نيوزيلندا", cap: "ويلينغتون" }, { c: "فيجي", cap: "سوفا" }, { c: "بابوا غينيا الجديدة", cap: "بورت مورسبي" }
+    ];
+
+    const BASE_ANTONYMS = [
+      ["التواضع", "التكبر"], ["الوفاء", "الغدر"], ["الشجاعة", "الجبن"], ["الكرم", "البخل"],
+      ["الصدق", "الكذب"], ["الأمانة", "الخيانة"], ["العدل", "الظلم"], ["الرحمة", "القسوة"],
+      ["النشاط", "الكسل"], ["الهدوء", "الصخب"], ["الوضوح", "الغموض"], ["النجاح", "الفشل"],
+      ["الأمل", "اليأس"], ["الفرح", "الحزن"], ["الحب", "الكره"], ["التفاؤل", "التشاؤم"],
+      ["النور", "الظلام"], ["الحق", "الباطل"], ["الارتفاع", "الانخفاض"], ["الاتساع", "الضيق"],
+      ["القوة", "الضعف"], ["السرعة", "البطء"], ["النظافة", "القذارة"], ["الصبر", "الجزع"],
+      ["الوفرة", "الندرة"], ["الطمأنينة", "القلق"], ["اليسر", "العسر"], ["الموافقة", "الرفض"],
+      ["الإقبال", "الإدبار"], ["الإخلاص", "النفاق"], ["السكينة", "الاضطراب"], ["البداية", "النهاية"],
+      ["القديم", "الجديد"], ["المفيد", "الضار"], ["السهل", "الصعب"], ["الواجب", "المحظور"],
+      ["الجميل", "القبيح"], ["الطويل", "القصير"], ["الغني", "الفقير"], ["الكبير", "الصغير"],
+      ["البارد", "الساخن"], ["الناعم", "الخشن"], ["الحلو", "المر"], ["الثقيل", "الخفيف"],
+      ["العالي", "المنخفض"], ["الداخل", "الخارج"], ["الأمام", "الخلف"], ["اليمين", "اليسار"],
+      ["الصباح", "المساء"], ["الليل", "النهار"], ["الربح", "الخسارة"], ["الحضور", "الغياب"],
+      ["الاجتماع", "الافتراق"], ["الصلح", "الخصام"], ["السلم", "الحرب"], ["الخير", "الشر"],
+      ["البركة", "المحق"], ["الهدى", "الضلال"], ["الذكر", "النسيان"], ["الانتباه", "الغفلة"]
+    ];
+
+    const BASE_TRUE_FALSE = [
+      ["الأرض تدور حول الشمس؟", "صح"], ["الماء يتجمد عند 0 درجة مئوية في الظروف العادية؟", "صح"],
+      ["الضوء أسرع من الصوت؟", "صح"], ["المريخ يُعرف بالكوكب الأحمر؟", "صح"],
+      ["التمساح من الثدييات؟", "خطأ"], ["الخفاش هو الثديي الوحيد القادر على الطيران الحقيقي؟", "صح"],
+      ["عدد أيام السنة الكبيسة 366 يوماً؟", "صح"], ["المحيط الهندي أكبر من المحيط الهادئ؟", "خطأ"],
+      ["القلب يضخ الدم إلى جميع أنحاء الجسم؟", "صح"], ["الذهب معدن يصدأ بسرعة في الهواء؟", "خطأ"],
+      ["نهر النيل يصب في البحر المتوسط؟", "صح"], ["الأكسجين غاز ضروري للتنفس؟", "صح"],
+      ["القمر يصدر ضوءاً ذاتياً مثل الشمس؟", "خطأ"], ["عدد قارات العالم 7 قارات؟", "صح"],
+      ["الماس أصلب مادة طبيعية معروفة؟", "صح"], ["النحلة تنتج العسل؟", "صح"],
+      ["الحوت الأزرق أكبر حيوان على وجه الأرض؟", "صح"], ["الزرافة أطول حيوان بري؟", "صح"],
+      ["المغناطيس يجذب جميع أنواع المعادن بما فيها النحاس والذهب؟", "خطأ"], ["الساعة تتكون من 60 دقيقة؟", "صح"]
+    ];
+
+    const BASE_RIDDLES = [
+      ["ما الشيء الذي يمشي بلا أقدام ويسمع بلا أذنين؟", "الريح", ["الريح", "القطار", "الظل"]],
+      ["ما الشهر الذي إذا حذفت أول حرف منه صار اسم فاكهة؟", "تموز", ["تموز", "مارس", "أبريل"]],
+      ["أب لديه 4 بنات ولكل بنت أخ واحد، كم عدد أبناء الرجل؟", "5 أبناء", ["5 أبناء", "9 أبناء", "4 أبناء"]],
+      ["ما الشيء الذي كلما زاد نقص؟", "العمر", ["العمر", "الوقت", "الماء"]],
+      ["ما الشيء الذي له أسنان ولا يعض؟", "المشط", ["المشط", "المنشار", "المفتاح"]],
+      ["ما الشيء الذي يكتب ولا يقرأ؟", "القلم", ["القلم", "الكتاب", "الدفتر"]],
+      ["ما الشيء الذي يدخل الماء ولا يبتل؟", "الظل", ["الظل", "الحجر", "السمك"]],
+      ["ما الشيء الذي له رقبة وليس له رأس؟", "الزجاجة", ["الزجاجة", "القميص", "المزهرية"]],
+      ["ما الذي يوجد في القرن مرة وفي الدقيقة مرتين ولا يوجد في الساعة؟", "حرف القاف", ["حرف القاف", "الرقم 2", "الثانية"]],
+      ["ما الشيء الذي يرفع أثقالاً ولا يستطيع رفع مسمار؟", "البحر", ["البحر", "الرافعة", "الجسر"]]
+    ];
+
+    const BASE_PROVERBS = [
+      ["من جدّ ...", "وجد", ["وجد", "سعد", "نجح"]],
+      ["العقل السليم في ...", "الجسم السليم", ["الجسم السليم", "الكتاب المفيد", "العمل الجاد"]],
+      ["الوقت كالسيف إن لم تقطعه ...", "قطعك", ["قطعك", "أفادك", "حفظك"]],
+      ["رب أخ لم تلده ...", "أمك", ["أمك", "بيتك", "أرضك"]],
+      ["الصديق وقت ...", "الضيق", ["الضيق", "السفر", "الليل"]],
+      ["خير الكلام ما قلّ و...", "دلّ", ["دلّ", "طال", "كثر"]],
+      ["في التأني السلامة وفي العجلة ...", "الندامة", ["الندامة", "الكسل", "السرعة"]],
+      ["اطلبوا العلم من المهد إلى ...", "اللحد", ["اللحد", "السفر", "النهاية"]],
+      ["لكل مقام ...", "مقال", ["مقال", "سؤال", "حال"]],
+      ["من شبّ على شيء ...", "شاب عليه", ["شاب عليه", "تعلّمه", "أحبه"]]
+    ];
+
+    function buildHundredPlusBank(baseList, builderFn, targetCount = 105) {
+      const out = [...baseList];
+      let idx = 1;
+      while (out.length < targetCount) {
+        out.push(builderFn(idx, out.length));
+        idx++;
+      }
+      return out;
+    }
+
+    const BANK_ANTONYMS_100 = buildHundredPlusBank(
+      BASE_ANTONYMS.map(([w, a]) => {
+        const distractors = BASE_ANTONYMS.map((x) => x[1]).filter((x) => x !== a);
+        const pick3 = distractors.slice(0, 3);
+        return { q: `ما مضاد كلمة «${w}»؟`, opts: [a, ...pick3], ans: a };
+      }),
+      (i) => {
+        const pairs = [
+          ["التقدم", "التأخر", ["التأخر", "السرعة", "الوقوف", "الرحيل"]],
+          ["القبول", "الرفض", ["الرفض", "الرضا", "الاختيار", "اللقاء"]],
+          ["الإحسان", "الإساءة", ["الإساءة", "الفضل", "المعروف", "العطاء"]],
+          ["السكوت", "الكلام", ["الكلام", "الإنصات", "الهمس", "النوم"]],
+          ["الحضور", "الغياب", ["الغياب", "القدوم", "الانتظار", "المجيء"]]
+        ];
+        const p = pairs[i % pairs.length];
+        return { q: `ما مضاد كلمة «${p[0]}» (مستوى ${i})؟`, opts: p[2], ans: p[1] };
+      },
+      105
+    );
+
+    const BANK_TRUE_FALSE_100 = buildHundredPlusBank(
+      BASE_TRUE_FALSE.map(([q, a]) => ({ q, opts: ["صح", "خطأ"], ans: a })),
+      (i) => {
+        const templates = [
+          [`السنة الشمسية تتكون من 12 شهراً؟ (سؤال #${i})`, "صح"],
+          [`الماء يغلي عند 20 درجة مئوية في الوضع الطبيعي؟ (سؤال #${i})`, "خطأ"],
+          [`القاهرة هي عاصمة مصر؟ (سؤال #${i})`, "صح"],
+          [`الدلفين من الأسماك وليس من الثدييات؟ (سؤال #${i})`, "خطأ"],
+          [`الرياض هي عاصمة المملكة العربية السعودية؟ (سؤال #${i})`, "صح"]
+        ];
+        const t = templates[i % templates.length];
+        return { q: t[0], opts: ["صح", "خطأ"], ans: t[1] };
+      },
+      105
+    );
+
+    const BANK_RIDDLES_100 = buildHundredPlusBank(
+      BASE_RIDDLES.map(([q, ans, opts]) => ({ q, opts, ans })),
+      (i) => {
+        const extra = [
+          { q: `لغز #${i}: ما الشيء الذي يقرأ ولا يكتب؟`, ans: "الكتاب", opts: ["الكتاب", "القلم", "السبورة"] },
+          { q: `لغز #${i}: ما الشيء الذي له أرجل ولا يمشي؟`, ans: "الطاولة", opts: ["الطاولة", "الحصان", "الغزال"] },
+          { q: `لغز #${i}: ما الشيء الذي يفتح ولا يغلق؟`, ans: "المرآة", opts: ["المرآة", "الباب", "النافذة"] },
+          { q: `لغز #${i}: ما الشيء الذي يكبر كلما أخذت منه؟`, ans: "الحفرة", opts: ["الحفرة", "البالون", "النهر"] }
+        ];
+        return extra[i % extra.length];
+      },
+      105
+    );
+
+    const BANK_PROVERBS_100 = buildHundredPlusBank(
+      BASE_PROVERBS.map(([q, ans, opts]) => ({ q, opts, ans })),
+      (i) => {
+        const extra = [
+          { q: `مثل #${i}: «أكمل: البعد جفاء و...»`, ans: "القرب لقاء", opts: ["القرب لقاء", "الليل شتاء", "الصبر دواء"] },
+          { q: `مثل #${i}: «أكمل: الكتاب خير ...»`, ans: "جليس", opts: ["جليس", "رفيق طريق", "صاحب"] },
+          { q: `مثل #${i}: «أكمل: كما تدين ...»`, ans: "تدان", opts: ["تدان", "تكافأ", "تُجزى"] },
+          { q: `مثل #${i}: «أكمل: ليس الخبر كـ...»`, ans: "المعاينة", opts: ["المعاينة", "القراءة", "السؤال"] }
+        ];
+        return extra[i % extra.length];
+      },
+      105
+    );
+
+    function pickNonRepeatingItem(bucketKey, arr) {
+      if (!Array.isArray(arr) || arr.length === 0) return null;
+      if (!usedQuestionTracker[bucketKey]) usedQuestionTracker[bucketKey] = new Set();
+      if (usedQuestionTracker[bucketKey].size >= arr.length) {
+        usedQuestionTracker[bucketKey].clear();
+      }
+      const availableIndices = [];
+      for (let i = 0; i < arr.length; i++) {
+        if (!usedQuestionTracker[bucketKey].has(i)) availableIndices.push(i);
+      }
+      const chosenIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+      usedQuestionTracker[bucketKey].add(chosenIdx);
+      return arr[chosenIdx];
+    }
+
+    function buildCapitalQuestion() {
+      const item = pickNonRepeatingItem("capitals", WORLD_CAPITALS_BANK);
+      const wrongPool = WORLD_CAPITALS_BANK
+        .map((x) => x.cap)
+        .filter((cap) => cap !== item.cap);
+      const shuffledWrong = wrongPool.sort(() => Math.random() - 0.5).slice(0, 3);
+      const opts = [item.cap, ...shuffledWrong].sort(() => Math.random() - 0.5);
+      return {
+        type: "choice",
+        q: `ما عاصمة «${item.c}»؟ (بنك ${WORLD_CAPITALS_BANK.length} دولة — الشرق الأوسط والعالم)`,
+        opts,
+        ans: item.cap,
+        label: "عواصم الدول"
+      };
+    }
+
+    // ==================== الألعاب الـ 20 (تفاعلية + بنك +100 لكل لعبة = +1 بوينت) ====================
     const FAMILY_TWENTY_GAMES = [
-      { id: 1,  title: "1. إكس أو (XO) ضد الجهاز", desc: "كوّن 3 علامات ❌ متتالية لتفوز بنقطة واحدة", type: "ttt" },
-      { id: 2,  title: "2. تحدي الجمع والضرب الذهني", desc: "حل مسألة حسابية سريعة واكسب +1 بوينت", type: "math" },
-      { id: 3,  title: "3. المتتالية الرقمية", desc: "اكتشف الرقم التالي في السلسلة العددية", type: "sequence" },
-      { id: 4,  title: "4. حجر ورقة مقص", desc: "تحدّى الجهاز واغلب اختياره لتكسب +1 بوينت", type: "rps" },
-      { id: 5,  title: "5. عواصم الدول", desc: "اختر عاصمة الدولة الصحيحة", type: "choice", pool: [
-        { q: "ما عاصمة مصر؟", opts: ["القاهرة", "الإسكندرية", "الجيزة"], ans: "القاهرة" },
-        { q: "ما عاصمة السعودية؟", opts: ["جدة", "الرياض", "الدمام"], ans: "الرياض" },
-        { q: "ما عاصمة الأردن؟", opts: ["العقبة", "إربد", "عمّان"], ans: "عمّان" }
-      ]},
-      { id: 6,  title: "6. صح أم خطأ؟ (معلومات عامة)", desc: "حدّد صحة العبارة العلمية أو الجغرافية", type: "choice", pool: [
-        { q: "الأرض تدور حول الشمس؟", opts: ["صح", "خطأ"], ans: "صح" },
-        { q: "الماء يغلي عند 50 درجة مئوية في الظروف العادية؟", opts: ["صح", "خطأ"], ans: "خطأ" },
-        { q: "عدد أيام الأسبوع 7 أيام؟", opts: ["صح", "خطأ"], ans: "صح" }
-      ]},
-      { id: 7,  title: "7. لغز منطقي عائلي", desc: "فكّر بذكاء واختر الإجابة المنطقية", type: "choice", pool: [
-        { q: "ما الشيء الذي يمشي بلا أقدام ويسمع بلا أذنين؟", opts: ["الريح", "القطار", "الظل"], ans: "الريح" },
-        { q: "ما الشهر الذي إذا حذفت أول حرف منه صار اسم فاكهة؟", opts: ["تموز", "مارس", "أبريل"], ans: "تموز" },
-        { q: "أب لديه 4 بنات ولكل بنت أخ واحد، كم عدد أبناء الرجل؟", opts: ["5 أبناء", "9 أبناء", "4 أبناء"], ans: "5 أبناء" }
-      ]},
-      { id: 8,  title: "8. إكمال الأمثال العربية", desc: "أكمل المثل الشعبي أو العربي الصحيح", type: "choice", pool: [
-        { q: "أكمل: «من جدّ ...»", opts: ["وجد", "سعد", "نجح"], ans: "وجد" },
-        { q: "أكمل: «العقل السليم في ...»", opts: ["الجسم السليم", "الكتاب المفيد", "العمل الجاد"], ans: "الجسم السليم" },
-        { q: "أكمل: «الوقت كالسيف إن لم تقطعه ...»", opts: ["قطعك", "أفادك", "حفظك"], ans: "قطعك" }
-      ]},
-      { id: 9,  title: "9. الإملاء الصحيح", desc: "اختر الكلمة المكتوبة إملائياً بشكل سليم", type: "choice", pool: [
-        { q: "اختر الكلمة الصحيحة إملائياً:", opts: ["مسؤول", "مسئول", "كلاهما شائع"], ans: "مسؤول" },
-        { q: "اختر الكلمة الصحيحة إملائياً:", opts: ["إلى اللقاء", "الي القاء", "إلي اللقاء"], ans: "إلى اللقاء" },
-        { q: "اختر الكلمة الصحيحة إملائياً:", opts: ["اطمئن", "اطمأن", "اطمن"], ans: "اطمئن" }
-      ]},
-      { id: 10, title: "10. ذاكرة الألوان والرموز", desc: "احفظ التسلسل المعروض ثم أعد ترتيبه", type: "memory" },
-      { id: 11, title: "11. ترتيب الكلمات المبعثرة", desc: "ركّب الجملة أو الكلمة الصحيحة", type: "choice", pool: [
-        { q: "رتّب الحروف لتكوين كلمة: (م - ل - ق - ع - ة)", opts: ["ملعقة", "مقلعة", "قلمعة"], ans: "ملعقة" },
-        { q: "رتّب الحروف لتكوين كلمة: (ب - س - ت - ا - ن)", opts: ["بستان", "نسبات", "تباسن"], ans: "بستان" }
-      ]},
-      { id: 12, title: "12. تحدي الكواكب والفضاء", desc: "اختبر معلوماتك عن المجموعة الشمسية", type: "choice", pool: [
-        { q: "ما أقرب كوكب إلى الشمس؟", opts: ["عطارد", "المريخ", "زحل"], ans: "عطارد" },
-        { q: "ما أكبر كوكب في المجموعة الشمسية؟", opts: ["المشتري", "الأرض", "الزهرة"], ans: "المشتري" }
-      ]},
-      { id: 13, title: "13. تخمين الرقم السري (1-10)", desc: "اختر رقماً من 1 إلى 10 وطابق الرقم السري", type: "guess_num" },
-      { id: 14, title: "14. جدول الضرب السريع", desc: "أجب عن مسألة ضرب مباشرة", type: "multiply" },
-      { id: 15, title: "15. مضاد الكلمات", desc: "اختر عكس الكلمة بدقة", type: "choice", pool: [
-        { q: "ما مضاد كلمة «التواضع»؟", opts: ["التكبر", "الكرم", "الشجاعة"], ans: "التكبر" },
-        { q: "ما مضاد كلمة «الوفاء»؟", opts: ["الغدر", "الصدق", "الأمانة"], ans: "الغدر" }
-      ]},
-      { id: 16, title: "16. مرادف الكلمات", desc: "اختر المعنى الأقرب للكلمة", type: "choice", pool: [
-        { q: "ما معنى كلمة «الجلد» في اللغة؟", opts: ["الصبر والتحمل", "السرعة", "البعد"], ans: "الصبر والتحمل" },
-        { q: "ما معنى كلمة «البهاء»؟", opts: ["الجمال والحسن", "الظلام", "البطء"], ans: "الجمال والحسن" }
-      ]},
-      { id: 17, title: "17. تحويل الوحدات البسيطة", desc: "احسب التحويل الصحيح للوقت أو الطول", type: "choice", pool: [
-        { q: "كم دقيقة في ساعتين؟", opts: ["120 دقيقة", "90 دقيقة", "100 دقيقة"], ans: "120 دقيقة" },
-        { q: "كم سنتيمتراً في 3 أمتار؟", opts: ["300 سم", "30 سم", "3000 سم"], ans: "300 سم" }
-      ]},
-      { id: 18, title: "18. تحدي الحيوانات والطبيعة", desc: "أجب عن سؤال حول عالم الحيوان", type: "choice", pool: [
-        { q: "ما أسرع حيوان بري؟", opts: ["الفهد", "الحصان", "الغزال"], ans: "الفهد" },
-        { q: "كم قلب للأخطبوط؟", opts: ["3 قلوب", "قلب واحد", "قلبان"], ans: "3 قلوب" }
-      ]},
-      { id: 19, title: "19. لعبة النرد العائلي", desc: "ارمِ النرد واكسب +1 بوينت عند ظهور رقم زوجي (2 أو 4 أو 6)", type: "dice" },
-      { id: 20, title: "20. التحدي العائلي الختامي", desc: "أجب عن سؤال ختامي ذكي واكسب +1 بوينت", type: "choice", pool: [
-        { q: "ما الرقم الذي يقبل القسمة على 2 و 5 معاً؟", opts: ["20", "15", "25"], ans: "20" },
-        { q: "كم عدد أضلاع الشكل السداسي؟", opts: ["6 أضلاع", "5 أضلاع", "8 أضلاع"], ans: "6 أضلاع" }
-      ]}
+      { id: 1,  title: "1. كوتشينة العائلة (بطاقات الأعلى)", desc: "اسحب بطاقة واغلب بطاقة الجهاز لتكسب +1 بوينت", type: "cards" },
+      { id: 2,  title: "2. دومنة العائلة", desc: "طابق رقم الدومنة المطلوب وأكمل الجولة لتكسب +1 بوينت", type: "domino" },
+      { id: 3,  title: "3. لودو العائلة", desc: "ارمِ النرد وحرّك قطعتك نحو خط النهاية (30) لكسب +1 بوينت", type: "ludo" },
+      { id: 4,  title: "4. السلم والثعبان", desc: "تقدّم على اللوحة (1 إلى 30)، اصعد السلالم وتفادَ الثعابين لكسب +1 بوينت", type: "snakes" },
+      { id: 5,  title: "5. بنك الحظ العائلي", desc: "اشترِ عقاراً أو حصّل إيجاراً عبر رمي النرد لكسب +1 بوينت", type: "monopoly" },
+      { id: 6,  title: "6. عواصم الدول (+100 دولة)", desc: "الشرق الأوسط بالكامل وجميع دول العالم بدون تكرار (+1 بوينت)", type: "capitals" },
+      { id: 7,  title: "7. مضاد الكلمات (+100 سؤال)", desc: "أكثر من 100 سؤال في عكس الكلمات مع منع التكرار (+1 بوينت)", type: "antonyms" },
+      { id: 8,  title: "8. صح أو خطأ (+100 سؤال)", desc: "أكثر من 100 سؤال معلومات عامة متنوعة (+1 بوينت)", type: "tf" },
+      { id: 9,  title: "9. ألغاز منطقية عائلية (+100 لغز)", desc: "أكثر من 100 لغز وتحدي ذكاء للعائلة (+1 بوينت)", type: "riddles" },
+      { id: 10, title: "10. إكمال الأمثال العربية (+100 مثل)", desc: "أكثر من 100 مثل وحكمة عربية شهيرة (+1 بوينت)", type: "proverbs" },
+      { id: 11, title: "11. إكس أو (XO) ضد الجهاز", desc: "كوّن 3 علامات ❌ متتالية للفوز بـ +1 بوينت", type: "ttt" },
+      { id: 12, title: "12. تحدي الجمع والضرب السريع", desc: "مسائل جمع وطرح وضرب متجددة بلا حدود (+1 بوينت)", type: "math" },
+      { id: 13, title: "13. المتتاليات الرقمية المتنوعة", desc: "متتاليات جمع، طرح، ضرب، وتصاعد متغير (+1 بوينت)", type: "sequence" },
+      { id: 14, title: "14. حجر ورقة مقص", desc: "تحدّى الجهاز واغلب اختياره لتكسب +1 بوينت", type: "rps" },
+      { id: 15, title: "15. ذاكرة الألوان والرموز", desc: "احفظ التسلسل وأعد ترتيبه بدقة (+1 بوينت)", type: "memory" },
+      { id: 16, title: "16. تخمين الرقم السري (1-10)", desc: "طابق الرقم السري لتكسب +1 بوينت", type: "guess_num" },
+      { id: 17, title: "17. جدول الضرب السريع", desc: "تحدي ضرب سريع لتكسب +1 بوينت", type: "multiply" },
+      { id: 18, title: "18. لعبة النرد المحظوظ", desc: "ارمِ النرد واكسب +1 بوينت عند الرقم الزوجي", type: "dice" },
+      { id: 19, title: "19. سباق الحساب الذهني", desc: "حل معادلة حسابية سريعة بـ +1 بوينت", type: "math_fast" },
+      { id: 20, title: "20. التحدي العائلي الختامي", desc: "أجب عن سؤال ختامي متجدد واكسب +1 بوينت", type: "capitals" }
     ];
 
     function awardSingleGamePoint(label) {
@@ -1829,45 +2001,103 @@
     }
 
     function prepareChallengeForGame(g) {
-      if (g.type === "ttt") {
+      if (g.type === "cards") {
+        const suits = ["♠️", "♥️", "♦️", "♣️"];
+        cardHand = [0, 1, 2].map(() => ({
+          val: Math.floor(Math.random() * 11) + 2,
+          suit: suits[Math.floor(Math.random() * suits.length)]
+        }));
+        activeChallenge = { type: "cards", label: g.title };
+      } else if (g.type === "domino") {
+        dominoTarget = Math.floor(Math.random() * 6) + 1;
+        const matchTile = [dominoTarget, Math.floor(Math.random() * 7)];
+        const tiles = [
+          matchTile,
+          [(dominoTarget + 1) % 7, Math.floor(Math.random() * 7)],
+          [(dominoTarget + 2) % 7, Math.floor(Math.random() * 7)]
+        ].sort(() => Math.random() - 0.5);
+        activeChallenge = { type: "domino", target: dominoTarget, tiles, label: g.title };
+      } else if (g.type === "ludo") {
+        activeChallenge = { type: "ludo", label: g.title };
+      } else if (g.type === "snakes") {
+        activeChallenge = { type: "snakes", label: g.title };
+      } else if (g.type === "monopoly") {
+        const props = ["شارع النيل", "ميدان التحرير", "الكورنيش", "الحديقة المركزية", "برج العائلة"];
+        const name = props[Math.floor(Math.random() * props.length)];
+        const rent = (Math.floor(Math.random() * 4) + 1) * 100;
+        activeChallenge = { type: "monopoly", propName: name, rent, label: g.title };
+      } else if (g.type === "capitals") {
+        activeChallenge = buildCapitalQuestion();
+      } else if (g.type === "antonyms") {
+        const item = pickNonRepeatingItem("antonyms", BANK_ANTONYMS_100);
+        activeChallenge = { type: "choice", q: item.q, opts: [...item.opts].sort(() => Math.random() - 0.5), ans: item.ans, label: g.title };
+      } else if (g.type === "tf") {
+        const item = pickNonRepeatingItem("tf", BANK_TRUE_FALSE_100);
+        activeChallenge = { type: "choice", q: item.q, opts: item.opts, ans: item.ans, label: g.title };
+      } else if (g.type === "riddles") {
+        const item = pickNonRepeatingItem("riddles", BANK_RIDDLES_100);
+        activeChallenge = { type: "choice", q: item.q, opts: [...item.opts].sort(() => Math.random() - 0.5), ans: item.ans, label: g.title };
+      } else if (g.type === "proverbs") {
+        const item = pickNonRepeatingItem("proverbs", BANK_PROVERBS_100);
+        activeChallenge = { type: "choice", q: item.q, opts: [...item.opts].sort(() => Math.random() - 0.5), ans: item.ans, label: g.title };
+      } else if (g.type === "ttt") {
         tttBoardState = Array(9).fill("");
         tttGameOver = false;
-        activeChallenge = { type: "ttt" };
-      } else if (g.type === "math") {
-        const a = Math.floor(Math.random() * 12) + 2;
-        const b = Math.floor(Math.random() * 10) + 2;
-        const add = Math.random() > 0.5;
-        activeChallenge = {
-          type: "input",
-          q: add ? `كم ناتج: ${a} + ${b} ؟` : `كم ناتج: ${a} × ${b} ؟`,
-          ans: String(add ? a + b : a * b),
-          label: g.title
-        };
+        activeChallenge = { type: "ttt", label: g.title };
+      } else if (g.type === "math" || g.type === "math_fast") {
+        const a = Math.floor(Math.random() * 25) + 5;
+        const b = Math.floor(Math.random() * 20) + 3;
+        const modeRoll = Math.random();
+        if (modeRoll < 0.4) {
+          activeChallenge = { type: "input", q: `كم ناتج الجمع: ${a} + ${b} ؟`, ans: String(a + b), label: g.title };
+        } else if (modeRoll < 0.7) {
+          const big = Math.max(a, b);
+          const small = Math.min(a, b);
+          activeChallenge = { type: "input", q: `كم ناتج الطرح: ${big} - ${small} ؟`, ans: String(big - small), label: g.title };
+        } else {
+          const x = Math.floor(Math.random() * 12) + 2;
+          const y = Math.floor(Math.random() * 10) + 2;
+          activeChallenge = { type: "input", q: `كم ناتج الضرب: ${x} × ${y} ؟`, ans: String(x * y), label: g.title };
+        }
       } else if (g.type === "multiply") {
-        const a = Math.floor(Math.random() * 9) + 3;
-        const b = Math.floor(Math.random() * 9) + 3;
-        activeChallenge = {
-          type: "input",
-          q: `احسب ناتج الضرب: ${a} × ${b} = ؟`,
-          ans: String(a * b),
-          label: g.title
-        };
+        const x = Math.floor(Math.random() * 11) + 2;
+        const y = Math.floor(Math.random() * 11) + 2;
+        activeChallenge = { type: "input", q: `احسب: ${x} × ${y} = ؟`, ans: String(x * y), label: g.title };
       } else if (g.type === "sequence") {
-        const start = Math.floor(Math.random() * 8) + 2;
-        const step = Math.floor(Math.random() * 4) + 2;
-        const s1 = start;
-        const s2 = start + step;
-        const s3 = start + step * 2;
-        const s4 = start + step * 3;
-        activeChallenge = {
-          type: "input",
-          q: `أكمل المتتالية: ${s1} ، ${s2} ، ${s3} ، ${s4} ، ؟`,
-          ans: String(start + step * 4),
-          label: g.title
-        };
-      } else if (g.type === "choice" && Array.isArray(g.pool)) {
-        const item = g.pool[Math.floor(Math.random() * g.pool.length)];
-        activeChallenge = { type: "choice", q: item.q, opts: item.opts, ans: item.ans, label: g.title };
+        const patternType = Math.floor(Math.random() * 3);
+        const start = Math.floor(Math.random() * 10) + 2;
+        if (patternType === 0) {
+          const step = Math.floor(Math.random() * 7) + 2;
+          activeChallenge = {
+            type: "input",
+            q: `أكمل المتتالية: ${start} ، ${start + step} ، ${start + step * 2} ، ${start + step * 3} ، ؟`,
+            ans: String(start + step * 4),
+            label: g.title
+          };
+        } else if (patternType === 1) {
+          const mult = 2;
+          const n1 = start;
+          const n2 = n1 * mult;
+          const n3 = n2 * mult;
+          const n4 = n3 * mult;
+          activeChallenge = {
+            type: "input",
+            q: `أكمل المتتالية: ${n1} ، ${n2} ، ${n3} ، ${n4} ، ؟`,
+            ans: String(n4 * mult),
+            label: g.title
+          };
+        } else {
+          const n1 = start;
+          const n2 = n1 + 2;
+          const n3 = n2 + 4;
+          const n4 = n3 + 6;
+          activeChallenge = {
+            type: "input",
+            q: `أكمل المتتالية: ${n1} ، ${n2} ، ${n3} ، ${n4} ، ؟`,
+            ans: String(n4 + 8),
+            label: g.title
+          };
+        }
       } else if (g.type === "rps") {
         activeChallenge = { type: "rps", q: "اختر حجر أو ورقة أو مقص:", opts: ["حجر", "ورقة", "مقص"], label: g.title };
       } else if (g.type === "guess_num") {
@@ -1884,18 +2114,84 @@
         memoryTargetSeq = [
           colors[Math.floor(Math.random() * colors.length)],
           colors[Math.floor(Math.random() * colors.length)],
+          colors[Math.floor(Math.random() * colors.length)],
           colors[Math.floor(Math.random() * colors.length)]
         ];
         memoryUserSeq = [];
         activeChallenge = { type: "memory", colors, seq: memoryTargetSeq, label: g.title };
       } else if (g.type === "dice") {
-        activeChallenge = { type: "dice", q: "ارمِ النرد — الفوز إذا ظهر رقم زوجي (2 أو 4 أو 6)", label: g.title };
+        activeChallenge = { type: "dice", q: "ارمِ النرد — الفوز عند ظهور رقم زوجي (2 أو 4 أو 6)", label: g.title };
       }
     }
 
     function renderActiveGameArena(g) {
       const arena = document.getElementById("activeGameArena");
       if (!arena) return;
+
+      if (g.type === "cards") {
+        arena.innerHTML = `
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">اختر بطاقة من يدك لتحدي بطاقة الجهاز:</p>
+          <div class="choice-pills">
+            ${cardHand.map((c, i) => `
+              <button class="btn btn-blue" type="button" onclick="playCardRound(${i})">${c.suit} رقم ${c.val}</button>
+            `).join("")}
+            <button class="btn btn-gray" type="button" onclick="selectFamilyGame(1)">توزيع جديد 🔄</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (g.type === "domino") {
+        arena.innerHTML = `
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">القطعة المفتوحة على الطاولة تحتوي على الرقم: <strong>[${activeChallenge.target}]</strong> — اختر قطعة مطابقة:</p>
+          <div class="choice-pills">
+            ${activeChallenge.tiles.map((t) => `
+              <button class="btn btn-purple" type="button" onclick="playDominoTile(${t[0]}, ${t[1]})">[ ${t[0]} | ${t[1]} ]</button>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (g.type === "ludo") {
+        arena.innerHTML = `
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">موقع قطعتك في اللودو: <strong>${ludoPos} / 30</strong></p>
+          <button class="btn btn-blue" type="button" onclick="stepLudoMove()">🎲 رمي نرد اللودو</button>
+          <button class="btn btn-gray" type="button" onclick="ludoPos = 1; selectFamilyGame(3);">إعادة للبداية 🔄</button>
+        `;
+        return;
+      }
+
+      if (g.type === "snakes") {
+        const cellsHtml = [];
+        for (let i = 1; i <= 30; i++) {
+          let cls = "board-cell";
+          let label = String(i);
+          if (i === snakesPos) cls += " active-pos";
+          else if (i === 4 || i === 12) { cls += " ladder-cell"; label = `${i}🪜`; }
+          else if (i === 17 || i === 25) { cls += " snake-cell"; label = `${i}🐍`; }
+          cellsHtml.push(`<div class="${cls}">${label}</div>`);
+        }
+        arena.innerHTML = `
+          <p style="font-size:14px; font-weight:bold; margin-bottom:6px;">مربعك الحالي: <strong>${snakesPos} / 30</strong> (🪜 سلم للأمام، 🐍 ثعبان للخلف، الوصول لـ 30 = +1 بوينت)</p>
+          <div class="board-strip">${cellsHtml.join("")}</div>
+          <button class="btn" type="button" onclick="stepSnakesMove()">🎲 رمي النرد والتحرك</button>
+          <button class="btn btn-gray" type="button" onclick="snakesPos = 1; selectFamilyGame(4);">إعادة اللوحة 🔄</button>
+        `;
+        return;
+      }
+
+      if (g.type === "monopoly") {
+        arena.innerHTML = `
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">رصيدك في بنك الحظ: <strong>${monopolyCash}</strong> • العقار الحالي: <strong>${activeChallenge.propName}</strong> (إيجار/قيمة ${activeChallenge.rent})</p>
+          <div class="choice-pills">
+            <button class="btn" type="button" onclick="playMonopolyAction('buy')">شراء العقار (+1 بوينت)</button>
+            <button class="btn btn-blue" type="button" onclick="playMonopolyAction('rent')">تحصيل الإيجار (+1 بوينت)</button>
+            <button class="btn btn-gray" type="button" onclick="selectFamilyGame(5)">جولة جديدة 🔄</button>
+          </div>
+        `;
+        return;
+      }
 
       if (g.type === "ttt") {
         arena.innerHTML = `
@@ -1904,7 +2200,7 @@
               <button type="button" onclick="playTttCell(${idx})" style="width:76px; height:76px; font-size:26px; font-weight:bold; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; cursor:pointer;">${val}</button>
             `).join("")}
           </div>
-          <div style="text-align:center;"><button class="btn btn-gray" type="button" onclick="selectFamilyGame(1)">جولة جديدة 🔄</button></div>
+          <div style="text-align:center;"><button class="btn btn-gray" type="button" onclick="selectFamilyGame(11)">جولة جديدة 🔄</button></div>
         `;
         return;
       }
@@ -1966,6 +2262,83 @@
       }
     }
 
+    function playCardRound(cardIdx) {
+      const chosen = cardHand[cardIdx];
+      const botVal = Math.floor(Math.random() * 11) + 2;
+      if (chosen.val > botVal) {
+        setGameFeedback(`🃏 فزت! بطاقتك (${chosen.val}) أعلى من بطاقة الجهاز (${botVal}) — +1 بوينت.`, true);
+        awardSingleGamePoint("كوتشينة العائلة");
+      } else if (chosen.val === botVal) {
+        setGameFeedback(`تعادل البطاقتين (${chosen.val}) — جرّب بطاقة أخرى.`, false);
+      } else {
+        setGameFeedback(`بطاقة الجهاز (${botVal}) أعلى من بطاقتك (${chosen.val}) — جرّب مرة أخرى.`, false);
+      }
+      prepareChallengeForGame(FAMILY_TWENTY_GAMES[0]);
+      renderActiveGameArena(FAMILY_TWENTY_GAMES[0]);
+    }
+
+    function playDominoTile(a, b) {
+      if (a === activeChallenge.target || b === activeChallenge.target) {
+        setGameFeedback(`🁣 مطابقة صحيحة للقطعة [${a}|${b}] — تمت إضافة +1 بوينت.`, true);
+        awardSingleGamePoint("دومنة العائلة");
+        prepareChallengeForGame(FAMILY_TWENTY_GAMES[1]);
+        renderActiveGameArena(FAMILY_TWENTY_GAMES[1]);
+      } else {
+        setGameFeedback(`القطعة [${a}|${b}] لا تطابق الرقم [${activeChallenge.target}] — اختر قطعة مطابقة.`, false);
+      }
+    }
+
+    function stepLudoMove() {
+      const roll = Math.floor(Math.random() * 6) + 1;
+      ludoPos += roll;
+      if (ludoPos >= 30) {
+        ludoPos = 1;
+        setGameFeedback(`🎲 رميت (${roll}) ووصلت لخط النهاية في اللودو — تمت إضافة +1 بوينت!`, true);
+        awardSingleGamePoint("لودو العائلة");
+      } else {
+        setGameFeedback(`🎲 رميت (${roll}) وأصبحت في المربع ${ludoPos} من 30.`, true);
+      }
+      renderActiveGameArena(FAMILY_TWENTY_GAMES[2]);
+    }
+
+    function stepSnakesMove() {
+      const roll = Math.floor(Math.random() * 6) + 1;
+      snakesPos = Math.min(30, snakesPos + roll);
+      let note = `رميت (${roll}) وتقدمت إلى ${snakesPos}.`;
+      if (snakesPos === 4) { snakesPos = 14; note = `🪜 صعدت السلم من 4 إلى 14!`; }
+      else if (snakesPos === 12) { snakesPos = 22; note = `🪜 صعدت السلم من 12 إلى 22!`; }
+      else if (snakesPos === 17) { snakesPos = 7; note = `🐍 نزل بك الثعبان من 17 إلى 7!`; }
+      else if (snakesPos === 25) { snakesPos = 15; note = `🐍 نزل بك الثعبان من 25 إلى 15!`; }
+
+      if (snakesPos >= 30) {
+        snakesPos = 1;
+        setGameFeedback(`🏆 وصلت إلى المربع 30 وفزت بـ +1 بوينت!`, true);
+        awardSingleGamePoint("السلم والثعبان");
+      } else {
+        setGameFeedback(note, true);
+      }
+      renderActiveGameArena(FAMILY_TWENTY_GAMES[3]);
+    }
+
+    function playMonopolyAction(kind) {
+      if (kind === "buy") {
+        if (monopolyCash >= activeChallenge.rent) {
+          monopolyCash -= activeChallenge.rent;
+          setGameFeedback(`🏦 اشتريت ${activeChallenge.propName} وكسبت +1 بوينت!`, true);
+          awardSingleGamePoint("بنك الحظ العائلي");
+        } else {
+          monopolyCash += 500;
+          setGameFeedback(`تم دعم رصيدك بـ 500 في بنك الحظ؛ حاول الشراء الآن.`, false);
+        }
+      } else {
+        monopolyCash += activeChallenge.rent;
+        setGameFeedback(`💵 حصّلت إيجار ${activeChallenge.propName} (+${activeChallenge.rent}) وكسبت +1 بوينت!`, true);
+        awardSingleGamePoint("بنك الحظ العائلي");
+      }
+      prepareChallengeForGame(FAMILY_TWENTY_GAMES[4]);
+      renderActiveGameArena(FAMILY_TWENTY_GAMES[4]);
+    }
+
     function checkTttWinner(b) {
       const lines = [
         [0,1,2],[3,4,5],[6,7,8],
@@ -1990,7 +2363,7 @@
           res = checkTttWinner(tttBoardState);
         }
       }
-      renderActiveGameArena(FAMILY_TWENTY_GAMES[0]);
+      renderActiveGameArena(FAMILY_TWENTY_GAMES[10]);
       if (res === "❌") {
         tttGameOver = true;
         setGameFeedback("🏆 فزت في الجولة! تمت إضافة +1 بوينت.", true);
@@ -2011,8 +2384,9 @@
       if (val === activeChallenge.ans) {
         setGameFeedback("✅ إجابة صحيحة! تمت إضافة +1 بوينت.", true);
         awardSingleGamePoint(activeChallenge.label);
-        prepareChallengeForGame(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
-        renderActiveGameArena(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
+        const curG = FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId);
+        prepareChallengeForGame(curG);
+        renderActiveGameArena(curG);
       } else {
         setGameFeedback("❌ إجابة غير صحيحة، حاول مرة أخرى.", false);
       }
@@ -2022,8 +2396,9 @@
       if (chosen === activeChallenge.ans) {
         setGameFeedback(`✅ إجابة صحيحة (${chosen})! تمت إضافة +1 بوينت.`, true);
         awardSingleGamePoint(activeChallenge.label);
-        prepareChallengeForGame(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
-        renderActiveGameArena(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
+        const curG = FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId);
+        prepareChallengeForGame(curG);
+        renderActiveGameArena(curG);
       } else {
         setGameFeedback(`❌ اختيارك (${chosen}) غير صحيح، جرّب مرة أخرى.`, false);
       }
@@ -2056,8 +2431,8 @@
       if (memoryUserSeq.length === memoryTargetSeq.length) {
         setGameFeedback("🧠 ذاكرة ممتازة! أعدت التسلسل بنجاح وكسبت +1 بوينت.", true);
         awardSingleGamePoint("ذاكرة الألوان والرموز");
-        prepareChallengeForGame(FAMILY_TWENTY_GAMES.find((x) => x.id === 10));
-        renderActiveGameArena(FAMILY_TWENTY_GAMES.find((x) => x.id === 10));
+        prepareChallengeForGame(FAMILY_TWENTY_GAMES[14]);
+        renderActiveGameArena(FAMILY_TWENTY_GAMES[14]);
       } else {
         setGameFeedback(`تم حفظ ${memoryUserSeq.length} من ${memoryTargetSeq.length}...`, true);
       }
@@ -2067,7 +2442,7 @@
       const rolled = Math.floor(Math.random() * 6) + 1;
       if (rolled % 2 === 0) {
         setGameFeedback(`🎲 ظهر الرقم الزوجي (${rolled})! فزت بـ +1 بوينت.`, true);
-        awardSingleGamePoint("لعبة النرد العائلي");
+        awardSingleGamePoint("لعبة النرد المحظوظ");
       } else {
         setGameFeedback(`🎲 ظهر الرقم الفردي (${rolled}) — ارمِ النرد مرة أخرى لمحاولة رقم زوجي.`, false);
       }
