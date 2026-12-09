@@ -150,6 +150,9 @@
     .budget-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     .budget-table th, .budget-table td { padding: 10px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
 
+    .game-stage-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .choice-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 4000; padding: 15px; }
     .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
     .modal-card { background: #ffffff; color: #0f172a; width: 100%; max-width: 450px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: right; max-height: 90vh; overflow-y: auto; }
@@ -443,7 +446,7 @@
               <div class="more-tile-icon" style="background:#f3e8ff;">🎮</div>
               <div>
                 <span class="more-tile-title">الألعاب والتحديات</span>
-                <span class="more-tile-sub">ألعاب عائلية وبوينتات</span>
+                <span class="more-tile-sub">20 لعبة • كل لعبة = +1 بوينت</span>
               </div>
             </div>
             <div class="more-tile" id="dadBudgetTile" style="display:none;" onclick="openSubSection('budgetTab')">
@@ -516,38 +519,33 @@
       <div id="gamesTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>🎮 ركن الألعاب والتحديات العائلية</h3>
+          <h3>🎮 ركن الـ 20 لعبة العائلية (كل فوز أو إجابة صحيحة = +1 بوينت)</h3>
           <p style="font-size:13px; color:#475569; margin-bottom:12px;">
-            العب واكسب بوينتات تضاف فوراً لرصيدك وتتحول تلقائياً في المحفظة وتُحفظ على السحابة.
+            جميع الألعاب تمنح <strong>+1 بوينت فقط</strong> لكل فوز أو إجابة صحيحة، وتُحفظ وتُزامن تلقائياً مع Firebase.
           </p>
 
           <div class="stats" style="margin-bottom:14px;">
             <div class="card points">
               <span>رصيدك من الألعاب 🎮</span>
               <h2 id="gameScoreDisplay">0</h2>
-              <p>يُضاف مباشرة إلى بوينتات حسابك</p>
+              <p>كل لعبة ناجحة = +1 بوينت</p>
             </div>
           </div>
 
-          <div class="box" style="background:#f8fafc; margin-bottom:14px;">
-            <h3>⚡ تحدي الرياضيات السريع (+15 بوينت)</h3>
-            <p id="mathGameQuestion" style="font-size:16px; font-weight:bold; color:#0f294a; margin-bottom:10px;"></p>
-            <div class="form-row">
-              <input type="number" id="mathGameAnswerInput" placeholder="اكتب الناتج..." onkeypress="if(event.key==='Enter') checkMathGameAnswer()">
-              <button class="btn" type="button" onclick="checkMathGameAnswer()">تحقق ✓</button>
-              <button class="btn btn-gray" type="button" onclick="generateMathQuestion()">سؤال جديد 🔄</button>
+          <div class="game-stage-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong id="activeGameTitle" style="color:#0f294a; font-size:15px;">1. تحدي إكس أو (XO) — الفوز = +1 بوينت</strong>
+              <span class="badge">+1 بوينت</span>
             </div>
-            <div id="mathGameFeedback" style="font-size:13px; font-weight:bold; color:#15803d;"></div>
+            <p id="activeGamePrompt" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;">
+              العب ضد الجهاز في شبكة 3×3؛ كوّن صفاً أو عموداً أو قطراً بـ ❌ لتكسب +1 بوينت.
+            </p>
+            <div id="activeGameArena"></div>
+            <div id="activeGameFeedback" style="font-size:13px; font-weight:bold; color:#15803d; margin-top:10px;"></div>
           </div>
 
-          <div class="box" style="background:#f8fafc; margin-bottom:0;">
-            <h3>⭕❌ لعبة إكس أو (الفوز = +20 بوينت)</h3>
-            <div id="tttStatusText" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;">دورك الآن (❌) ضد الجهاز (⭕)</div>
-            <div id="tttBoard" style="display:grid; grid-template-columns:repeat(3, 76px); gap:8px; justify-content:center; margin-bottom:12px;"></div>
-            <div style="text-align:center;">
-              <button class="btn btn-blue" type="button" onclick="resetTicTacToe()">جولة جديدة 🔄</button>
-            </div>
-          </div>
+          <h3 style="margin-top:16px;">🕹️ اختر من بين 20 لعبة وتحدياً (كل لعبة = +1 بوينت)</h3>
+          <div id="gamesCatalogGrid" class="rewards-grid"></div>
         </div>
       </div>
 
@@ -745,9 +743,13 @@
     let familyChannel = null;
     let cloudSyncTimer = null;
     let isSyncingFromCloud = false;
-    let currentMathProblem = null;
+
+    let selectedGameId = 1;
     let tttBoardState = Array(9).fill("");
     let tttGameOver = false;
+    let activeChallenge = null;
+    let memoryTargetSeq = [];
+    let memoryUserSeq = [];
 
     if ("BroadcastChannel" in window) {
       try {
@@ -1734,43 +1736,233 @@
       saveState();
     }
 
-    function awardGamePoints(pts, label) {
+    // ==================== 20 لعبة حقيقية (كل لعبة = +1 بوينت فقط) ====================
+    const FAMILY_TWENTY_GAMES = [
+      { id: 1,  title: "1. إكس أو (XO) ضد الجهاز", desc: "كوّن 3 علامات ❌ متتالية لتفوز بنقطة واحدة", type: "ttt" },
+      { id: 2,  title: "2. تحدي الجمع والضرب الذهني", desc: "حل مسألة حسابية سريعة واكسب +1 بوينت", type: "math" },
+      { id: 3,  title: "3. المتتالية الرقمية", desc: "اكتشف الرقم التالي في السلسلة العددية", type: "sequence" },
+      { id: 4,  title: "4. حجر ورقة مقص", desc: "تحدّى الجهاز واغلب اختياره لتكسب +1 بوينت", type: "rps" },
+      { id: 5,  title: "5. عواصم الدول", desc: "اختر عاصمة الدولة الصحيحة", type: "choice", pool: [
+        { q: "ما عاصمة مصر؟", opts: ["القاهرة", "الإسكندرية", "الجيزة"], ans: "القاهرة" },
+        { q: "ما عاصمة السعودية؟", opts: ["جدة", "الرياض", "الدمام"], ans: "الرياض" },
+        { q: "ما عاصمة الأردن؟", opts: ["العقبة", "إربد", "عمّان"], ans: "عمّان" }
+      ]},
+      { id: 6,  title: "6. صح أم خطأ؟ (معلومات عامة)", desc: "حدّد صحة العبارة العلمية أو الجغرافية", type: "choice", pool: [
+        { q: "الأرض تدور حول الشمس؟", opts: ["صح", "خطأ"], ans: "صح" },
+        { q: "الماء يغلي عند 50 درجة مئوية في الظروف العادية؟", opts: ["صح", "خطأ"], ans: "خطأ" },
+        { q: "عدد أيام الأسبوع 7 أيام؟", opts: ["صح", "خطأ"], ans: "صح" }
+      ]},
+      { id: 7,  title: "7. لغز منطقي عائلي", desc: "فكّر بذكاء واختر الإجابة المنطقية", type: "choice", pool: [
+        { q: "ما الشيء الذي يمشي بلا أقدام ويسمع بلا أذنين؟", opts: ["الريح", "القطار", "الظل"], ans: "الريح" },
+        { q: "ما الشهر الذي إذا حذفت أول حرف منه صار اسم فاكهة؟", opts: ["تموز", "مارس", "أبريل"], ans: "تموز" },
+        { q: "أب لديه 4 بنات ولكل بنت أخ واحد، كم عدد أبناء الرجل؟", opts: ["5 أبناء", "9 أبناء", "4 أبناء"], ans: "5 أبناء" }
+      ]},
+      { id: 8,  title: "8. إكمال الأمثال العربية", desc: "أكمل المثل الشعبي أو العربي الصحيح", type: "choice", pool: [
+        { q: "أكمل: «من جدّ ...»", opts: ["وجد", "سعد", "نجح"], ans: "وجد" },
+        { q: "أكمل: «العقل السليم في ...»", opts: ["الجسم السليم", "الكتاب المفيد", "العمل الجاد"], ans: "الجسم السليم" },
+        { q: "أكمل: «الوقت كالسيف إن لم تقطعه ...»", opts: ["قطعك", "أفادك", "حفظك"], ans: "قطعك" }
+      ]},
+      { id: 9,  title: "9. الإملاء الصحيح", desc: "اختر الكلمة المكتوبة إملائياً بشكل سليم", type: "choice", pool: [
+        { q: "اختر الكلمة الصحيحة إملائياً:", opts: ["مسؤول", "مسئول", "كلاهما شائع"], ans: "مسؤول" },
+        { q: "اختر الكلمة الصحيحة إملائياً:", opts: ["إلى اللقاء", "الي القاء", "إلي اللقاء"], ans: "إلى اللقاء" },
+        { q: "اختر الكلمة الصحيحة إملائياً:", opts: ["اطمئن", "اطمأن", "اطمن"], ans: "اطمئن" }
+      ]},
+      { id: 10, title: "10. ذاكرة الألوان والرموز", desc: "احفظ التسلسل المعروض ثم أعد ترتيبه", type: "memory" },
+      { id: 11, title: "11. ترتيب الكلمات المبعثرة", desc: "ركّب الجملة أو الكلمة الصحيحة", type: "choice", pool: [
+        { q: "رتّب الحروف لتكوين كلمة: (م - ل - ق - ع - ة)", opts: ["ملعقة", "مقلعة", "قلمعة"], ans: "ملعقة" },
+        { q: "رتّب الحروف لتكوين كلمة: (ب - س - ت - ا - ن)", opts: ["بستان", "نسبات", "تباسن"], ans: "بستان" }
+      ]},
+      { id: 12, title: "12. تحدي الكواكب والفضاء", desc: "اختبر معلوماتك عن المجموعة الشمسية", type: "choice", pool: [
+        { q: "ما أقرب كوكب إلى الشمس؟", opts: ["عطارد", "المريخ", "زحل"], ans: "عطارد" },
+        { q: "ما أكبر كوكب في المجموعة الشمسية؟", opts: ["المشتري", "الأرض", "الزهرة"], ans: "المشتري" }
+      ]},
+      { id: 13, title: "13. تخمين الرقم السري (1-10)", desc: "اختر رقماً من 1 إلى 10 وطابق الرقم السري", type: "guess_num" },
+      { id: 14, title: "14. جدول الضرب السريع", desc: "أجب عن مسألة ضرب مباشرة", type: "multiply" },
+      { id: 15, title: "15. مضاد الكلمات", desc: "اختر عكس الكلمة بدقة", type: "choice", pool: [
+        { q: "ما مضاد كلمة «التواضع»؟", opts: ["التكبر", "الكرم", "الشجاعة"], ans: "التكبر" },
+        { q: "ما مضاد كلمة «الوفاء»؟", opts: ["الغدر", "الصدق", "الأمانة"], ans: "الغدر" }
+      ]},
+      { id: 16, title: "16. مرادف الكلمات", desc: "اختر المعنى الأقرب للكلمة", type: "choice", pool: [
+        { q: "ما معنى كلمة «الجلد» في اللغة؟", opts: ["الصبر والتحمل", "السرعة", "البعد"], ans: "الصبر والتحمل" },
+        { q: "ما معنى كلمة «البهاء»؟", opts: ["الجمال والحسن", "الظلام", "البطء"], ans: "الجمال والحسن" }
+      ]},
+      { id: 17, title: "17. تحويل الوحدات البسيطة", desc: "احسب التحويل الصحيح للوقت أو الطول", type: "choice", pool: [
+        { q: "كم دقيقة في ساعتين؟", opts: ["120 دقيقة", "90 دقيقة", "100 دقيقة"], ans: "120 دقيقة" },
+        { q: "كم سنتيمتراً في 3 أمتار؟", opts: ["300 سم", "30 سم", "3000 سم"], ans: "300 سم" }
+      ]},
+      { id: 18, title: "18. تحدي الحيوانات والطبيعة", desc: "أجب عن سؤال حول عالم الحيوان", type: "choice", pool: [
+        { q: "ما أسرع حيوان بري؟", opts: ["الفهد", "الحصان", "الغزال"], ans: "الفهد" },
+        { q: "كم قلب للأخطبوط؟", opts: ["3 قلوب", "قلب واحد", "قلبان"], ans: "3 قلوب" }
+      ]},
+      { id: 19, title: "19. لعبة النرد العائلي", desc: "ارمِ النرد واكسب +1 بوينت عند ظهور رقم زوجي (2 أو 4 أو 6)", type: "dice" },
+      { id: 20, title: "20. التحدي العائلي الختامي", desc: "أجب عن سؤال ختامي ذكي واكسب +1 بوينت", type: "choice", pool: [
+        { q: "ما الرقم الذي يقبل القسمة على 2 و 5 معاً؟", opts: ["20", "15", "25"], ans: "20" },
+        { q: "كم عدد أضلاع الشكل السداسي؟", opts: ["6 أضلاع", "5 أضلاع", "8 أضلاع"], ans: "6 أضلاع" }
+      ]}
+    ];
+
+    function awardSingleGamePoint(label) {
       if (!currentUser) return;
       if (!state.gameScores) state.gameScores = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
-      state.gameScores[currentUser] = (state.gameScores[currentUser] || 0) + pts;
-      state.points[currentUser] = (state.points[currentUser] || 0) + pts;
-      pushNotification(currentUser, `🎮 ربحت +${pts} بوينت من ${label}!`);
+      state.gameScores[currentUser] = (state.gameScores[currentUser] || 0) + 1;
+      state.points[currentUser] = (state.points[currentUser] || 0) + 1;
+      pushNotification(currentUser, `🎮 ربحت +1 بوينت من ${label}!`);
       saveState();
     }
 
-    function generateMathQuestion() {
-      const a = Math.floor(Math.random() * 12) + 2;
-      const b = Math.floor(Math.random() * 10) + 2;
-      const isAdd = Math.random() > 0.45;
-      currentMathProblem = isAdd
-        ? { text: `كم ناتج: ${a} + ${b} ؟`, answer: a + b }
-        : { text: `كم ناتج: ${a} × ${b} ؟`, answer: a * b };
-      const qEl = document.getElementById("mathGameQuestion");
-      if (qEl) qEl.textContent = currentMathProblem.text;
-      const inp = document.getElementById("mathGameAnswerInput");
-      if (inp) inp.value = "";
+    function setGameFeedback(msg, isSuccess = true) {
+      const fb = document.getElementById("activeGameFeedback");
+      if (!fb) return;
+      fb.style.color = isSuccess ? "#15803d" : "#dc2626";
+      fb.textContent = msg;
     }
 
-    function checkMathGameAnswer() {
-      if (!currentMathProblem) generateMathQuestion();
-      const inp = document.getElementById("mathGameAnswerInput");
-      const fb = document.getElementById("mathGameFeedback");
-      const userVal = parseInt(inp?.value, 10);
-      if (Number.isNaN(userVal)) {
-        if (fb) fb.textContent = "اكتب رقماً أولاً.";
+    function selectFamilyGame(gameId) {
+      selectedGameId = gameId;
+      const g = FAMILY_TWENTY_GAMES.find((x) => x.id === gameId) || FAMILY_TWENTY_GAMES[0];
+      document.getElementById("activeGameTitle").textContent = `${g.title} — الفوز = +1 بوينت`;
+      document.getElementById("activeGamePrompt").textContent = g.desc;
+      setGameFeedback("");
+      prepareChallengeForGame(g);
+      renderActiveGameArena(g);
+      renderTwentyGamesCatalog();
+    }
+
+    function prepareChallengeForGame(g) {
+      if (g.type === "ttt") {
+        tttBoardState = Array(9).fill("");
+        tttGameOver = false;
+        activeChallenge = { type: "ttt" };
+      } else if (g.type === "math") {
+        const a = Math.floor(Math.random() * 12) + 2;
+        const b = Math.floor(Math.random() * 10) + 2;
+        const add = Math.random() > 0.5;
+        activeChallenge = {
+          type: "input",
+          q: add ? `كم ناتج: ${a} + ${b} ؟` : `كم ناتج: ${a} × ${b} ؟`,
+          ans: String(add ? a + b : a * b),
+          label: g.title
+        };
+      } else if (g.type === "multiply") {
+        const a = Math.floor(Math.random() * 9) + 3;
+        const b = Math.floor(Math.random() * 9) + 3;
+        activeChallenge = {
+          type: "input",
+          q: `احسب ناتج الضرب: ${a} × ${b} = ؟`,
+          ans: String(a * b),
+          label: g.title
+        };
+      } else if (g.type === "sequence") {
+        const start = Math.floor(Math.random() * 8) + 2;
+        const step = Math.floor(Math.random() * 4) + 2;
+        const s1 = start;
+        const s2 = start + step;
+        const s3 = start + step * 2;
+        const s4 = start + step * 3;
+        activeChallenge = {
+          type: "input",
+          q: `أكمل المتتالية: ${s1} ، ${s2} ، ${s3} ، ${s4} ، ؟`,
+          ans: String(start + step * 4),
+          label: g.title
+        };
+      } else if (g.type === "choice" && Array.isArray(g.pool)) {
+        const item = g.pool[Math.floor(Math.random() * g.pool.length)];
+        activeChallenge = { type: "choice", q: item.q, opts: item.opts, ans: item.ans, label: g.title };
+      } else if (g.type === "rps") {
+        activeChallenge = { type: "rps", q: "اختر حجر أو ورقة أو مقص:", opts: ["حجر", "ورقة", "مقص"], label: g.title };
+      } else if (g.type === "guess_num") {
+        const secret = Math.floor(Math.random() * 10) + 1;
+        activeChallenge = {
+          type: "choice",
+          q: "خمن الرقم السري (من 1 إلى 10):",
+          opts: ["1","2","3","4","5","6","7","8","9","10"],
+          ans: String(secret),
+          label: g.title
+        };
+      } else if (g.type === "memory") {
+        const colors = ["🔴", "🔵", "🟢", "🟡"];
+        memoryTargetSeq = [
+          colors[Math.floor(Math.random() * colors.length)],
+          colors[Math.floor(Math.random() * colors.length)],
+          colors[Math.floor(Math.random() * colors.length)]
+        ];
+        memoryUserSeq = [];
+        activeChallenge = { type: "memory", colors, seq: memoryTargetSeq, label: g.title };
+      } else if (g.type === "dice") {
+        activeChallenge = { type: "dice", q: "ارمِ النرد — الفوز إذا ظهر رقم زوجي (2 أو 4 أو 6)", label: g.title };
+      }
+    }
+
+    function renderActiveGameArena(g) {
+      const arena = document.getElementById("activeGameArena");
+      if (!arena) return;
+
+      if (g.type === "ttt") {
+        arena.innerHTML = `
+          <div id="tttBoard" style="display:grid; grid-template-columns:repeat(3, 76px); gap:8px; justify-content:center; margin-bottom:10px;">
+            ${tttBoardState.map((val, idx) => `
+              <button type="button" onclick="playTttCell(${idx})" style="width:76px; height:76px; font-size:26px; font-weight:bold; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; cursor:pointer;">${val}</button>
+            `).join("")}
+          </div>
+          <div style="text-align:center;"><button class="btn btn-gray" type="button" onclick="selectFamilyGame(1)">جولة جديدة 🔄</button></div>
+        `;
         return;
       }
-      if (userVal === currentMathProblem.answer) {
-        if (fb) fb.textContent = "✅ إجابة صحيحة! تمت إضافة +15 بوينت.";
-        awardGamePoints(15, "تحدي الرياضيات السريع");
-        generateMathQuestion();
-      } else {
-        if (fb) fb.textContent = "❌ ليست صحيحة، حاول مرة أخرى.";
+
+      if (activeChallenge?.type === "input") {
+        arena.innerHTML = `
+          <p style="font-size:15px; font-weight:bold; margin-bottom:8px;">${activeChallenge.q}</p>
+          <div class="form-row">
+            <input type="text" id="challengeAnswerInput" placeholder="اكتب إجابتك هنا..." onkeypress="if(event.key==='Enter') submitChallengeInput()">
+            <button class="btn" type="button" onclick="submitChallengeInput()">تحقق (+1) ✓</button>
+            <button class="btn btn-gray" type="button" onclick="selectFamilyGame(${g.id})">سؤال جديد 🔄</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeChallenge?.type === "choice") {
+        arena.innerHTML = `
+          <p style="font-size:15px; font-weight:bold; margin-bottom:8px;">${activeChallenge.q}</p>
+          <div class="choice-pills">
+            ${activeChallenge.opts.map((opt) => `
+              <button class="btn btn-blue" type="button" onclick="submitChallengeChoice('${opt.replace(/'/g, "\\'")}')">${opt}</button>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (activeChallenge?.type === "rps") {
+        arena.innerHTML = `
+          <p style="font-size:15px; font-weight:bold; margin-bottom:8px;">${activeChallenge.q}</p>
+          <div class="choice-pills">
+            ${activeChallenge.opts.map((opt) => `
+              <button class="btn btn-purple" type="button" onclick="playRpsChallenge('${opt}')">${opt}</button>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (activeChallenge?.type === "memory") {
+        arena.innerHTML = `
+          <p style="font-size:15px; font-weight:bold; margin-bottom:8px;">احفظ التسلسل: <span style="font-size:20px;">${memoryTargetSeq.join("  ")}</span></p>
+          <div class="choice-pills">
+            ${activeChallenge.colors.map((c) => `
+              <button class="btn btn-blue" type="button" style="font-size:18px;" onclick="pickMemoryColor('${c}')">${c}</button>
+            `).join("")}
+            <button class="btn btn-gray" type="button" onclick="selectFamilyGame(${g.id})">إعادة 🔄</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeChallenge?.type === "dice") {
+        arena.innerHTML = `
+          <p style="font-size:15px; font-weight:bold; margin-bottom:8px;">${activeChallenge.q}</p>
+          <button class="btn btn-amber" type="button" onclick="rollFamilyDice()">🎲 رمي النرد (+1)</button>
+        `;
       }
     }
 
@@ -1786,18 +1978,7 @@
       return b.every((cell) => cell !== "") ? "draw" : null;
     }
 
-    function renderTicTacToe() {
-      const boardEl = document.getElementById("tttBoard");
-      if (!boardEl) return;
-      boardEl.innerHTML = tttBoardState.map((val, idx) => `
-        <button type="button" onclick="playTttCell(${idx})" style="width:76px; height:76px; font-size:26px; font-weight:bold; border-radius:12px; border:1px solid #cbd5e1; background:#ffffff; cursor:pointer;">
-          ${val}
-        </button>
-      `).join("");
-    }
-
     function playTttCell(idx) {
-      const stEl = document.getElementById("tttStatusText");
       if (tttGameOver || tttBoardState[idx] !== "") return;
       tttBoardState[idx] = "❌";
       let res = checkTttWinner(tttBoardState);
@@ -1809,26 +1990,105 @@
           res = checkTttWinner(tttBoardState);
         }
       }
-      renderTicTacToe();
+      renderActiveGameArena(FAMILY_TWENTY_GAMES[0]);
       if (res === "❌") {
         tttGameOver = true;
-        if (stEl) stEl.textContent = "🏆 مبروك! فزت في الجولة (+20 بوينت)";
-        awardGamePoints(20, "لعبة إكس أو");
+        setGameFeedback("🏆 فزت في الجولة! تمت إضافة +1 بوينت.", true);
+        awardSingleGamePoint("إكس أو ضد الجهاز");
       } else if (res === "⭕") {
         tttGameOver = true;
-        if (stEl) stEl.textContent = "حظ أوفر في الجولة القادمة!";
+        setGameFeedback("غلبك الجهاز هذه المرة؛ اضغط «جولة جديدة» للمحاولة مرة أخرى.", false);
       } else if (res === "draw") {
         tttGameOver = true;
-        if (stEl) stEl.textContent = "تعادل! اضغط جولة جديدة للعب مرة أخرى.";
+        setGameFeedback("تعادل! اضغط «جولة جديدة» للعب مرة أخرى.", false);
       }
     }
 
-    function resetTicTacToe() {
-      tttBoardState = Array(9).fill("");
-      tttGameOver = false;
-      const stEl = document.getElementById("tttStatusText");
-      if (stEl) stEl.textContent = "دورك الآن (❌) ضد الجهاز (⭕)";
-      renderTicTacToe();
+    function submitChallengeInput() {
+      const inp = document.getElementById("challengeAnswerInput");
+      const val = (inp?.value || "").trim();
+      if (!val) return setGameFeedback("اكتب الإجابة أولاً.", false);
+      if (val === activeChallenge.ans) {
+        setGameFeedback("✅ إجابة صحيحة! تمت إضافة +1 بوينت.", true);
+        awardSingleGamePoint(activeChallenge.label);
+        prepareChallengeForGame(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
+        renderActiveGameArena(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
+      } else {
+        setGameFeedback("❌ إجابة غير صحيحة، حاول مرة أخرى.", false);
+      }
+    }
+
+    function submitChallengeChoice(chosen) {
+      if (chosen === activeChallenge.ans) {
+        setGameFeedback(`✅ إجابة صحيحة (${chosen})! تمت إضافة +1 بوينت.`, true);
+        awardSingleGamePoint(activeChallenge.label);
+        prepareChallengeForGame(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
+        renderActiveGameArena(FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId));
+      } else {
+        setGameFeedback(`❌ اختيارك (${chosen}) غير صحيح، جرّب مرة أخرى.`, false);
+      }
+    }
+
+    function playRpsChallenge(userChoice) {
+      const botChoice = ["حجر", "ورقة", "مقص"][Math.floor(Math.random() * 3)];
+      const win =
+        (userChoice === "حجر" && botChoice === "مقص") ||
+        (userChoice === "ورقة" && botChoice === "حجر") ||
+        (userChoice === "مقص" && botChoice === "ورقة");
+      if (win) {
+        setGameFeedback(`🏆 فزت! (${userChoice}) تغلب (${botChoice}) — تمت إضافة +1 بوينت.`, true);
+        awardSingleGamePoint("حجر ورقة مقص");
+      } else if (userChoice === botChoice) {
+        setGameFeedback(`تعادل! كلاكما اختار (${userChoice}) — جرّب مرة أخرى.`, false);
+      } else {
+        setGameFeedback(`اختيار الجهاز (${botChoice}) غلب (${userChoice}) — جرّب مرة أخرى.`, false);
+      }
+    }
+
+    function pickMemoryColor(c) {
+      memoryUserSeq.push(c);
+      const stepIdx = memoryUserSeq.length - 1;
+      if (memoryUserSeq[stepIdx] !== memoryTargetSeq[stepIdx]) {
+        memoryUserSeq = [];
+        setGameFeedback("❌ الترتيب لم يطابق التسلسل؛ أعد المحاولة من جديد.", false);
+        return;
+      }
+      if (memoryUserSeq.length === memoryTargetSeq.length) {
+        setGameFeedback("🧠 ذاكرة ممتازة! أعدت التسلسل بنجاح وكسبت +1 بوينت.", true);
+        awardSingleGamePoint("ذاكرة الألوان والرموز");
+        prepareChallengeForGame(FAMILY_TWENTY_GAMES.find((x) => x.id === 10));
+        renderActiveGameArena(FAMILY_TWENTY_GAMES.find((x) => x.id === 10));
+      } else {
+        setGameFeedback(`تم حفظ ${memoryUserSeq.length} من ${memoryTargetSeq.length}...`, true);
+      }
+    }
+
+    function rollFamilyDice() {
+      const rolled = Math.floor(Math.random() * 6) + 1;
+      if (rolled % 2 === 0) {
+        setGameFeedback(`🎲 ظهر الرقم الزوجي (${rolled})! فزت بـ +1 بوينت.`, true);
+        awardSingleGamePoint("لعبة النرد العائلي");
+      } else {
+        setGameFeedback(`🎲 ظهر الرقم الفردي (${rolled}) — ارمِ النرد مرة أخرى لمحاولة رقم زوجي.`, false);
+      }
+    }
+
+    function renderTwentyGamesCatalog() {
+      const grid = document.getElementById("gamesCatalogGrid");
+      if (!grid) return;
+      grid.innerHTML = FAMILY_TWENTY_GAMES.map((g) => {
+        const activeBorder = g.id === selectedGameId ? "border-color:#2563eb; background:#eff6ff;" : "";
+        return `
+          <div class="reward-card" style="${activeBorder}">
+            <div>
+              <h4 style="margin-bottom:6px; color:#0f294a;">${g.title}</h4>
+              <p style="font-size:12px; color:#64748b;">${g.desc}</p>
+            </div>
+            <span class="reward-cost">+1 بوينت</span>
+            <button class="btn btn-blue" type="button" onclick="selectFamilyGame(${g.id})">تشغيل اللعبة</button>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderAll() {
@@ -1847,8 +2107,12 @@
       if (!state.gameScores) state.gameScores = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
       const gameScoreEl = document.getElementById("gameScoreDisplay");
       if (gameScoreEl) gameScoreEl.textContent = state.gameScores[currentUser] || 0;
-      if (!currentMathProblem) generateMathQuestion();
-      renderTicTacToe();
+      if (!activeChallenge) {
+        const curG = FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId) || FAMILY_TWENTY_GAMES[0];
+        prepareChallengeForGame(curG);
+        renderActiveGameArena(curG);
+      }
+      renderTwentyGamesCatalog();
 
       const remForNext100 = POINTS_PER_100_EGP - (myPts % POINTS_PER_100_EGP);
       const pct = Math.min(100, Math.round(((myPts % POINTS_PER_100_EGP) / POINTS_PER_100_EGP) * 100));
