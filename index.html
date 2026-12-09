@@ -195,7 +195,7 @@
           <span id="welcomeMsg" style="font-size:12px; opacity:0.92;">Welcome ❤️</span>
           <div>
             <span id="syncIndicator" class="sync-status">⚡ 5000 نقطة = 100 ج.م • تجديد المهام 12:00 ص</span>
-            <span id="cloudConnectionBadge" class="sync-status">🌐 تخزين محلي (أضف رابط السحابة من الإعدادات)</span>
+            <span id="cloudConnectionBadge" class="sync-status">☁️ متصل بالسحابة</span>
           </div>
         </div>
         <div class="user-badge-bar">
@@ -530,12 +530,12 @@
           <h3>🔔 إعدادات الإشعارات والربط السحابي وكلمة المرور</h3>
 
           <div class="sync-box-card">
-            <h4 style="color:#0f294a; margin-bottom:6px;">🌐 الربط السحابي التلقائي للحسابات (رابط واحد فقط)</h4>
+            <h4 style="color:#0f294a; margin-bottom:6px;">🌐 الربط السحابي التلقائي للحسابات (Firebase)</h4>
             <p style="font-size:12px; color:#475569; margin-bottom:8px;">
-              ضع رابط قاعدة البيانات السحابية (مثال: <code>https://your-project-default-rtdb.firebaseio.com</code>) ليحفظ الأكونت بياناته تلقائياً ويفتح من أي جهاز:
+              رابط قاعدة البيانات مضبوط مسبقاً ويمكنك تحديثه أو سحب البيانات منه في أي وقت:
             </p>
             <div class="form-row" style="margin-bottom:6px;">
-              <input type="text" id="cloudDbUrlInput" placeholder="https://....firebaseio.com">
+              <input type="text" id="cloudDbUrlInput" placeholder="https://family-hub-ca84b-3a05d-default-rtdb.firebaseio.com">
               <button class="btn btn-blue" type="button" onclick="saveCloudDbUrl()">حفظ وربط السحابة 🔗</button>
               <button class="btn" type="button" onclick="syncFromCloudNow(true)">سحب الآن ☁️</button>
             </div>
@@ -647,9 +647,8 @@
     const CLOUD_URL_STORAGE_KEY = "FAMILY_HUB_CLOUD_DB_URL_V2";
     const POINTS_PER_100_EGP    = 5000;
 
-    // يمكنك وضع رابط قاعدة البيانات هنا مرة واحدة ليُعمّم تلقائياً:
-    // مثال: "https://your-project-default-rtdb.firebaseio.com"
-    const DEFAULT_CLOUD_URL = "";
+    // رابط قاعدة بيانات Firebase Realtime Database مدمج تلقائياً:
+    const DEFAULT_CLOUD_URL = "https://family-hub-ca84b-3a05d-default-rtdb.firebaseio.com";
 
     const USERS_INFO = {
       ayman: { name: "Ayman Nasr", role: "admin" },
@@ -727,7 +726,7 @@
         if (!raw) return "";
         return raw.replace(/\/+$/, "");
       } catch (e) {
-        return "";
+        return (DEFAULT_CLOUD_URL || "").trim().replace(/\/+$/, "");
       }
     }
 
