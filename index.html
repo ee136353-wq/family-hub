@@ -27,7 +27,7 @@
     header { background: linear-gradient(135deg, #0f294a, #1e40af, #2563eb); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 900; box-shadow: 0 6px 18px rgba(15,41,74,0.22); }
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     header h1 { font-size: 19px; margin-bottom: 3px; }
-    .sync-status { font-size: 11px; background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 20px; display: inline-block; font-weight: bold; }
+    .sync-status { font-size: 11px; background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 20px; display: inline-block; font-weight: bold; margin-top: 4px; }
     .user-badge-bar { display: flex; align-items: center; gap: 6px; position: relative; flex-wrap: wrap; }
     .notif-bell-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 7px 11px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 13px; position: relative; }
     .notif-bell-btn:active { transform: scale(0.97); }
@@ -193,7 +193,10 @@
         <div>
           <h1>🏠 العائلة السعيدة</h1>
           <span id="welcomeMsg" style="font-size:12px; opacity:0.92;">Welcome ❤️</span>
-          <span id="syncIndicator" class="sync-status">⚡ 5000 نقطة = 100 ج.م • تجديد المهام 12:00 ص</span>
+          <div>
+            <span id="syncIndicator" class="sync-status">⚡ 5000 نقطة = 100 ج.م • تجديد المهام 12:00 ص</span>
+            <span id="cloudConnectionBadge" class="sync-status">🌐 تخزين محلي (أضف رابط السحابة من الإعدادات)</span>
+          </div>
         </div>
         <div class="user-badge-bar">
           <button class="notif-bell-btn" type="button" onclick="requestNativeNotifications(false)" title="تفعيل إشعارات الموبايل">📲 إشعارات</button>
@@ -524,7 +527,20 @@
       <div id="settingsTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>🔔 إعدادات الإشعارات ومزامنة الأجهزة وكلمة المرور</h3>
+          <h3>🔔 إعدادات الإشعارات والربط السحابي وكلمة المرور</h3>
+
+          <div class="sync-box-card">
+            <h4 style="color:#0f294a; margin-bottom:6px;">🌐 الربط السحابي التلقائي للحسابات (رابط واحد فقط)</h4>
+            <p style="font-size:12px; color:#475569; margin-bottom:8px;">
+              ضع رابط قاعدة البيانات السحابية (مثال: <code>https://your-project-default-rtdb.firebaseio.com</code>) ليحفظ الأكونت بياناته تلقائياً ويفتح من أي جهاز:
+            </p>
+            <div class="form-row" style="margin-bottom:6px;">
+              <input type="text" id="cloudDbUrlInput" placeholder="https://....firebaseio.com">
+              <button class="btn btn-blue" type="button" onclick="saveCloudDbUrl()">حفظ وربط السحابة 🔗</button>
+              <button class="btn" type="button" onclick="syncFromCloudNow(true)">سحب الآن ☁️</button>
+            </div>
+            <div id="cloudUrlFeedback" style="font-size:12px; font-weight:bold; color:#15803d;"></div>
+          </div>
 
           <div class="sync-box-card">
             <h4 style="color:#0f294a; margin-bottom:6px;">📲 حالة إشعارات الموبايل</h4>
@@ -536,7 +552,7 @@
           </div>
 
           <div class="sync-box-card">
-            <h4 style="color:#0f294a; margin-bottom:6px;">🔄 مزامنة سريعة بين الأجهزة</h4>
+            <h4 style="color:#0f294a; margin-bottom:6px;">🔄 مزامنة يدوية بكود (احتياطي)</h4>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <button class="btn btn-purple" type="button" onclick="generateSyncCode()">توليد كود مزامنة ⚡</button>
               <button class="btn btn-blue" type="button" onclick="copySyncCodeOnly()">نسخ الكود 📋</button>
@@ -628,7 +644,12 @@
     const PERSISTENT_WALLET_KEY = "FAMILY_HUB_PERSISTENT_WALLET_V2";
     const PERSISTENT_APP_KEY    = "FAMILY_HUB_PERSISTENT_APP_V2";
     const SESSION_USER_KEY      = "FAMILY_HUB_SESSION_USER_V2";
+    const CLOUD_URL_STORAGE_KEY = "FAMILY_HUB_CLOUD_DB_URL_V2";
     const POINTS_PER_100_EGP    = 5000;
+
+    // يمكنك وضع رابط قاعدة البيانات هنا مرة واحدة ليُعمّم تلقائياً:
+    // مثال: "https://your-project-default-rtdb.firebaseio.com"
+    const DEFAULT_CLOUD_URL = "";
 
     const USERS_INFO = {
       ayman: { name: "Ayman Nasr", role: "admin" },
@@ -648,6 +669,7 @@
 
     let state = {
       activeDayKey: getTodayKey(),
+      lastUpdatedAt: 0,
       passwords: { ayman: "1234", eyad: "1234", nasr: "1234", safa: "1234", mona: "1234" },
       points: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
       convertedMoney: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
@@ -676,6 +698,8 @@
     let pendingEvidenceTaskId = null;
     let pendingEvidenceImages = [];
     let familyChannel = null;
+    let cloudSyncTimer = null;
+    let isSyncingFromCloud = false;
 
     if ("BroadcastChannel" in window) {
       try {
@@ -690,11 +714,69 @@
     }
 
     window.addEventListener("storage", (ev) => {
-      if ([PERSISTENT_APP_KEY, PERSISTENT_POINTS_KEY, PERSISTENT_WALLET_KEY].includes(ev.key)) {
+      if ([PERSISTENT_APP_KEY, PERSISTENT_POINTS_KEY, PERSISTENT_WALLET_KEY, CLOUD_URL_STORAGE_KEY].includes(ev.key)) {
         loadPersistentState();
         renderAll();
       }
     });
+
+    function getActiveCloudUrl() {
+      try {
+        const saved = (localStorage.getItem(CLOUD_URL_STORAGE_KEY) || "").trim();
+        const raw = saved || (DEFAULT_CLOUD_URL || "").trim();
+        if (!raw) return "";
+        return raw.replace(/\/+$/, "");
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function getCloudEndpoint() {
+      const base = getActiveCloudUrl();
+      if (!base) return "";
+      if (base.endsWith(".json")) return base;
+      return `${base}/family_hub_v2.json`;
+    }
+
+    function updateCloudConnectionBadge(statusText) {
+      const badge = document.getElementById("cloudConnectionBadge");
+      if (!badge) return;
+      if (statusText) {
+        badge.textContent = statusText;
+        return;
+      }
+      if (getActiveCloudUrl()) {
+        badge.textContent = "☁️ متصل بالسحابة (الحساب متزامن تلقائياً)";
+      } else {
+        badge.textContent = "🌐 تخزين محلي (أضف رابط السحابة من الإعدادات)";
+      }
+    }
+
+    function saveCloudDbUrl() {
+      const inp = document.getElementById("cloudDbUrlInput");
+      const fb = document.getElementById("cloudUrlFeedback");
+      const val = (inp?.value || "").trim().replace(/\/+$/, "");
+      if (val && !val.startsWith("https://")) {
+        alert("من فضلك أدخل رابطاً يبدأ بـ https://");
+        return;
+      }
+      try {
+        if (val) {
+          localStorage.setItem(CLOUD_URL_STORAGE_KEY, val);
+        } else {
+          localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
+        }
+      } catch (e) {}
+      updateCloudConnectionBadge();
+      if (fb) {
+        fb.textContent = val ? "✅ تم حفظ رابط السحابة وجاري المزامنة الآن..." : "ℹ️ تم إزالة رابط السحابة والعودة للتخزين المحلي.";
+      }
+      if (val) {
+        syncFromCloudNow(true);
+      } else {
+        renderAll();
+      }
+    }
 
     function normalizeTaskEvidences(t) {
       const list = Array.isArray(t.evidences) ? [...t.evidences] : [];
@@ -750,6 +832,18 @@
       return Array.from(map.values()).sort((a, b) => Number(a.id) - Number(b.id));
     }
 
+    function writeLocalStorageSnapshot() {
+      try {
+        localStorage.setItem(PERSISTENT_POINTS_KEY, JSON.stringify(state.points));
+        localStorage.setItem(PERSISTENT_WALLET_KEY, JSON.stringify({
+          convertedMoney: state.convertedMoney,
+          withdrawnMoney: state.withdrawnMoney,
+          withdrawals: state.withdrawals
+        }));
+        localStorage.setItem(PERSISTENT_APP_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
     function loadPersistentState() {
       try {
         const rawApp = localStorage.getItem(PERSISTENT_APP_KEY);
@@ -758,6 +852,7 @@
           state = {
             ...state,
             ...parsedApp,
+            lastUpdatedAt: Number(parsedApp.lastUpdatedAt || 0),
             activeDayKey: parsedApp.activeDayKey || getTodayKey(),
             tasks: mergeTasksSafely(parsedApp.tasks, []),
             chat: mergeChatSafely(parsedApp.chat, []),
@@ -794,6 +889,89 @@
       } catch (e) {}
     }
 
+    async function pushStateToCloud() {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint || isSyncingFromCloud) return;
+      try {
+        updateCloudConnectionBadge("☁️ جاري الحفظ في السحابة...");
+        const res = await fetch(endpoint, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (res.ok) {
+          updateCloudConnectionBadge("☁️ متصل بالسحابة (تم الحفظ)");
+        } else {
+          updateCloudConnectionBadge("⚠️ تعذّر الحفظ السحابي");
+        }
+      } catch (err) {
+        updateCloudConnectionBadge("⚠️ وضع أوفلاين / تحقق من رابط السحابة");
+      }
+    }
+
+    function applyRemoteSnapshot(remote) {
+      if (!remote || typeof remote !== "object") return;
+      const remoteTs = Number(remote.lastUpdatedAt || 0);
+      const localTs = Number(state.lastUpdatedAt || 0);
+      if (remoteTs <= localTs && state.tasks.length > 0 && (remote.tasks || []).length === 0) return;
+
+      isSyncingFromCloud = true;
+      try {
+        state = {
+          ...state,
+          ...remote,
+          lastUpdatedAt: Math.max(remoteTs, localTs),
+          activeDayKey: remote.activeDayKey || getTodayKey(),
+          tasks: mergeTasksSafely(remoteTs >= localTs ? remote.tasks : state.tasks, remoteTs >= localTs ? state.tasks : remote.tasks),
+          chat: mergeChatSafely(state.chat, remote.chat),
+          approvedHistory: Array.isArray(remote.approvedHistory) ? remote.approvedHistory : (state.approvedHistory || []),
+          passwords: { ...state.passwords, ...(remote.passwords || {}) },
+          points: { ...state.points, ...(remote.points || {}) },
+          convertedMoney: { ...state.convertedMoney, ...(remote.convertedMoney || {}) },
+          withdrawnMoney: { ...state.withdrawnMoney, ...(remote.withdrawnMoney || {}) },
+          notifications: { ...state.notifications, ...(remote.notifications || {}) }
+        };
+        writeLocalStorageSnapshot();
+        if (familyChannel) {
+          try { familyChannel.postMessage({ type: "STATE_UPDATED", at: Date.now() }); } catch (e) {}
+        }
+        renderAll();
+      } finally {
+        setTimeout(() => { isSyncingFromCloud = false; }, 120);
+      }
+    }
+
+    async function syncFromCloudNow(showFeedback = false) {
+      const endpoint = getCloudEndpoint();
+      const fb = document.getElementById("cloudUrlFeedback");
+      if (!endpoint) {
+        if (showFeedback && fb) fb.textContent = "أدخل رابط السحابة أولاً ثم اضغط حفظ وربط السحابة.";
+        return;
+      }
+      try {
+        const res = await fetch(endpoint, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          applyRemoteSnapshot(data);
+        }
+        updateCloudConnectionBadge("☁️ متصل بالسحابة (مزامنة تلقائية)");
+        if (showFeedback && fb) fb.textContent = "✅ تم السحب والمزامنة من السحابة بنجاح.";
+      } catch (err) {
+        updateCloudConnectionBadge("⚠️ تعذّر الاتصال بالسحابة");
+        if (showFeedback && fb) fb.textContent = "❌ تعذّر الاتصال بالرابط؛ تأكد من صحة الرابط وصلاحيات القراءة/الكتابة.";
+      }
+    }
+
+    function startCloudAutoPolling() {
+      if (cloudSyncTimer) clearInterval(cloudSyncTimer);
+      cloudSyncTimer = setInterval(() => {
+        if (getActiveCloudUrl() && currentUser) {
+          syncFromCloudNow(false);
+        }
+      }, 5000);
+    }
+
     function autoConvertPointsToCash(userId) {
       if (!state.points[userId]) state.points[userId] = 0;
       if (!state.convertedMoney[userId]) state.convertedMoney[userId] = 0;
@@ -807,21 +985,17 @@
       }
     }
 
-    function saveState(skipConvert = false) {
+    function saveState(skipConvert = false, skipCloudPush = false) {
       if (!skipConvert) {
         Object.keys(USERS_INFO).forEach((uid) => autoConvertPointsToCash(uid));
       }
-      try {
-        localStorage.setItem(PERSISTENT_POINTS_KEY, JSON.stringify(state.points));
-        localStorage.setItem(PERSISTENT_WALLET_KEY, JSON.stringify({
-          convertedMoney: state.convertedMoney,
-          withdrawnMoney: state.withdrawnMoney,
-          withdrawals: state.withdrawals
-        }));
-        localStorage.setItem(PERSISTENT_APP_KEY, JSON.stringify(state));
-      } catch (e) {}
+      state.lastUpdatedAt = Date.now();
+      writeLocalStorageSnapshot();
       if (familyChannel) {
         try { familyChannel.postMessage({ type: "STATE_UPDATED", at: Date.now() }); } catch (e) {}
+      }
+      if (!skipCloudPush && getActiveCloudUrl()) {
+        pushStateToCloud();
       }
       renderAll();
     }
@@ -863,20 +1037,14 @@
       }
       if (!confirm("هل أنت متأكد يا Ayman Nasr من تصفير البوينتات الحالية للجميع إلى 0؟")) return;
       state.points = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
-      try {
-        localStorage.setItem(PERSISTENT_POINTS_KEY, JSON.stringify(state.points));
-        localStorage.setItem(PERSISTENT_APP_KEY, JSON.stringify(state));
-      } catch (e) {}
-      if (familyChannel) {
-        try { familyChannel.postMessage({ type: "STATE_UPDATED", at: Date.now() }); } catch (e) {}
-      }
-      renderAll();
+      saveState(true);
       alert("✅ تم تصفير البوينتات بنجاح.");
     }
 
     function checkAutoLogin() {
       loadPersistentState();
       syncDailyMidnightCycle();
+      updateCloudConnectionBadge();
       setInterval(() => { syncDailyMidnightCycle(); }, 60000);
       const savedUser = localStorage.getItem(SESSION_USER_KEY);
       if (savedUser && USERS_INFO[savedUser]) {
@@ -928,10 +1096,18 @@
         .join("");
       document.getElementById("callTargetSelect").innerHTML = targetsHtml;
 
+      const urlInp = document.getElementById("cloudDbUrlInput");
+      if (urlInp) urlInp.value = getActiveCloudUrl();
+
       requestNativeNotifications(true);
       syncDailyMidnightCycle();
+      startCloudAutoPolling();
+      if (getActiveCloudUrl()) {
+        syncFromCloudNow(false);
+      }
       saveState();
     }
+
     function updateNotificationPermissionLabel() {
       const el = document.getElementById("notifPermissionStatusText");
       if (!el) return;
@@ -973,6 +1149,7 @@
     function generateSyncCode() {
       const payload = {
         activeDayKey: state.activeDayKey,
+        lastUpdatedAt: state.lastUpdatedAt || Date.now(),
         tasks: state.tasks,
         approvedHistory: state.approvedHistory,
         points: state.points,
@@ -1018,13 +1195,22 @@
       const raw = document.getElementById("syncCodeArea").value.trim();
       if (!raw) return alert("الصق كود المزامنة أولاً.");
       try {
-        const cleaned = raw.includes("كود مزامنة العائلة السعيدة:") ? raw.split("كود مزامنة العائلة السعيدة:")[1].trim() : raw;
+        const cleaned = raw.includes("كود مزامنة العائلة السعيدة:")
+          ? raw.split("كود مزامنة العائلة السعيدة:")[1].trim()
+          : raw.replace(/\s+/g, "");
         const decoded = JSON.parse(decodeURIComponent(escape(atob(cleaned))));
-        state.tasks = mergeTasksSafely(state.tasks, decoded.tasks);
+        const today = getTodayKey();
+
+        state.activeDayKey = today;
+        const incomingTasks = (decoded.tasks || []).map((t) => ({ ...t, dayKey: today }));
+        state.tasks = mergeTasksSafely(state.tasks, incomingTasks);
         state.chat = mergeChatSafely(state.chat, decoded.chat);
+
         if (decoded.points) {
           Object.keys(USERS_INFO).forEach((uid) => {
-            if (decoded.points[uid] !== undefined) state.points[uid] = Number(decoded.points[uid]) || 0;
+            if (decoded.points[uid] !== undefined) {
+              state.points[uid] = Number(decoded.points[uid]) || 0;
+            }
           });
         }
         if (decoded.convertedMoney) state.convertedMoney = { ...state.convertedMoney, ...decoded.convertedMoney };
@@ -1043,16 +1229,22 @@
         if (Array.isArray(decoded.messages)) state.messages = decoded.messages;
         if (decoded.dailyQuestion) state.dailyQuestion = decoded.dailyQuestion;
         if (Array.isArray(decoded.dailyQuestionAnswers)) state.dailyQuestionAnswers = decoded.dailyQuestionAnswers;
+
         saveState();
+        renderAll();
         document.getElementById("syncCodeFeedback").textContent = "✅ تم تطبيق المزامنة وتحديث جميع البيانات بنجاح!";
       } catch (e) {
-        alert("كود المزامنة غير صالح.");
+        document.getElementById("syncCodeFeedback").textContent = "❌ تعذّر قراءة الكود؛ تأكد من نسخه كاملاً دون نقص.";
+        alert("كود المزامنة غير صالح أو ناقص أثناء النسخ.");
       }
     }
 
     function refreshTasksNow() {
       loadPersistentState();
       syncDailyMidnightCycle();
+      if (getActiveCloudUrl()) {
+        syncFromCloudNow(false);
+      }
       renderAll();
       showTopBanner("تم التحديث 🔄", "تمت مزامنة قائمة المهام اليومية.");
     }
@@ -1085,7 +1277,7 @@
       dd.style.display = dd.style.display === "block" ? "none" : "block";
       if (dd.style.display === "block" && state.notifications[currentUser]) {
         state.notifications[currentUser].forEach((n) => { n.unread = false; });
-        try { localStorage.setItem(PERSISTENT_APP_KEY, JSON.stringify(state)); } catch (e) {}
+        writeLocalStorageSnapshot();
         renderAll();
       }
     }
@@ -1493,6 +1685,7 @@
     function renderAll() {
       if (!currentUser) return;
       updateNotificationPermissionLabel();
+      updateCloudConnectionBadge();
 
       const myPts = state.points[currentUser] || 0;
       const earnedCash = state.convertedMoney[currentUser] || 0;
