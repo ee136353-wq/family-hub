@@ -451,7 +451,7 @@
               <div class="more-tile-icon" style="background:#f3e8ff;">🎮</div>
               <div>
                 <span class="more-tile-title">الألعاب والتحديات</span>
-                <span class="more-tile-sub">20+ لعبة • كل فوز = +1 بوينت</span>
+                <span class="more-tile-sub">20 لعبة • فوز حقيقي = +1 بوينت</span>
               </div>
             </div>
             <div class="more-tile" id="dadBudgetTile" style="display:none;" onclick="openSubSection('budgetTab')">
@@ -524,22 +524,22 @@
       <div id="gamesTab" class="tab-section">
         <div class="box">
           <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
-          <h3>🎮 ركن الألعاب العائلية والتفاعلية (كل فوز أو إجابة صحيحة = +1 بوينت)</h3>
+          <h3>🎮 ركن الـ 20 لعبة العائلية والتفاعلية (فوز حقيقي = +1 بوينت)</h3>
           <p style="font-size:13px; color:#475569; margin-bottom:12px;">
-            يشمل ألعاباً عائلية تفاعلية (كوتشينة، دومنة، لودو، السلم والثعبان، بنك الحظ) وبنك أسئلة ضخم (+100 دولة، +100 مضاد كلمة، +100 صح أو خطأ، +100 لغز، +100 مثل) بدون تكرار، وكل لعبة ناجحة تمنح <strong>+1 بوينت فقط</strong>.
+            الألعاب تتطلب مهارة أو إكمال تحدٍ حقيقي (مثل الفوز بـ 3 جولات في الكوتشينة أو تسلسل ذاكرة من 5 خطوات)، وبحد أقصى <strong>10 بوينت في الساعة</strong> لتجنب الضغط العشوائي، وكل فوز يمنح <strong>+1 بوينت فقط</strong>.
           </p>
 
           <div class="stats" style="margin-bottom:14px;">
             <div class="card points">
               <span>رصيدك من الألعاب 🎮</span>
               <h2 id="gameScoreDisplay">0</h2>
-              <p>كل فوز أو إجابة صحيحة = +1 بوينت</p>
+              <p id="hourlyGameCapText">الحد الساعي المتاح: 10 / 10 بوينت</p>
             </div>
           </div>
 
           <div class="game-stage-card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-              <strong id="activeGameTitle" style="color:#0f294a; font-size:15px;">1. كوتشينة العائلة — الفوز = +1 بوينت</strong>
+              <strong id="activeGameTitle" style="color:#0f294a; font-size:15px;">1. كوتشينة التحدي (3 انتصارات للفوز) — +1 بوينت</strong>
               <span class="badge">+1 بوينت</span>
             </div>
             <p id="activeGamePrompt" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;"></p>
@@ -547,7 +547,7 @@
             <div id="activeGameFeedback" style="font-size:13px; font-weight:bold; color:#15803d; margin-top:10px;"></div>
           </div>
 
-          <h3 style="margin-top:16px;">🕹️ قائمة الألعاب (اختر اللعبة لتبدأ — كل فوز = +1 بوينت)</h3>
+          <h3 style="margin-top:16px;">🕹️ قائمة الـ 20 لعبة (اختر اللعبة لتبدأ)</h3>
           <div id="gamesCatalogGrid" class="rewards-grid"></div>
         </div>
       </div>
@@ -715,6 +715,7 @@
     let state = {
       activeDayKey: getTodayKey(),
       lastUpdatedAt: 0,
+      deletedTaskIds: [],
       passwords: { ayman: "1234", eyad: "1234", nasr: "1234", safa: "1234", mona: "1234" },
       points: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
       gameScores: { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 },
@@ -756,9 +757,10 @@
     let snakesPos = 1;
     let ludoPos = 1;
     let monopolyCash = 1500;
-    let monopolyTile = 0;
     let dominoTarget = 6;
     let cardHand = [];
+    let cardStreak = 0;
+    let activeWinStreak = 0;
     const usedQuestionTracker = {};
 
     if ("BroadcastChannel" in window) {
@@ -852,10 +854,12 @@
       return list;
     }
 
-    function mergeTasksSafely(listA, listB) {
+    function mergeTasksSafely(listA, listB, deletedIds = []) {
+      const deletedSet = new Set((Array.isArray(deletedIds) ? deletedIds : []).map((x) => String(x)));
       const map = new Map();
       [...(Array.isArray(listA) ? listA : []), ...(Array.isArray(listB) ? listB : [])].forEach((t) => {
         if (!t || !t.id) return;
+        if (deletedSet.has(String(t.id))) return;
         const evList = normalizeTaskEvidences(t);
         const item = {
           ...t,
@@ -909,12 +913,17 @@
         const rawApp = localStorage.getItem(PERSISTENT_APP_KEY);
         if (rawApp) {
           const parsedApp = JSON.parse(rawApp);
+          const mergedDeleted = Array.from(new Set([
+            ...(Array.isArray(state.deletedTaskIds) ? state.deletedTaskIds : []),
+            ...(Array.isArray(parsedApp.deletedTaskIds) ? parsedApp.deletedTaskIds : [])
+          ]));
           state = {
             ...state,
             ...parsedApp,
+            deletedTaskIds: mergedDeleted,
             lastUpdatedAt: Number(parsedApp.lastUpdatedAt || 0),
             activeDayKey: parsedApp.activeDayKey || getTodayKey(),
-            tasks: mergeTasksSafely(parsedApp.tasks, []),
+            tasks: mergeTasksSafely(parsedApp.tasks, [], mergedDeleted),
             chat: mergeChatSafely(parsedApp.chat, []),
             approvedHistory: Array.isArray(parsedApp.approvedHistory) ? parsedApp.approvedHistory : [],
             gameScores: { ...state.gameScores, ...(parsedApp.gameScores || {}) },
@@ -978,12 +987,17 @@
 
       isSyncingFromCloud = true;
       try {
+        const mergedDeleted = Array.from(new Set([
+          ...(Array.isArray(state.deletedTaskIds) ? state.deletedTaskIds : []),
+          ...(Array.isArray(remote.deletedTaskIds) ? remote.deletedTaskIds : [])
+        ]));
         state = {
           ...state,
           ...remote,
+          deletedTaskIds: mergedDeleted,
           lastUpdatedAt: Math.max(remoteTs, localTs),
           activeDayKey: remote.activeDayKey || getTodayKey(),
-          tasks: mergeTasksSafely(remoteTs >= localTs ? remote.tasks : state.tasks, remoteTs >= localTs ? state.tasks : remote.tasks),
+          tasks: mergeTasksSafely(remoteTs >= localTs ? remote.tasks : state.tasks, remoteTs >= localTs ? state.tasks : remote.tasks, mergedDeleted),
           chat: mergeChatSafely(state.chat, remote.chat),
           approvedHistory: Array.isArray(remote.approvedHistory) ? remote.approvedHistory : (state.approvedHistory || []),
           gameScores: { ...state.gameScores, ...(remote.gameScores || {}) },
@@ -1067,6 +1081,7 @@
       const dayChanged = forceReset || (state.activeDayKey && state.activeDayKey !== today);
       if (dayChanged) {
         state.activeDayKey = today;
+        state.deletedTaskIds = [];
         state.tasks = (state.tasks || []).map((t) => ({
           ...t,
           dayKey: today,
@@ -1212,6 +1227,7 @@
       const payload = {
         activeDayKey: state.activeDayKey,
         lastUpdatedAt: state.lastUpdatedAt || Date.now(),
+        deletedTaskIds: state.deletedTaskIds || [],
         tasks: state.tasks,
         approvedHistory: state.approvedHistory,
         points: state.points,
@@ -1265,8 +1281,9 @@
         const today = getTodayKey();
 
         state.activeDayKey = today;
+        state.deletedTaskIds = Array.from(new Set([...(state.deletedTaskIds || []), ...(decoded.deletedTaskIds || [])]));
         const incomingTasks = (decoded.tasks || []).map((t) => ({ ...t, dayKey: today }));
-        state.tasks = mergeTasksSafely(state.tasks, incomingTasks);
+        state.tasks = mergeTasksSafely(state.tasks, incomingTasks, state.deletedTaskIds);
         state.chat = mergeChatSafely(state.chat, decoded.chat);
 
         if (decoded.points) {
@@ -1429,7 +1446,7 @@
         createdBy: currentUser,
         updatedAt: Date.now()
       };
-      state.tasks = mergeTasksSafely([newTask], state.tasks);
+      state.tasks = mergeTasksSafely([newTask], state.tasks, state.deletedTaskIds);
       titleInput.value = "";
       document.getElementById("taskSendFeedback").textContent =
         `✅ تم إرسال المهمة "${title}" إلى ${targetLabel} ووصلت فوراً.`;
@@ -1532,6 +1549,7 @@
       const ptsAwarded = Number(t.points) || 0;
       const taskTitle = t.title;
 
+      state.deletedTaskIds = Array.from(new Set([...(state.deletedTaskIds || []), String(id)]));
       state.points[targetUid] = (state.points[targetUid] || 0) + ptsAwarded;
       state.approvedHistory.unshift({
         id: Date.now() + Math.floor(Math.random() * 1000),
@@ -1541,7 +1559,7 @@
         time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
       });
       state.approvedHistory = state.approvedHistory.slice(0, 25);
-      state.tasks = state.tasks.filter((x) => x.id !== id);
+      state.tasks = state.tasks.filter((x) => String(x.id) !== String(id));
       pushNotification(t.target === "all" ? "all" : targetUid, `✅ تم اعتماد مهمة "${taskTitle}" وإضافة +${ptsAwarded} بوينت!`);
       saveState();
     }
@@ -1857,8 +1875,7 @@
     const BANK_ANTONYMS_100 = buildHundredPlusBank(
       BASE_ANTONYMS.map(([w, a]) => {
         const distractors = BASE_ANTONYMS.map((x) => x[1]).filter((x) => x !== a);
-        const pick3 = distractors.slice(0, 3);
-        return { q: `ما مضاد كلمة «${w}»؟`, opts: [a, ...pick3], ans: a };
+        return { q: `ما مضاد كلمة «${w}»؟`, opts: [a, ...distractors.slice(0, 3)], ans: a };
       }),
       (i) => {
         const pairs = [
@@ -1949,36 +1966,37 @@
       };
     }
 
-    // ==================== الألعاب الـ 20 (تفاعلية + بنك +100 لكل لعبة = +1 بوينت) ====================
+    // ==================== 20 لعبة حماسية (بوينت واحد فقط لكل فوز حقيقي بلا سقف ساعة) ====================
     const FAMILY_TWENTY_GAMES = [
-      { id: 1,  title: "1. كوتشينة العائلة (بطاقات الأعلى)", desc: "اسحب بطاقة واغلب بطاقة الجهاز لتكسب +1 بوينت", type: "cards" },
-      { id: 2,  title: "2. دومنة العائلة", desc: "طابق رقم الدومنة المطلوب وأكمل الجولة لتكسب +1 بوينت", type: "domino" },
-      { id: 3,  title: "3. لودو العائلة", desc: "ارمِ النرد وحرّك قطعتك نحو خط النهاية (30) لكسب +1 بوينت", type: "ludo" },
-      { id: 4,  title: "4. السلم والثعبان", desc: "تقدّم على اللوحة (1 إلى 30)، اصعد السلالم وتفادَ الثعابين لكسب +1 بوينت", type: "snakes" },
-      { id: 5,  title: "5. بنك الحظ العائلي", desc: "اشترِ عقاراً أو حصّل إيجاراً عبر رمي النرد لكسب +1 بوينت", type: "monopoly" },
-      { id: 6,  title: "6. عواصم الدول (+100 دولة)", desc: "الشرق الأوسط بالكامل وجميع دول العالم بدون تكرار (+1 بوينت)", type: "capitals" },
-      { id: 7,  title: "7. مضاد الكلمات (+100 سؤال)", desc: "أكثر من 100 سؤال في عكس الكلمات مع منع التكرار (+1 بوينت)", type: "antonyms" },
+      { id: 1,  title: "1. كوتشينة الندية (3 انتصارات متتالية)", desc: "اهزم بطاقة الجهاز 3 مرات متتالية في الجولة لتربح +1 بوينت بحماس!", type: "cards" },
+      { id: 2,  title: "2. دومنة التحدي", desc: "طابق رقم الدومنة المطلوب بدقة لتكسب +1 بوينت", type: "domino" },
+      { id: 3,  title: "3. سباق اللودو (إلى المربع 30)", desc: "ارمِ النرد وحارب للوصول إلى المربع 30 لكسب +1 بوينت", type: "ludo" },
+      { id: 4,  title: "4. السلم والثعبان الحماسي", desc: "تقدّم إلى المربع 30، اصعد السلالم وتفادَ الثعابين لتربح +1 بوينت", type: "snakes" },
+      { id: 5,  title: "5. بنك الحظ والصفقات", desc: "أدِر رصيدك واقتنص صفقة رابحة حقيقية لتكسب +1 بوينت", type: "monopoly" },
+      { id: 6,  title: "6. عواصم الدول (+100 دولة)", desc: "الشرق الأوسط والعالم بدون تكرار (+1 بوينت)", type: "capitals" },
+      { id: 7,  title: "7. مضاد الكلمات (+100 سؤال)", desc: "أكثر من 100 سؤال عكس كلمات مع منع التكرار (+1 بوينت)", type: "antonyms" },
       { id: 8,  title: "8. صح أو خطأ (+100 سؤال)", desc: "أكثر من 100 سؤال معلومات عامة متنوعة (+1 بوينت)", type: "tf" },
-      { id: 9,  title: "9. ألغاز منطقية عائلية (+100 لغز)", desc: "أكثر من 100 لغز وتحدي ذكاء للعائلة (+1 بوينت)", type: "riddles" },
+      { id: 9,  title: "9. ألغاز منطقية عائلية (+100 لغز)", desc: "أكثر من 100 لغز ذكاء وتفكير (+1 بوينت)", type: "riddles" },
       { id: 10, title: "10. إكمال الأمثال العربية (+100 مثل)", desc: "أكثر من 100 مثل وحكمة عربية شهيرة (+1 بوينت)", type: "proverbs" },
       { id: 11, title: "11. إكس أو (XO) ضد الجهاز", desc: "كوّن 3 علامات ❌ متتالية للفوز بـ +1 بوينت", type: "ttt" },
-      { id: 12, title: "12. تحدي الجمع والضرب السريع", desc: "مسائل جمع وطرح وضرب متجددة بلا حدود (+1 بوينت)", type: "math" },
+      { id: 12, title: "12. تحدي الحساب السريع", desc: "جمع وطرح وضرب متجدد بلا حدود (+1 بوينت)", type: "math" },
       { id: 13, title: "13. المتتاليات الرقمية المتنوعة", desc: "متتاليات جمع، طرح، ضرب، وتصاعد متغير (+1 بوينت)", type: "sequence" },
       { id: 14, title: "14. حجر ورقة مقص", desc: "تحدّى الجهاز واغلب اختياره لتكسب +1 بوينت", type: "rps" },
-      { id: 15, title: "15. ذاكرة الألوان والرموز", desc: "احفظ التسلسل وأعد ترتيبه بدقة (+1 بوينت)", type: "memory" },
+      { id: 15, title: "15. ذاكرة الألوان (5 خطوات حماسية)", desc: "احفظ تسلسلاً من 5 ألوان وأعده كاملاً دون خطأ (+1 بوينت)", type: "memory" },
       { id: 16, title: "16. تخمين الرقم السري (1-10)", desc: "طابق الرقم السري لتكسب +1 بوينت", type: "guess_num" },
       { id: 17, title: "17. جدول الضرب السريع", desc: "تحدي ضرب سريع لتكسب +1 بوينت", type: "multiply" },
-      { id: 18, title: "18. لعبة النرد المحظوظ", desc: "ارمِ النرد واكسب +1 بوينت عند الرقم الزوجي", type: "dice" },
+      { id: 18, title: "18. نرد الحظ الحماسي", desc: "ارمِ النرد واكسب +1 بوينت عند الرقم الزوجي", type: "dice" },
       { id: 19, title: "19. سباق الحساب الذهني", desc: "حل معادلة حسابية سريعة بـ +1 بوينت", type: "math_fast" },
       { id: 20, title: "20. التحدي العائلي الختامي", desc: "أجب عن سؤال ختامي متجدد واكسب +1 بوينت", type: "capitals" }
     ];
 
     function awardSingleGamePoint(label) {
       if (!currentUser) return;
+      activeWinStreak += 1;
       if (!state.gameScores) state.gameScores = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
       state.gameScores[currentUser] = (state.gameScores[currentUser] || 0) + 1;
       state.points[currentUser] = (state.points[currentUser] || 0) + 1;
-      pushNotification(currentUser, `🎮 ربحت +1 بوينت من ${label}!`);
+      pushNotification(currentUser, `🔥 ربحت +1 بوينت من ${label}! (سلسلة انتصاراتك: ${activeWinStreak})`);
       saveState();
     }
 
@@ -1992,7 +2010,7 @@
     function selectFamilyGame(gameId) {
       selectedGameId = gameId;
       const g = FAMILY_TWENTY_GAMES.find((x) => x.id === gameId) || FAMILY_TWENTY_GAMES[0];
-      document.getElementById("activeGameTitle").textContent = `${g.title} — الفوز = +1 بوينت`;
+      document.getElementById("activeGameTitle").textContent = `${g.title} — +1 بوينت`;
       document.getElementById("activeGamePrompt").textContent = g.desc;
       setGameFeedback("");
       prepareChallengeForGame(g);
@@ -2115,6 +2133,7 @@
           colors[Math.floor(Math.random() * colors.length)],
           colors[Math.floor(Math.random() * colors.length)],
           colors[Math.floor(Math.random() * colors.length)],
+          colors[Math.floor(Math.random() * colors.length)],
           colors[Math.floor(Math.random() * colors.length)]
         ];
         memoryUserSeq = [];
@@ -2130,12 +2149,12 @@
 
       if (g.type === "cards") {
         arena.innerHTML = `
-          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">اختر بطاقة من يدك لتحدي بطاقة الجهاز:</p>
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">🔥 سلسلة انتصاراتك الحالية في الكوتشينة: <strong>${cardStreak} / 3</strong> — اختر بطاقة:</p>
           <div class="choice-pills">
             ${cardHand.map((c, i) => `
               <button class="btn btn-blue" type="button" onclick="playCardRound(${i})">${c.suit} رقم ${c.val}</button>
             `).join("")}
-            <button class="btn btn-gray" type="button" onclick="selectFamilyGame(1)">توزيع جديد 🔄</button>
+            <button class="btn btn-gray" type="button" onclick="cardStreak = 0; selectFamilyGame(1);">توزيع جديد 🔄</button>
           </div>
         `;
         return;
@@ -2183,7 +2202,7 @@
 
       if (g.type === "monopoly") {
         arena.innerHTML = `
-          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">رصيدك في بنك الحظ: <strong>${monopolyCash}</strong> • العقار الحالي: <strong>${activeChallenge.propName}</strong> (إيجار/قيمة ${activeChallenge.rent})</p>
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">رصيدك في بنك الحظ: <strong>${monopolyCash}</strong> • العقار الحالي: <strong>${activeChallenge.propName}</strong> (قيمة/إيجار ${activeChallenge.rent})</p>
           <div class="choice-pills">
             <button class="btn" type="button" onclick="playMonopolyAction('buy')">شراء العقار (+1 بوينت)</button>
             <button class="btn btn-blue" type="button" onclick="playMonopolyAction('rent')">تحصيل الإيجار (+1 بوينت)</button>
@@ -2243,7 +2262,7 @@
 
       if (activeChallenge?.type === "memory") {
         arena.innerHTML = `
-          <p style="font-size:15px; font-weight:bold; margin-bottom:8px;">احفظ التسلسل: <span style="font-size:20px;">${memoryTargetSeq.join("  ")}</span></p>
+          <p style="font-size:15px; font-weight:bold; margin-bottom:8px;">احفظ التسلسل (5 ألوان): <span style="font-size:20px;">${memoryTargetSeq.join("  ")}</span></p>
           <div class="choice-pills">
             ${activeChallenge.colors.map((c) => `
               <button class="btn btn-blue" type="button" style="font-size:18px;" onclick="pickMemoryColor('${c}')">${c}</button>
@@ -2266,12 +2285,18 @@
       const chosen = cardHand[cardIdx];
       const botVal = Math.floor(Math.random() * 11) + 2;
       if (chosen.val > botVal) {
-        setGameFeedback(`🃏 فزت! بطاقتك (${chosen.val}) أعلى من بطاقة الجهاز (${botVal}) — +1 بوينت.`, true);
-        awardSingleGamePoint("كوتشينة العائلة");
-      } else if (chosen.val === botVal) {
-        setGameFeedback(`تعادل البطاقتين (${chosen.val}) — جرّب بطاقة أخرى.`, false);
+        cardStreak += 1;
+        if (cardStreak >= 3) {
+          cardStreak = 0;
+          setGameFeedback(`🔥 كسبت 3 جولات متتالية في الكوتشينة! تمت إضافة +1 بوينت.`, true);
+          awardSingleGamePoint("كوتشينة الندية");
+        } else {
+          setGameFeedback(`🃏 فزت بالجولة (${chosen.val} ضد ${botVal}) — فوزك المتتالي: ${cardStreak}/3`, true);
+        }
       } else {
-        setGameFeedback(`بطاقة الجهاز (${botVal}) أعلى من بطاقتك (${chosen.val}) — جرّب مرة أخرى.`, false);
+        cardStreak = 0;
+        activeWinStreak = 0;
+        setGameFeedback(`بطاقة الجهاز (${botVal}) تغلبت على بطاقتك (${chosen.val}) — تم تصفير السلسلة (0/3)، استعد من جديد!`, false);
       }
       prepareChallengeForGame(FAMILY_TWENTY_GAMES[0]);
       renderActiveGameArena(FAMILY_TWENTY_GAMES[0]);
@@ -2280,11 +2305,12 @@
     function playDominoTile(a, b) {
       if (a === activeChallenge.target || b === activeChallenge.target) {
         setGameFeedback(`🁣 مطابقة صحيحة للقطعة [${a}|${b}] — تمت إضافة +1 بوينت.`, true);
-        awardSingleGamePoint("دومنة العائلة");
+        awardSingleGamePoint("دومنة التحدي");
         prepareChallengeForGame(FAMILY_TWENTY_GAMES[1]);
         renderActiveGameArena(FAMILY_TWENTY_GAMES[1]);
       } else {
-        setGameFeedback(`القطعة [${a}|${b}] لا تطابق الرقم [${activeChallenge.target}] — اختر قطعة مطابقة.`, false);
+        activeWinStreak = 0;
+        setGameFeedback(`القطعة [${a}|${b}] لا تطابق الرقم [${activeChallenge.target}] — حاول مرة أخرى.`, false);
       }
     }
 
@@ -2294,9 +2320,9 @@
       if (ludoPos >= 30) {
         ludoPos = 1;
         setGameFeedback(`🎲 رميت (${roll}) ووصلت لخط النهاية في اللودو — تمت إضافة +1 بوينت!`, true);
-        awardSingleGamePoint("لودو العائلة");
+        awardSingleGamePoint("سباق اللودو");
       } else {
-        setGameFeedback(`🎲 رميت (${roll}) وأصبحت في المربع ${ludoPos} من 30.`, true);
+        setGameFeedback(`🎲 رميت (${roll}) وأصبحت في المربع ${ludoPos} من 30 — واصل التقدم!`, true);
       }
       renderActiveGameArena(FAMILY_TWENTY_GAMES[2]);
     }
@@ -2305,17 +2331,18 @@
       const roll = Math.floor(Math.random() * 6) + 1;
       snakesPos = Math.min(30, snakesPos + roll);
       let note = `رميت (${roll}) وتقدمت إلى ${snakesPos}.`;
-      if (snakesPos === 4) { snakesPos = 14; note = `🪜 صعدت السلم من 4 إلى 14!`; }
-      else if (snakesPos === 12) { snakesPos = 22; note = `🪜 صعدت السلم من 12 إلى 22!`; }
-      else if (snakesPos === 17) { snakesPos = 7; note = `🐍 نزل بك الثعبان من 17 إلى 7!`; }
-      else if (snakesPos === 25) { snakesPos = 15; note = `🐍 نزل بك الثعبان من 25 إلى 15!`; }
+      let isGood = true;
+      if (snakesPos === 4) { snakesPos = 14; note = `🪜 صعدت السلم من 4 إلى 14 بحماس!`; }
+      else if (snakesPos === 12) { snakesPos = 22; note = `🪜 صعدت السلم من 12 إلى 22 بحماس!`; }
+      else if (snakesPos === 17) { snakesPos = 7; note = `🐍 نزل بك الثعبان من 17 إلى 7 — كمّل الكفاح!`; isGood = false; }
+      else if (snakesPos === 25) { snakesPos = 15; note = `🐍 نزل بك الثعبان من 25 إلى 15 — كمّل الكفاح!`; isGood = false; }
 
       if (snakesPos >= 30) {
         snakesPos = 1;
         setGameFeedback(`🏆 وصلت إلى المربع 30 وفزت بـ +1 بوينت!`, true);
-        awardSingleGamePoint("السلم والثعبان");
+        awardSingleGamePoint("السلم والثعبان الحماسي");
       } else {
-        setGameFeedback(note, true);
+        setGameFeedback(note, isGood);
       }
       renderActiveGameArena(FAMILY_TWENTY_GAMES[3]);
     }
@@ -2324,16 +2351,16 @@
       if (kind === "buy") {
         if (monopolyCash >= activeChallenge.rent) {
           monopolyCash -= activeChallenge.rent;
-          setGameFeedback(`🏦 اشتريت ${activeChallenge.propName} وكسبت +1 بوينت!`, true);
-          awardSingleGamePoint("بنك الحظ العائلي");
+          setGameFeedback(`🏦 أتممت صفقة ${activeChallenge.propName} وكسبت +1 بوينت!`, true);
+          awardSingleGamePoint("بنك الحظ والصفقات");
         } else {
           monopolyCash += 500;
-          setGameFeedback(`تم دعم رصيدك بـ 500 في بنك الحظ؛ حاول الشراء الآن.`, false);
+          setGameFeedback(`تم دعم رصيدك بـ 500 في بنك الحظ؛ أعد المحاولة الآن.`, false);
         }
       } else {
         monopolyCash += activeChallenge.rent;
         setGameFeedback(`💵 حصّلت إيجار ${activeChallenge.propName} (+${activeChallenge.rent}) وكسبت +1 بوينت!`, true);
-        awardSingleGamePoint("بنك الحظ العائلي");
+        awardSingleGamePoint("بنك الحظ والصفقات");
       }
       prepareChallengeForGame(FAMILY_TWENTY_GAMES[4]);
       renderActiveGameArena(FAMILY_TWENTY_GAMES[4]);
@@ -2370,6 +2397,7 @@
         awardSingleGamePoint("إكس أو ضد الجهاز");
       } else if (res === "⭕") {
         tttGameOver = true;
+        activeWinStreak = 0;
         setGameFeedback("غلبك الجهاز هذه المرة؛ اضغط «جولة جديدة» للمحاولة مرة أخرى.", false);
       } else if (res === "draw") {
         tttGameOver = true;
@@ -2388,6 +2416,7 @@
         prepareChallengeForGame(curG);
         renderActiveGameArena(curG);
       } else {
+        activeWinStreak = 0;
         setGameFeedback("❌ إجابة غير صحيحة، حاول مرة أخرى.", false);
       }
     }
@@ -2400,6 +2429,7 @@
         prepareChallengeForGame(curG);
         renderActiveGameArena(curG);
       } else {
+        activeWinStreak = 0;
         setGameFeedback(`❌ اختيارك (${chosen}) غير صحيح، جرّب مرة أخرى.`, false);
       }
     }
@@ -2416,6 +2446,7 @@
       } else if (userChoice === botChoice) {
         setGameFeedback(`تعادل! كلاكما اختار (${userChoice}) — جرّب مرة أخرى.`, false);
       } else {
+        activeWinStreak = 0;
         setGameFeedback(`اختيار الجهاز (${botChoice}) غلب (${userChoice}) — جرّب مرة أخرى.`, false);
       }
     }
@@ -2425,12 +2456,13 @@
       const stepIdx = memoryUserSeq.length - 1;
       if (memoryUserSeq[stepIdx] !== memoryTargetSeq[stepIdx]) {
         memoryUserSeq = [];
-        setGameFeedback("❌ الترتيب لم يطابق التسلسل؛ أعد المحاولة من جديد.", false);
+        activeWinStreak = 0;
+        setGameFeedback("❌ الترتيب لم يطابق التسلسل المكون من 5 خطوات؛ أعد المحاولة من البداية.", false);
         return;
       }
       if (memoryUserSeq.length === memoryTargetSeq.length) {
-        setGameFeedback("🧠 ذاكرة ممتازة! أعدت التسلسل بنجاح وكسبت +1 بوينت.", true);
-        awardSingleGamePoint("ذاكرة الألوان والرموز");
+        setGameFeedback("🧠 ذاكرة جبارة! أعدت التسلسل الكامل (5 خطوات) وكسبت +1 بوينت.", true);
+        awardSingleGamePoint("ذاكرة الألوان (5 خطوات)");
         prepareChallengeForGame(FAMILY_TWENTY_GAMES[14]);
         renderActiveGameArena(FAMILY_TWENTY_GAMES[14]);
       } else {
@@ -2442,8 +2474,9 @@
       const rolled = Math.floor(Math.random() * 6) + 1;
       if (rolled % 2 === 0) {
         setGameFeedback(`🎲 ظهر الرقم الزوجي (${rolled})! فزت بـ +1 بوينت.`, true);
-        awardSingleGamePoint("لعبة النرد المحظوظ");
+        awardSingleGamePoint("نرد الحظ الحماسي");
       } else {
+        activeWinStreak = 0;
         setGameFeedback(`🎲 ظهر الرقم الفردي (${rolled}) — ارمِ النرد مرة أخرى لمحاولة رقم زوجي.`, false);
       }
     }
@@ -2482,6 +2515,9 @@
       if (!state.gameScores) state.gameScores = { ayman: 0, eyad: 0, nasr: 0, safa: 0, mona: 0 };
       const gameScoreEl = document.getElementById("gameScoreDisplay");
       if (gameScoreEl) gameScoreEl.textContent = state.gameScores[currentUser] || 0;
+      const capEl = document.getElementById("hourlyGameCapText");
+      if (capEl) capEl.textContent = `لعب مفتوح بلا حدود • سلسلة انتصاراتك الحالية: ${activeWinStreak}`;
+
       if (!activeChallenge) {
         const curG = FAMILY_TWENTY_GAMES.find((x) => x.id === selectedGameId) || FAMILY_TWENTY_GAMES[0];
         prepareChallengeForGame(curG);
@@ -2514,7 +2550,9 @@
       `).join("");
 
       const today = getTodayKey();
+      const deletedSet = new Set((state.deletedTaskIds || []).map((x) => String(x)));
       const visibleTasks = (state.tasks || []).filter((t) => {
+        if (deletedSet.has(String(t.id))) return false;
         if ((t.dayKey || today) !== today) return false;
         if (currentUser === "ayman") return true;
         return t.target === "all" || t.target === currentUser;
