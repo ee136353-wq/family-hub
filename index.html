@@ -1,4 +1,691 @@
-<script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f294a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="العائلة السعيدة">
+  <title>العائلة السعيدة | Family Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: linear-gradient(180deg, #e8eff7 0%, #f4f7fb 100%); color: #0f172a; min-height: 100vh; padding-bottom: 88px; }
+
+    .login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #0f294a, #1d4ed8, #2563eb); padding: 20px; position: fixed; inset: 0; z-index: 5000; }
+    .login-card { background: #ffffff; width: 100%; max-width: 410px; padding: 34px 26px; border-radius: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.28); text-align: center; }
+    .login-card h1 { color: #0f294a; font-size: 27px; margin-bottom: 6px; }
+    .login-card p { color: #64748b; font-size: 14px; margin-bottom: 22px; }
+    .input-group { text-align: right; margin-bottom: 15px; }
+    .input-group label { display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 6px; }
+    .input-group input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 15px; }
+    .remember-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; margin-bottom: 14px; font-weight: bold; }
+    .login-btn { width: 100%; background: linear-gradient(135deg, #1d4ed8, #2563eb); color: white; border: none; padding: 13px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
+    .login-error { color: #dc2626; font-size: 13px; font-weight: bold; margin-top: 12px; display: none; }
+
+    #appContainer { display: none; }
+    header { background: linear-gradient(135deg, #0f294a, #1e40af, #2563eb); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 900; box-shadow: 0 6px 18px rgba(15,41,74,0.22); }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    header h1 { font-size: 19px; margin-bottom: 3px; }
+    .sync-status { font-size: 11px; background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 20px; display: inline-block; font-weight: bold; margin-top: 4px; }
+    .user-badge-bar { display: flex; align-items: center; gap: 6px; position: relative; flex-wrap: wrap; }
+    .notif-bell-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 7px 11px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 13px; position: relative; }
+    .notif-bell-btn:active { transform: scale(0.97); }
+    .notif-badge { position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 999px; display: none; border: 2px solid #0f294a; }
+    .logout-btn { background: #dc2626; color: white; border: none; padding: 7px 11px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 12px; }
+
+    .notif-dropdown { display: none; position: absolute; top: 46px; left: 0; width: 325px; max-width: 92vw; background: white; color: #1e293b; border-radius: 16px; box-shadow: 0 14px 32px rgba(0,0,0,0.28); z-index: 999; border: 1px solid #cbd5e1; overflow: hidden; }
+    .notif-dropdown-header { background: #f8fafc; padding: 11px 14px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; color: #0f294a; }
+    .notif-dropdown-list { max-height: 290px; overflow-y: auto; }
+    .notif-item { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: 13px; line-height: 1.5; }
+    .notif-item.unread { background: #eff6ff; border-right: 4px solid #2563eb; }
+    .notif-item-time { display: block; font-size: 11px; color: #64748b; margin-top: 3px; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: #ffffff; border-top: 1px solid #dbe4ef; display: flex; justify-content: space-around; align-items: center; z-index: 1200; box-shadow: 0 -6px 20px rgba(15,41,74,0.1); padding-bottom: env(safe-area-inset-bottom); }
+    .b-nav-item { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #64748b; font-size: 11px; font-weight: bold; cursor: pointer; height: 100%; position: relative; transition: 0.2s; }
+    .b-nav-item .b-icon { font-size: 20px; line-height: 1; }
+    .b-nav-item.active { color: #1d4ed8; transform: translateY(-1px); }
+    .b-nav-item.active::before { content: ""; position: absolute; top: 0; width: 40px; height: 3.5px; background: #1d4ed8; border-radius: 0 0 6px 6px; }
+    .b-nav-badge { position: absolute; top: 6px; right: 24%; background: #ef4444; color: white; font-size: 10px; padding: 1px 5px; border-radius: 999px; display: none; }
+
+    .more-menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .more-tile { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px 12px; display: flex; align-items: center; gap: 11px; cursor: pointer; box-shadow: 0 4px 12px rgba(15,41,74,0.05); text-align: right; transition: 0.18s; }
+    .more-tile:hover { border-color: #93c5fd; transform: translateY(-2px); }
+    .more-tile-icon { font-size: 22px; width: 44px; height: 44px; background: #eff6ff; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .more-tile-title { font-weight: bold; font-size: 14px; color: #0f294a; display: block; }
+    .more-tile-sub { font-size: 11px; color: #64748b; }
+
+    .wa-banner-container { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 3000; width: 94%; max-width: 430px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+    .wa-msg-banner { pointer-events: auto; background: #ffffff; color: #0f172a; border-radius: 16px; padding: 13px 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.3); border-right: 6px solid #16a34a; display: flex; align-items: center; gap: 12px; animation: dropDownBanner 0.35s ease; cursor: pointer; }
+    .wa-msg-banner.urgent-banner { border-right-color: #ef4444; background: #fef2f2; }
+    .wa-avatar { width: 42px; height: 42px; border-radius: 50%; background: #dcfce7; color: #15803d; display: flex; justify-content: center; align-items: center; font-size: 20px; font-weight: bold; flex-shrink: 0; }
+    .wa-banner-body { flex: 1; text-align: right; }
+    .wa-sender-name { font-weight: bold; font-size: 14px; color: #0f294a; }
+    .wa-msg-text { font-size: 13px; color: #1e293b; line-height: 1.4; }
+    @keyframes dropDownBanner { from { transform: translateY(-120%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    main { max-width: 1060px; margin: 16px auto; padding: 0 12px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card { background: white; padding: 16px; border-radius: 16px; box-shadow: 0 6px 16px rgba(15,41,74,0.06); border-right: 5px solid #2563eb; }
+    .card.points { border-right-color: #16a34a; }
+    .card.money { border-right-color: #f59e0b; background: linear-gradient(135deg, #ffffff, #fffbeb); }
+    .card h2 { font-size: 25px; margin: 6px 0 3px; color: #0f172a; }
+    .card p { font-size: 12px; color: #64748b; }
+
+    .box { background: white; padding: 18px; border-radius: 16px; box-shadow: 0 6px 16px rgba(15,41,74,0.06); margin-bottom: 18px; border: 1px solid #edf2f7; }
+    .box h3 { margin-bottom: 12px; color: #0f294a; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; font-size: 16px; }
+    .admin-panel { background: linear-gradient(135deg, #eff6ff, #f8fafc); border: 2px dashed #3b82f6; }
+
+    select, input[type="text"], input[type="password"], input[type="number"], input[type="date"], textarea { padding: 10px 12px; border-radius: 11px; border: 1px solid #cbd5e1; font-size: 14px; font-family: inherit; }
+    select { font-weight: bold; background: white; color: #0f172a; }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .form-row input[type="text"], .form-row input[type="number"] { flex: 2; min-width: 140px; }
+
+    button.btn { background: #16a34a; color: white; border: none; padding: 10px 14px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 13px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+    button.btn:active { transform: scale(0.98); }
+    button.btn-blue { background: #2563eb; }
+    button.btn-red { background: #dc2626; }
+    button.btn-gray { background: #64748b; }
+    button.btn-amber { background: #d97706; }
+    button.btn-purple { background: #7c3aed; }
+    button:disabled { background: #94a3b8; cursor: default; }
+
+    .wallet-hero { background: linear-gradient(135deg, #065f46, #16a34a); color: white; border-radius: 18px; padding: 18px; margin-bottom: 18px; box-shadow: 0 10px 24px rgba(22, 163, 74, 0.25); }
+    .wallet-hero-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .wallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(0,0,0,0.18); padding: 12px; border-radius: 12px; text-align: center; }
+    .wallet-stat-val { font-size: 19px; font-weight: bold; display: block; margin-top: 3px; }
+    .wallet-stat-lbl { font-size: 11px; opacity: 0.9; }
+    .progress-bar-wrap { background: rgba(255,255,255,0.25); height: 10px; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .progress-bar-fill { background: #fde047; height: 100%; transition: width 0.4s ease; }
+
+    .task-item { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; background: #ffffff; }
+    .task-item.in-progress { background: #eff6ff; border-color: #93c5fd; border-right: 5px solid #2563eb; }
+    .task-item.open-member { background: #f0fdf4; border-color: #86efac; border-right: 5px solid #16a34a; }
+    .task-item.done { background: #f0fdf4; border-color: #86efac; border-right: 5px solid #16a34a; }
+    .task-item.pending-review { background: #fffbeb; border-color: #fcd34d; border-right: 5px solid #d97706; }
+
+    .end-of-day-banner { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-bottom: 12px; }
+    .star-badge { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; display: inline-block; margin-top: 3px; }
+    .question-box { background: linear-gradient(135deg, #f0f9ff, #eff6ff); border: 1px solid #bae6fd; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+
+    .evidence-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 9px 11px; margin-top: 8px; font-size: 12px; color: #334155; }
+    .evidence-entry { padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+    .evidence-entry:last-child { border-bottom: none; }
+    .evidence-thumbs-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .evidence-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; }
+
+    .status-pill-progress { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .status-pill-open { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .status-pill-review { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+
+    .badge { background: #e0e7ff; color: #1e3a8a; padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: bold; margin-right: 6px; }
+    .member-tag { background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 7px; font-size: 12px; font-weight: bold; margin-left: 6px; }
+
+    .rewards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .reward-card { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .reward-cost { background: #fef3c7; color: #b45309; font-weight: bold; padding: 4px 12px; border-radius: 20px; display: inline-block; font-size: 13px; margin: 0 auto; }
+
+    .call-bar { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border: 1px solid #bfdbfe; padding: 11px 13px; border-radius: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .chat-box { background: #efeae2; border: 1px solid #cbd5e1; border-radius: 16px; height: 340px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .chat-msg { max-width: 82%; padding: 9px 13px; border-radius: 13px; font-size: 14px; line-height: 1.5; background: white; border: 1px solid #e2e8f0; align-self: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+    .chat-msg.mine { background: #dcf8c6; border-color: #bbf7d0; align-self: flex-end; }
+    .chat-msg.urgent-call { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; align-self: center; max-width: 95%; text-align: center; font-weight: bold; }
+    .chat-msg.call-invite { background: #eff6ff; border: 2px solid #2563eb; color: #1e3a8a; align-self: center; max-width: 95%; text-align: center; }
+    .chat-meta { font-size: 11px; color: #64748b; margin-bottom: 3px; font-weight: bold; }
+    .chat-toolbar { display: flex; gap: 6px; align-items: center; }
+
+    .worship-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .worship-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .worship-card.completed { background: #f0fdf4; border-color: #86efac; }
+
+    .leaderboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .leader-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 14px; text-align: center; }
+    .leader-card.week-star { background: #fffbeb; border: 2px solid #f59e0b; }
+    .leader-card strong { display: block; font-size: 15px; margin-bottom: 4px; color: #0f294a; }
+    .leader-card span { color: #16a34a; font-weight: bold; font-size: 16px; }
+
+    .budget-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .budget-table th, .budget-table td { padding: 10px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+
+    .game-stage-card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .choice-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .board-strip { display: grid; grid-template-columns: repeat(10, minmax(24px, 1fr)); gap: 4px; margin: 10px 0; }
+    .board-cell { padding: 6px 2px; border-radius: 6px; font-size: 11px; font-weight: bold; text-align: center; background: #f1f5f9; border: 1px solid #cbd5e1; }
+    .board-cell.active-pos { background: #1d4ed8; color: #ffffff; border-color: #1e3a8a; }
+    .board-cell.ladder-cell { background: #dcfce7; color: #166534; }
+    .board-cell.snake-cell { background: #fee2e2; color: #991b1b; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; z-index: 4000; padding: 15px; }
+    .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
+    .modal-card { background: #ffffff; color: #0f172a; width: 100%; max-width: 450px; border-radius: 18px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); text-align: right; max-height: 90vh; overflow-y: auto; }
+    .call-modal-box { background: white; width: 100%; max-width: 780px; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .call-modal-header { background: #0f294a; color: white; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .sync-box-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <div id="waBannerContainer" class="wa-banner-container"></div>
+
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <h1>🏠 العائلة السعيدة</h1>
+      <p>سجّل الدخول مرة واحدة وسيتم تثبيت حسابك تلقائياً</p>
+
+      <div class="input-group">
+        <label for="loginUsername">اسم المستخدم (Username)</label>
+        <input type="text" id="loginUsername" placeholder="مثال: ayman أو eyad أو nasr..." autocomplete="username">
+      </div>
+
+      <div class="input-group">
+        <label for="loginPassword">كلمة المرور (Password)</label>
+        <input type="password" id="loginPassword" placeholder="••••" autocomplete="current-password">
+      </div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="rememberMeCheck" checked style="width:18px; height:18px;">
+        <label for="rememberMeCheck">تثبيت تسجيل الدخول على هذا الجهاز تلقائياً</label>
+      </div>
+
+      <button class="login-btn" id="loginBtn" type="button" onclick="handleLogin()">دخول إلى المنصة 🔐</button>
+      <div id="loginError" class="login-error">❌ اسم المستخدم أو كلمة المرور غير صحيحة!</div>
+    </div>
+  </div>
+
+  <div id="appContainer">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>🏠 العائلة السعيدة</h1>
+          <span id="welcomeMsg" style="font-size:12px; opacity:0.92;">Welcome ❤️</span>
+          <div>
+            <span id="syncIndicator" class="sync-status">⚡ 5000 نقطة = 100 ج.م • تجديد المهام 12:00 ص</span>
+            <span id="cloudConnectionBadge" class="sync-status">☁️ متصل بالسحابة</span>
+          </div>
+        </div>
+        <div class="user-badge-bar">
+          <button class="notif-bell-btn" type="button" onclick="requestNativeNotifications(false)" title="تفعيل إشعارات الموبايل">📲 إشعارات</button>
+          <button class="notif-bell-btn" type="button" id="notifBellBtn" onclick="toggleNotifDropdown()">
+            🔔
+            <span class="notif-badge" id="notifBadge">0</span>
+          </button>
+          <span id="loggedUserLabel" style="font-weight:bold; font-size:12px; background:rgba(255,255,255,0.18); padding:6px 10px; border-radius:10px;">👤 Ayman Nasr</span>
+          <button class="logout-btn" type="button" onclick="handleLogout()">خروج</button>
+
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-dropdown-header">
+              <span>🔔 سجل إشعاراتك</span>
+              <button type="button" style="background:none; border:none; color:#2563eb; cursor:pointer; font-size:12px; font-weight:bold;" onclick="clearMyNotifications()">مسح الكل</button>
+            </div>
+            <div class="notif-dropdown-list" id="notifDropdownList"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div id="tasksTab" class="tab-section active">
+        <div class="box admin-panel" id="adminPanel" style="display: none;">
+          <h3>👑 لوحة تحكم Ayman Nasr (إرسال مهمة + مراجعة الأدلة والاعتماد)</h3>
+          <div class="form-row">
+            <select id="taskCategoryType">
+              <option value="task">✅ مهمة يومية</option>
+              <option value="exam">📝 امتحان / ورقة عمل</option>
+            </select>
+            <input type="text" id="newTaskTitle" placeholder="اكتب اسم المهمة أو الامتحان..." onkeypress="if(event.key==='Enter') addNewTask()">
+            <select id="targetUser">
+              <option value="eyad">إلى: Eyad The King</option>
+              <option value="all">إلى: كل العائلة</option>
+              <option value="ayman">إلى: Ayman Nasr (شخصي)</option>
+              <option value="nasr">إلى: Nasr</option>
+              <option value="safa">إلى: Safa</option>
+              <option value="mona">إلى: Mona</option>
+            </select>
+            <select id="taskPoints">
+              <option value="25">25 بوينت</option>
+              <option value="50" selected>50 بوينت</option>
+              <option value="100">100 بوينت</option>
+              <option value="200">200 بوينت</option>
+              <option value="500">500 بوينت</option>
+            </select>
+            <button class="btn btn-blue" type="button" onclick="addNewTask()">إرسال +</button>
+          </div>
+          <div id="taskSendFeedback" style="font-size:12px; font-weight:bold; color:#1d4ed8; margin-bottom:8px;"></div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:12px; color:#1e3a8a; font-weight:bold;">
+              🕛 المهام فقط تتجدد تلقائياً بعد الساعة 12:00 منتصف الليل، بينما البوينتات ثابتة ومش بتتصفر إلا بقرارك:
+            </span>
+            <button class="btn btn-red" type="button" onclick="resetPointsByDadOnly()">
+              🔄 تصفير البوينتات (Ayman Nasr فقط)
+            </button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="card points">
+            <span>رصيد البونطات الحالي 🏆</span>
+            <h2 id="pointsDisplay">0</h2>
+            <p>يتحول كل 5000 بوينت لـ 100 ج.م</p>
+          </div>
+          <div class="card money">
+            <span>الرصيد المالي المتبقي 💵</span>
+            <h2 id="walletMoneyQuickDisplay" style="color:#15803d;">0 ج.م</h2>
+            <p>من تبويب «المحفظة» يمكنك تسجيل السحب</p>
+          </div>
+        </div>
+
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div>
+              <h3 style="border:none; margin:0; padding:0;" id="tasksHeader">✅ المهام المطلوبة اليوم</h3>
+              <span id="dailyCycleInfo" style="font-size:11px; color:#64748b; font-weight:bold;"></span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-blue" type="button" style="padding:5px 10px; font-size:12px;" onclick="refreshTasksNow()">تحديث المهام 🔄</button>
+              <button class="btn btn-amber" type="button" id="dadResetDayBtn" style="display:none; padding:5px 10px; font-size:12px;" onclick="forceDailyMidnightReset(true)">تجديد المهام الآن 🕛</button>
+            </div>
+          </div>
+
+          <div class="end-of-day-banner" id="endOfDaySummaryBanner"></div>
+          <div id="tasksList"></div>
+        </div>
+
+        <div class="box">
+          <h3>📜 سجل الاعتمادات السابقة (الإنجازات المعتمدة)</h3>
+          <div id="approvedHistoryList"></div>
+        </div>
+
+        <div class="box">
+          <h3>🏆 ترتيب البونطات والرصيد في العائلة</h3>
+          <div class="leaderboard" id="leaderboardList"></div>
+        </div>
+      </div>
+
+      <div id="claimsTab" class="tab-section">
+        <div class="box" style="border-top: 4px solid #f59e0b;">
+          <h3>🏅 اطلب استحقاق بونطات عن موقف إيجابي</h3>
+          <div class="form-row">
+            <input type="text" id="claimReasonInput" placeholder="اكتب ما فعلته بالتفصيل...">
+            <button class="btn btn-amber" type="button" onclick="submitPointClaim()">إرسال الطلب 📤</button>
+          </div>
+        </div>
+        <div class="box">
+          <h3>📋 سجل طلبات الاستحقاق</h3>
+          <div id="claimsListContainer"></div>
+        </div>
+      </div>
+
+      <div id="rewardsTab" class="tab-section">
+        <div class="wallet-hero">
+          <div class="wallet-hero-top">
+            <div>
+              <h3 style="font-size:18px; margin-bottom:2px;">💳 محفظة المكافآت المالية</h3>
+              <span style="font-size:12px; opacity:0.9;">التحويل التلقائي: كل <strong>5000 بوينت = 100 جنيه</strong></span>
+            </div>
+            <span style="background:rgba(255,255,255,0.2); padding:5px 12px; border-radius:20px; font-size:13px; font-weight:bold;" id="walletNextConversionText">باقي 5000 بوينت للتحويل القادم</span>
+          </div>
+
+          <div class="wallet-grid">
+            <div>
+              <span class="wallet-stat-lbl">إجمالي المحوّل 🏦</span>
+              <span class="wallet-stat-val" id="walletTotalEarned">0 ج.م</span>
+            </div>
+            <div>
+              <span class="wallet-stat-lbl">تم سحبه 💸</span>
+              <span class="wallet-stat-val" id="walletTotalWithdrawn" style="color:#fde047;">0 ج.م</span>
+            </div>
+            <div>
+              <span class="wallet-stat-lbl">المتبقي معك 💰</span>
+              <span class="wallet-stat-val" id="walletRemainingCash" style="font-size:21px;">0 ج.م</span>
+            </div>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="walletProgressBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="box" style="border-top: 4px solid #16a34a;">
+          <h3>💸 تسجيل سحب من رصيدك المالي المتاح</h3>
+          <div class="form-row">
+            <input type="number" id="withdrawAmountInput" placeholder="المبلغ المسحوب بالجنيه (مثال: 50)" style="max-width:190px;">
+            <input type="text" id="withdrawNoteInput" placeholder="سبب السحب / اشتريت إيه؟">
+            <button class="btn" type="button" onclick="recordCashWithdrawal()">تسجيل السحب ✓</button>
+          </div>
+          <div id="withdrawalsHistoryBox" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="box admin-panel" id="dadAddRewardBox" style="display: none;">
+          <h3>👑 إضافة مكافأة لمتجر العائلة (Ayman Nasr)</h3>
+          <div class="form-row">
+            <input type="text" id="newRewardTitle" placeholder="وصف المكافأة...">
+            <input type="number" id="newRewardCost" placeholder="التكلفة بالبوينت" value="200" style="max-width:140px;">
+            <button class="btn btn-blue" type="button" onclick="addNewRewardItem()">إضافة للمتجر +</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>🎁 متجر المكافآت العينية</h3>
+          <div class="rewards-grid" id="rewardsCatalogGrid"></div>
+        </div>
+      </div>
+
+      <div id="chatTab" class="tab-section">
+        <div class="box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="border:none; margin:0; padding:0;">💬 شات ومكالمات العائلة</h3>
+            <button class="btn btn-red" type="button" style="padding:7px 11px; font-size:12px;" onclick="sendUrgentFamilyCall()">📢 نداء عاجل للكل</button>
+          </div>
+
+          <div class="call-bar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-weight:bold; color:#0f294a; font-size:13px;">📞 اتصل بـ:</span>
+              <select id="callTargetSelect" style="padding:7px 10px; font-size:13px;"></select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-blue" type="button" onclick="startFamilyCall(false)">📞 مكالمة صوتية</button>
+              <button class="btn btn-purple" type="button" onclick="startFamilyCall(true)">📹 مكالمة فيديو</button>
+            </div>
+          </div>
+
+          <div class="chat-box" id="familyChatBox"></div>
+
+          <div class="chat-toolbar">
+            <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="sendChatImage(this)">
+            <button class="btn btn-gray" type="button" style="padding:10px;" onclick="document.getElementById('chatImageInput').click()">📷</button>
+            <input type="text" id="chatMessageInput" style="flex:1;" placeholder="اكتب رسالتك للعائلة..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+            <button class="btn" type="button" onclick="sendChatMessage()">إرسال 📨</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="moreTab" class="tab-section">
+        <div class="box">
+          <div class="question-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <strong style="color:#0f294a; font-size:14px;">❓ سؤال اليوم العائلي</strong>
+              <button class="btn btn-blue" type="button" id="editDailyQuestionBtn" style="display:none; padding:5px 10px; font-size:11px;" onclick="updateDailyQuestion()">تغيير السؤال ✏️</button>
+            </div>
+            <p id="dailyQuestionText" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;"></p>
+            <div class="form-row" style="margin-bottom:8px;">
+              <input type="text" id="dailyQuestionAnswerInput" placeholder="اكتب إجابتك أو رأيك هنا...">
+              <button class="btn" type="button" onclick="submitDailyQuestionAnswer()">إرسال الإجابة ✓</button>
+            </div>
+            <div id="dailyQuestionAnswersList"></div>
+          </div>
+
+          <h3>📱 مركز العائلة الشامل</h3>
+          <div class="more-menu-grid">
+            <div class="more-tile" onclick="openSubSection('shoppingTab')">
+              <div class="more-tile-icon">🛒</div>
+              <div>
+                <span class="more-tile-title">طلبات البيت</span>
+                <span class="more-tile-sub">نواقص السوبر ماركت</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('worshipTab')">
+              <div class="more-tile-icon">🕌</div>
+              <div>
+                <span class="more-tile-title">العبادات والأذكار</span>
+                <span class="more-tile-sub">+10 بوينت يومياً</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('scheduleTab')">
+              <div class="more-tile-icon">📅</div>
+              <div>
+                <span class="more-tile-title">الجدول والمناسبات</span>
+                <span class="more-tile-sub">مواعيد وأعياد ميلاد</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('filesTab')">
+              <div class="more-tile-icon">📁</div>
+              <div>
+                <span class="more-tile-title">ملفات العائلة</span>
+                <span class="more-tile-sub">شكاوى وإيجابيات</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('gamesTab')">
+              <div class="more-tile-icon" style="background:#f3e8ff;">🎮</div>
+              <div>
+                <span class="more-tile-title">الألعاب والتحديات</span>
+                <span class="more-tile-sub">20 لعبة • فوز حقيقي = +1 بوينت</span>
+              </div>
+            </div>
+            <div class="more-tile" id="dadBudgetTile" style="display:none;" onclick="openSubSection('budgetTab')">
+              <div class="more-tile-icon" style="background:#fef3c7;">💰</div>
+              <div>
+                <span class="more-tile-title">ميزانية البيت</span>
+                <span class="more-tile-sub">خاص بـ Ayman Nasr</span>
+              </div>
+            </div>
+            <div class="more-tile" onclick="openSubSection('settingsTab')">
+              <div class="more-tile-icon">🔑</div>
+              <div>
+                <span class="more-tile-title">الإشعارات وكلمة المرور</span>
+                <span class="more-tile-sub">إدارة الإشعارات ومزامنة الأجهزة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shoppingTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>🛒 قائمة طلبات البيت</h3>
+          <div class="form-row">
+            <input type="text" id="shopItemInput" placeholder="اكتب الطلب الناقص للبيت...">
+            <button class="btn btn-blue" type="button" onclick="addShoppingItem()">إضافة +</button>
+          </div>
+          <div id="shoppingListContainer"></div>
+        </div>
+      </div>
+
+      <div id="worshipTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>🕌 ركن العبادات اليومي (+10 بوينت لكل إنجاز)</h3>
+          <div class="worship-grid" id="worshipGridContainer"></div>
+        </div>
+      </div>
+
+      <div id="scheduleTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>📅 جدول العائلة والمناسبات</h3>
+          <div class="form-row">
+            <input type="text" id="eventTitleInput" placeholder="عنوان الموعد أو المناسبة...">
+            <input type="date" id="eventDateInput">
+            <button class="btn btn-blue" type="button" onclick="addFamilyEvent()">حفظ 📅</button>
+          </div>
+          <div id="eventsListContainer"></div>
+        </div>
+      </div>
+
+      <div id="filesTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>📁 ملفات العائلة</h3>
+          <div class="form-row">
+            <select id="msgFolderType">
+              <option value="complaints">🚨 شكوى سرية لـ Ayman Nasr فقط</option>
+              <option value="positives">🌟 موقف إيجابي</option>
+            </select>
+            <input type="text" id="msgContent" placeholder="اكتب رسالتك هنا...">
+            <button class="btn btn-blue" type="button" onclick="sendFamilyMessage()">إرسال 📥</button>
+          </div>
+          <div id="familyMessagesList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div id="gamesTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>🎮 ركن الـ 20 لعبة العائلية والتفاعلية (فوز حقيقي = +1 بوينت)</h3>
+          <p style="font-size:13px; color:#475569; margin-bottom:12px;">
+            الألعاب تتطلب مهارة أو إكمال تحدٍ حقيقي (مثل الفوز بـ 3 جولات في الكوتشينة أو تسلسل ذاكرة من 5 خطوات)، وبحد أقصى <strong>10 بوينت في الساعة</strong> لتجنب الضغط العشوائي، وكل فوز يمنح <strong>+1 بوينت فقط</strong>.
+          </p>
+
+          <div class="stats" style="margin-bottom:14px;">
+            <div class="card points">
+              <span>رصيدك من الألعاب 🎮</span>
+              <h2 id="gameScoreDisplay">0</h2>
+              <p id="hourlyGameCapText">الحد الساعي المتاح: 10 / 10 بوينت</p>
+            </div>
+          </div>
+
+          <div class="game-stage-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong id="activeGameTitle" style="color:#0f294a; font-size:15px;">1. كوتشينة التحدي (3 انتصارات للفوز) — +1 بوينت</strong>
+              <span class="badge">+1 بوينت</span>
+            </div>
+            <p id="activeGamePrompt" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;"></p>
+            <div id="activeGameArena"></div>
+            <div id="activeGameFeedback" style="font-size:13px; font-weight:bold; color:#15803d; margin-top:10px;"></div>
+          </div>
+
+          <h3 style="margin-top:16px;">🕹️ قائمة الـ 20 لعبة (اختر اللعبة لتبدأ)</h3>
+          <div id="gamesCatalogGrid" class="rewards-grid"></div>
+        </div>
+      </div>
+
+      <div id="budgetTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>💰 ميزانية ومصروفات البيت (سري لـ Ayman Nasr)</h3>
+          <div class="form-row">
+            <input type="number" id="monthlyIncomeInput" placeholder="الدخل الشهري (ج.م)">
+            <button class="btn btn-blue" type="button" onclick="setMonthlyIncome()">حفظ الدخل</button>
+          </div>
+          <div class="form-row">
+            <input type="text" id="expenseTitleInput" placeholder="بيان المصروف">
+            <input type="number" id="expenseAmountInput" placeholder="المبلغ">
+            <button class="btn" type="button" onclick="addDailyExpense()">إضافة مصروف +</button>
+          </div>
+          <p id="budgetSummaryText" style="font-weight:bold; color:#0f294a; margin:10px 0;"></p>
+          <table class="budget-table"><tbody id="expensesTableBody"></tbody></table>
+        </div>
+      </div>
+
+      <div id="settingsTab" class="tab-section">
+        <div class="box">
+          <button class="btn btn-gray" type="button" style="margin-bottom:10px;" onclick="switchBottomTab('moreTab', document.getElementById('navMoreBtn'))">➡️ رجوع للقائمة</button>
+          <h3>🔔 إعدادات الإشعارات والربط السحابي وكلمة المرور</h3>
+
+          <div class="sync-box-card">
+            <h4 style="color:#0f294a; margin-bottom:6px;">🌐 الربط السحابي التلقائي للحسابات (Firebase)</h4>
+            <p style="font-size:12px; color:#475569; margin-bottom:8px;">
+              رابط قاعدة البيانات مضبوط مسبقاً ويمكنك تحديثه أو سحب البيانات منه في أي وقت:
+            </p>
+            <div class="form-row" style="margin-bottom:6px;">
+              <input type="text" id="cloudDbUrlInput" placeholder="https://family-hub-ca84b-3a05d-default-rtdb.firebaseio.com">
+              <button class="btn btn-blue" type="button" onclick="saveCloudDbUrl()">حفظ وربط السحابة 🔗</button>
+              <button class="btn" type="button" onclick="syncFromCloudNow(true)">سحب الآن ☁️</button>
+            </div>
+            <div id="cloudUrlFeedback" style="font-size:12px; font-weight:bold; color:#15803d;"></div>
+          </div>
+
+          <div class="sync-box-card">
+            <h4 style="color:#0f294a; margin-bottom:6px;">📲 حالة إشعارات الموبايل</h4>
+            <p id="notifPermissionStatusText" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin-bottom:8px;"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-blue" type="button" onclick="requestNativeNotifications(false)">طلب / تفعيل إذن الإشعارات 🔔</button>
+              <button class="btn" type="button" onclick="sendTestNotificationNow()">اختبار إشعار الآن 📲</button>
+            </div>
+          </div>
+
+          <div class="sync-box-card">
+            <h4 style="color:#0f294a; margin-bottom:6px;">🔄 مزامنة يدوية بكود (احتياطي)</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <button class="btn btn-purple" type="button" onclick="generateSyncCode()">توليد كود مزامنة ⚡</button>
+              <button class="btn btn-blue" type="button" onclick="copySyncCodeOnly()">نسخ الكود 📋</button>
+              <button class="btn" type="button" onclick="shareSyncCodeQuick()">مشاركة سريعة 📤</button>
+              <button class="btn btn-amber" type="button" onclick="applySyncCode()">تطبيق كود المزامنة 📥</button>
+            </div>
+            <textarea id="syncCodeArea" rows="3" style="width:100%;" placeholder="سيظهر هنا كود المزامنة أو الصق الكود القادم من الجهاز الآخر..."></textarea>
+            <div id="syncCodeFeedback" style="font-size:12px; font-weight:bold; color:#15803d; margin-top:6px;"></div>
+          </div>
+
+          <h4 style="color:#0f294a; margin:14px 0 8px;">🔑 تغيير كلمة المرور</h4>
+          <div class="form-row">
+            <input type="password" id="newPassInput" placeholder="كلمة المرور الجديدة">
+            <button class="btn btn-blue" type="button" onclick="changeOwnPassword()">حفظ التغيير 💾</button>
+          </div>
+          <p id="passFeedback" style="font-weight:bold; margin-top:8px;"></p>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="b-nav-item active" type="button" id="navTasksBtn" onclick="switchBottomTab('tasksTab', this)">
+        <span class="b-icon">✅</span>
+        <span>المهام</span>
+      </button>
+      <button class="b-nav-item" type="button" id="navClaimsBtn" onclick="switchBottomTab('claimsTab', this)">
+        <span class="b-icon">🏅</span>
+        <span>الاستحقاق</span>
+        <span class="b-nav-badge" id="claimsNavBadge">0</span>
+      </button>
+      <button class="b-nav-item" type="button" id="navRewardsBtn" onclick="switchBottomTab('rewardsTab', this)">
+        <span class="b-icon">💰</span>
+        <span>المحفظة</span>
+      </button>
+      <button class="b-nav-item" type="button" id="navChatBtn" onclick="switchBottomTab('chatTab', this)">
+        <span class="b-icon">💬</span>
+        <span>الشات</span>
+      </button>
+      <button class="b-nav-item" type="button" id="navMoreBtn" onclick="switchBottomTab('moreTab', this)">
+        <span class="b-icon">☰</span>
+        <span>المزيد</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="evidenceModal" class="modal">
+    <div class="modal-card">
+      <h3 style="margin-bottom:8px; color:#0f294a;">📸 إرسال إثبات إنجاز المهمة</h3>
+      <p id="evidenceTaskTitleLabel" style="font-size:13px; color:#334155; font-weight:bold; margin-bottom:10px;"></p>
+
+      <div id="existingTaskEvidencesBox" class="evidence-box" style="display:none; margin-bottom:10px;"></div>
+
+      <div class="input-group">
+        <label for="evidenceImageInput">إرفاق صورة أو أكثر كإثبات</label>
+        <input type="file" id="evidenceImageInput" accept="image/*" multiple style="width:100%;" onchange="previewEvidenceFiles(this)">
+        <div id="evidencePreviewRow" class="evidence-thumbs-row"></div>
+      </div>
+
+      <div class="input-group">
+        <label for="evidenceNoteInput">اكتب إثبات أو شرح إنك خلّصت المهمة</label>
+        <input type="text" id="evidenceNoteInput" placeholder="اكتب إثبات إنك خلّصت المهمة...">
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-gray" type="button" onclick="closeEvidenceModal()">إلغاء</button>
+        <button class="btn" type="button" onclick="submitTaskEvidence()">إرسال الإثبات ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="callModal" class="modal">
+    <div class="call-modal-box">
+      <div class="call-modal-header">
+        <strong id="callModalTitle">📞 مكالمة عائلية مباشرة</strong>
+        <button class="btn btn-red" type="button" style="padding:5px 12px;" onclick="endFamilyCall()">إنهاء المكالمة ✖️</button>
+      </div>
+      <div style="padding:16px; text-align:center; background:#0f172a; color:white;">
+        <video id="localCallVideo" autoplay playsinline muted style="width:100%; max-height:320px; border-radius:12px; background:#1e293b;"></video>
+        <p id="callStatusHint" style="margin-top:10px; font-size:13px; color:#cbd5e1;">جاري تشغيل الصوت/الفيديو...</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="imageModal" class="modal" onclick="this.style.display='none'">
+    <img id="modalImg" src="">
+  </div>
+  <script>
     const PERSISTENT_POINTS_KEY = "FAMILY_HUB_PERSISTENT_POINTS_V2";
     const PERSISTENT_WALLET_KEY = "FAMILY_HUB_PERSISTENT_WALLET_V2";
     const PERSISTENT_APP_KEY    = "FAMILY_HUB_PERSISTENT_APP_V2";
@@ -60,7 +747,6 @@
     let familyChannel = null;
     let cloudSyncTimer = null;
     let isSyncingFromCloud = false;
-    let lastLocalMutationAt = 0;
 
     let selectedGameId = 1;
     let tttBoardState = Array(9).fill("");
@@ -71,9 +757,7 @@
     let snakesPos = 1;
     let ludoPos = 1;
     let monopolyCash = 1500;
-    let monopolyDealsWon = 0;
     let dominoTarget = 6;
-    let dominoStreak = 0;
     let cardHand = [];
     let cardStreak = 0;
     let activeWinStreak = 0;
@@ -297,10 +981,9 @@
 
     function applyRemoteSnapshot(remote) {
       if (!remote || typeof remote !== "object") return;
-      if (Date.now() - lastLocalMutationAt < 3000) return;
       const remoteTs = Number(remote.lastUpdatedAt || 0);
       const localTs = Number(state.lastUpdatedAt || 0);
-      if (remoteTs < localTs) return;
+      if (remoteTs <= localTs && state.tasks.length > 0 && (remote.tasks || []).length === 0) return;
 
       isSyncingFromCloud = true;
       try {
@@ -314,7 +997,7 @@
           deletedTaskIds: mergedDeleted,
           lastUpdatedAt: Math.max(remoteTs, localTs),
           activeDayKey: remote.activeDayKey || getTodayKey(),
-          tasks: mergeTasksSafely(remote.tasks, [], mergedDeleted),
+          tasks: mergeTasksSafely(remoteTs >= localTs ? remote.tasks : state.tasks, remoteTs >= localTs ? state.tasks : remote.tasks, mergedDeleted),
           chat: mergeChatSafely(state.chat, remote.chat),
           approvedHistory: Array.isArray(remote.approvedHistory) ? remote.approvedHistory : (state.approvedHistory || []),
           gameScores: { ...state.gameScores, ...(remote.gameScores || {}) },
@@ -382,8 +1065,7 @@
       if (!skipConvert) {
         Object.keys(USERS_INFO).forEach((uid) => autoConvertPointsToCash(uid));
       }
-      lastLocalMutationAt = Date.now();
-      state.lastUpdatedAt = lastLocalMutationAt;
+      state.lastUpdatedAt = Date.now();
       writeLocalStorageSnapshot();
       if (familyChannel) {
         try { familyChannel.postMessage({ type: "STATE_UPDATED", at: Date.now() }); } catch (e) {}
@@ -860,7 +1542,7 @@
 
     function approveTask(id) {
       if (currentUser !== "ayman") return alert("الاعتماد متاح لـ Ayman Nasr فقط.");
-      const t = state.tasks.find((x) => String(x.id) === String(id));
+      const t = state.tasks.find((x) => x.id === id);
       if (!t) return;
 
       const targetUid = t.target === "all" ? currentUser : t.target;
@@ -884,7 +1566,7 @@
 
     function rejectTaskApproval(id) {
       if (currentUser !== "ayman") return alert("قرار الاعتماد متاح لـ Ayman Nasr فقط.");
-      const t = state.tasks.find((x) => String(x.id) === String(id));
+      const t = state.tasks.find((x) => x.id === id);
       if (!t) return;
       t.status = "pending";
       t.updatedAt = Date.now();
@@ -1084,12 +1766,14 @@
 
     // ==================== بنك بيانات ضخم (+100 عنصر لكل فئة) ====================
     const WORLD_CAPITALS_BANK = [
+      // الشرق الأوسط بالكامل
       { c: "مصر", cap: "القاهرة" }, { c: "السعودية", cap: "الرياض" }, { c: "الإمارات", cap: "أبوظبي" },
       { c: "الكويت", cap: "الكويت" }, { c: "قطر", cap: "الدوحة" }, { c: "البحرين", cap: "المنامة" },
       { c: "عُمان", cap: "مسقط" }, { c: "الأردن", cap: "عمّان" }, { c: "لبنان", cap: "بيروت" },
       { c: "سوريا", cap: "دمشق" }, { c: "العراق", cap: "بغداد" }, { c: "فلسطين", cap: "القدس" },
       { c: "اليمن", cap: "صنعاء" }, { c: "إيران", cap: "طهران" }, { c: "تركيا", cap: "أنقرة" },
       { c: "قبرص", cap: "نيقوسيا" },
+      // باقي الدول العربية وأفريقيا
       { c: "ليبيا", cap: "طرابلس" }, { c: "تونس", cap: "تونس" }, { c: "الجزائر", cap: "الجزائر" },
       { c: "المغرب", cap: "الرباط" }, { c: "موريتانيا", cap: "نواكشوط" }, { c: "السودان", cap: "الخرطوم" },
       { c: "جيبوتي", cap: "جيبوتي" }, { c: "الصومال", cap: "مقديشو" }, { c: "جزر القمر", cap: "موروني" },
@@ -1097,12 +1781,14 @@
       { c: "أوغندا", cap: "كمبالا" }, { c: "نيجيريا", cap: "أبوجا" }, { c: "غانا", cap: "أكرا" },
       { c: "السنغال", cap: "داكار" }, { c: "جنوب أفريقيا", cap: "بريتوريا" }, { c: "الكونغو الديمقراطية", cap: "كينشاسا" },
       { c: "مدغشقر", cap: "أنتاناناريفو" }, { c: "رواندا", cap: "كيغالي" },
+      // آسيا
       { c: "اليابان", cap: "طوكيو" }, { c: "الصين", cap: "بكين" }, { c: "الهند", cap: "نيودلهي" },
       { c: "باكستان", cap: "إسلام آباد" }, { c: "كوريا الجنوبية", cap: "سيول" }, { c: "كوريا الشمالية", cap: "بيونغ يانغ" },
       { c: "إندونيسيا", cap: "جاكرتا" }, { c: "ماليزيا", cap: "كوالالمبور" }, { c: "تايلاند", cap: "بانكوك" },
       { c: "فيتنام", cap: "هانوي" }, { c: "الفلبين", cap: "مانيلا" }, { c: "أفغانستان", cap: "كابل" },
       { c: "كازاخستان", cap: "أستانا" }, { c: "أوزبكستان", cap: "طشقند" }, { c: "سريلانكا", cap: "سري جاياواردنابورا كوتي" },
       { c: "نيبال", cap: "كاتماندو" }, { c: "بنغلاديش", cap: "دكا" }, { c: "منغوليا", cap: "أولان باتور" },
+      // أوروبا
       { c: "فرنسا", cap: "باريس" }, { c: "ألمانيا", cap: "برلين" }, { c: "إيطاليا", cap: "روما" },
       { c: "إسبانيا", cap: "مدريد" }, { c: "البرتغال", cap: "لشبونة" }, { c: "المملكة المتحدة", cap: "لندن" },
       { c: "هولندا", cap: "أمستردام" }, { c: "بلجيكا", cap: "بروكسل" }, { c: "سويسرا", cap: "برن" },
@@ -1111,6 +1797,7 @@
       { c: "بولندا", cap: "وارسو" }, { c: "أوكرانيا", cap: "كييف" }, { c: "روسيا", cap: "موسكو" },
       { c: "رومانيا", cap: "بوخارست" }, { c: "المجر", cap: "بودابست" }, { c: "التشيك", cap: "براغ" },
       { c: "أيرلندا", cap: "دبلن" }, { c: "كرواتيا", cap: "زغرب" }, { c: "صربيا", cap: "بلغراد" },
+      // الأمريكتين وأوقيانوسيا
       { c: "الولايات المتحدة", cap: "واشنطن" }, { c: "كندا", cap: "أوتاوا" }, { c: "المكسيك", cap: "مكسيكو سيتي" },
       { c: "البرازيل", cap: "برازيليا" }, { c: "الأرجنتين", cap: "بوينس آيرس" }, { c: "تشيلي", cap: "سانتياغو" },
       { c: "كولومبيا", cap: "بوغوتا" }, { c: "بيرو", cap: "ليما" }, { c: "فنزويلا", cap: "كاراكاس" },
@@ -1279,13 +1966,13 @@
       };
     }
 
-    // ==================== 20 لعبة حماسية وتنافسية (+1 بوينت لكل فوز حقيقي بلا سقف ساعة) ====================
+    // ==================== 20 لعبة حماسية (بوينت واحد فقط لكل فوز حقيقي بلا سقف ساعة) ====================
     const FAMILY_TWENTY_GAMES = [
       { id: 1,  title: "1. كوتشينة الندية (3 انتصارات متتالية)", desc: "اهزم بطاقة الجهاز 3 مرات متتالية في الجولة لتربح +1 بوينت بحماس!", type: "cards" },
-      { id: 2,  title: "2. دومنة السلسلة (3 مطابقات متتالية)", desc: "طابق 3 قطع دومنة متتالية مع الطرف المفتوح؛ أي خطأ يصفّر السلسلة (+1 بوينت)", type: "domino" },
-      { id: 3,  title: "3. سباق اللودو بفخاخ (إلى 30)", desc: "احذر مربعات التراجع (13 و 23 ترجعك 5 خطوات) واصعد إلى 30 لتربح +1 بوينت", type: "ludo" },
+      { id: 2,  title: "2. دومنة التحدي", desc: "طابق رقم الدومنة المطلوب بدقة لتكسب +1 بوينت", type: "domino" },
+      { id: 3,  title: "3. سباق اللودو (إلى المربع 30)", desc: "ارمِ النرد وحارب للوصول إلى المربع 30 لكسب +1 بوينت", type: "ludo" },
       { id: 4,  title: "4. السلم والثعبان الحماسي", desc: "تقدّم إلى المربع 30، اصعد السلالم وتفادَ الثعابين لتربح +1 بوينت", type: "snakes" },
-      { id: 5,  title: "5. بنك الحظ والصفقات (ربح صافي)", desc: "أدِر رصيدك واجمع رصيداً يتجاوز 3000 عبر صفقات متوازنة لتربح +1 بوينت", type: "monopoly" },
+      { id: 5,  title: "5. بنك الحظ والصفقات", desc: "أدِر رصيدك واقتنص صفقة رابحة حقيقية لتكسب +1 بوينت", type: "monopoly" },
       { id: 6,  title: "6. عواصم الدول (+100 دولة)", desc: "الشرق الأوسط والعالم بدون تكرار (+1 بوينت)", type: "capitals" },
       { id: 7,  title: "7. مضاد الكلمات (+100 سؤال)", desc: "أكثر من 100 سؤال عكس كلمات مع منع التكرار (+1 بوينت)", type: "antonyms" },
       { id: 8,  title: "8. صح أو خطأ (+100 سؤال)", desc: "أكثر من 100 سؤال معلومات عامة متنوعة (+1 بوينت)", type: "tf" },
@@ -1355,9 +2042,8 @@
       } else if (g.type === "monopoly") {
         const props = ["شارع النيل", "ميدان التحرير", "الكورنيش", "الحديقة المركزية", "برج العائلة"];
         const name = props[Math.floor(Math.random() * props.length)];
-        const cost = (Math.floor(Math.random() * 4) + 2) * 350;
-        const yieldAmt = cost + (Math.floor(Math.random() * 3) + 2) * 250;
-        activeChallenge = { type: "monopoly", propName: name, cost, yieldAmt, label: g.title };
+        const rent = (Math.floor(Math.random() * 4) + 1) * 100;
+        activeChallenge = { type: "monopoly", propName: name, rent, label: g.title };
       } else if (g.type === "capitals") {
         activeChallenge = buildCapitalQuestion();
       } else if (g.type === "antonyms") {
@@ -1476,12 +2162,11 @@
 
       if (g.type === "domino") {
         arena.innerHTML = `
-          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">🎯 سلسلة الدومنة: <strong>${dominoStreak} / 3</strong> • الطرف المفتوح: <strong>[${activeChallenge.target}]</strong> — اختر القطعة الصحيحة:</p>
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">القطعة المفتوحة على الطاولة تحتوي على الرقم: <strong>[${activeChallenge.target}]</strong> — اختر قطعة مطابقة:</p>
           <div class="choice-pills">
             ${activeChallenge.tiles.map((t) => `
               <button class="btn btn-purple" type="button" onclick="playDominoTile(${t[0]}, ${t[1]})">[ ${t[0]} | ${t[1]} ]</button>
             `).join("")}
-            <button class="btn btn-gray" type="button" onclick="dominoStreak = 0; selectFamilyGame(2);">إعادة الجولة 🔄</button>
           </div>
         `;
         return;
@@ -1489,7 +2174,7 @@
 
       if (g.type === "ludo") {
         arena.innerHTML = `
-          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">🎲 موقع قطعتك في اللودو: <strong>${ludoPos} / 30</strong> (احذر 13 و 23 يرجعوك 5 خطوات)</p>
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">موقع قطعتك في اللودو: <strong>${ludoPos} / 30</strong></p>
           <button class="btn btn-blue" type="button" onclick="stepLudoMove()">🎲 رمي نرد اللودو</button>
           <button class="btn btn-gray" type="button" onclick="ludoPos = 1; selectFamilyGame(3);">إعادة للبداية 🔄</button>
         `;
@@ -1517,11 +2202,11 @@
 
       if (g.type === "monopoly") {
         arena.innerHTML = `
-          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">🏦 رصيدك: <strong>${monopolyCash}</strong> (الهدف للربح: <strong>3000+</strong>) • صفقات ناجحة: <strong>${monopolyDealsWon}</strong> • العقار: <strong>${activeChallenge.propName}</strong> (تكلفة ${activeChallenge.cost} / عائد ${activeChallenge.yieldAmt})</p>
+          <p style="font-size:14px; font-weight:bold; margin-bottom:8px;">رصيدك في بنك الحظ: <strong>${monopolyCash}</strong> • العقار الحالي: <strong>${activeChallenge.propName}</strong> (قيمة/إيجار ${activeChallenge.rent})</p>
           <div class="choice-pills">
-            <button class="btn" type="button" onclick="playMonopolyInvest()">استثمار في العقار</button>
-            <button class="btn btn-amber" type="button" onclick="playMonopolyRisk()">مزايدة عالية المخاطرة</button>
-            <button class="btn btn-gray" type="button" onclick="monopolyCash = 1500; monopolyDealsWon = 0; selectFamilyGame(5);">جولة جديدة 🔄</button>
+            <button class="btn" type="button" onclick="playMonopolyAction('buy')">شراء العقار (+1 بوينت)</button>
+            <button class="btn btn-blue" type="button" onclick="playMonopolyAction('rent')">تحصيل الإيجار (+1 بوينت)</button>
+            <button class="btn btn-gray" type="button" onclick="selectFamilyGame(5)">جولة جديدة 🔄</button>
           </div>
         `;
         return;
@@ -1619,41 +2304,25 @@
 
     function playDominoTile(a, b) {
       if (a === activeChallenge.target || b === activeChallenge.target) {
-        dominoStreak += 1;
-        if (dominoStreak >= 3) {
-          dominoStreak = 0;
-          setGameFeedback(`🁣 أتممت 3 مطابقات متتالية في الدومنة! تمت إضافة +1 بوينت.`, true);
-          awardSingleGamePoint("دومنة السلسلة");
-        } else {
-          setGameFeedback(`🁣 مطابقة صحيحة للقطعة [${a}|${b}] — سلسلتك الآن: ${dominoStreak}/3`, true);
-        }
+        setGameFeedback(`🁣 مطابقة صحيحة للقطعة [${a}|${b}] — تمت إضافة +1 بوينت.`, true);
+        awardSingleGamePoint("دومنة التحدي");
         prepareChallengeForGame(FAMILY_TWENTY_GAMES[1]);
         renderActiveGameArena(FAMILY_TWENTY_GAMES[1]);
       } else {
-        dominoStreak = 0;
         activeWinStreak = 0;
-        setGameFeedback(`القطعة [${a}|${b}] لا تطابق الرقم [${activeChallenge.target}] — تم تصفير السلسلة (0/3)!`, false);
-        prepareChallengeForGame(FAMILY_TWENTY_GAMES[1]);
-        renderActiveGameArena(FAMILY_TWENTY_GAMES[1]);
+        setGameFeedback(`القطعة [${a}|${b}] لا تطابق الرقم [${activeChallenge.target}] — حاول مرة أخرى.`, false);
       }
     }
 
     function stepLudoMove() {
       const roll = Math.floor(Math.random() * 6) + 1;
       ludoPos += roll;
-      let note = `🎲 رميت (${roll}) وأصبحت في المربع ${ludoPos} من 30.`;
-      let ok = true;
-      if (ludoPos === 13 || ludoPos === 23) {
-        ludoPos = Math.max(1, ludoPos - 5);
-        note = `⚠️ وقعت في فخ المربع عند (${ludoPos + 5}) وتراجعت 5 خطوات إلى ${ludoPos}!`;
-        ok = false;
-      }
       if (ludoPos >= 30) {
         ludoPos = 1;
-        setGameFeedback(`🏆 وصلت إلى المربع 30 في اللودو بفوز حقيقي — تمت إضافة +1 بوينت!`, true);
-        awardSingleGamePoint("سباق اللودو بفخاخ");
+        setGameFeedback(`🎲 رميت (${roll}) ووصلت لخط النهاية في اللودو — تمت إضافة +1 بوينت!`, true);
+        awardSingleGamePoint("سباق اللودو");
       } else {
-        setGameFeedback(note, ok);
+        setGameFeedback(`🎲 رميت (${roll}) وأصبحت في المربع ${ludoPos} من 30 — واصل التقدم!`, true);
       }
       renderActiveGameArena(FAMILY_TWENTY_GAMES[2]);
     }
@@ -1678,51 +2347,20 @@
       renderActiveGameArena(FAMILY_TWENTY_GAMES[3]);
     }
 
-    function playMonopolyInvest() {
-      if (monopolyCash < activeChallenge.cost) {
-        monopolyCash = 1500;
-        monopolyDealsWon = 0;
-        activeWinStreak = 0;
-        setGameFeedback("💸 رصيدك لم يكفِ للاستثمار؛ تم إعادة الجولة برصيد 1500.", false);
-        prepareChallengeForGame(FAMILY_TWENTY_GAMES[4]);
-        renderActiveGameArena(FAMILY_TWENTY_GAMES[4]);
-        return;
-      }
-      monopolyCash = monopolyCash - activeChallenge.cost + activeChallenge.yieldAmt;
-      monopolyDealsWon += 1;
-      if (monopolyCash >= 3000) {
-        const earnedPoints = 1;
-        monopolyCash = 1500;
-        monopolyDealsWon = 0;
-        setGameFeedback(`🏦 حققت هدف بنك الحظ (3000+) بعد ${earnedPoints} مكسب — تمت إضافة +1 بوينت!`, true);
-        awardSingleGamePoint("بنك الحظ والصفقات");
-      } else {
-        setGameFeedback(`📈 صفقة ناجحة في ${activeChallenge.propName}! رصيدك الآن ${monopolyCash} — واصل للوصول إلى 3000+.`, true);
-      }
-      prepareChallengeForGame(FAMILY_TWENTY_GAMES[4]);
-      renderActiveGameArena(FAMILY_TWENTY_GAMES[4]);
-    }
-
-    function playMonopolyRisk() {
-      const success = Math.random() >= 0.45;
-      if (success) {
-        monopolyCash += 900;
-        setGameFeedback(`🔥 مزايدة موفقة! رصيدك ارتفع إلى ${monopolyCash}.`, true);
-        if (monopolyCash >= 3000) {
-          monopolyCash = 1500;
-          monopolyDealsWon = 0;
+    function playMonopolyAction(kind) {
+      if (kind === "buy") {
+        if (monopolyCash >= activeChallenge.rent) {
+          monopolyCash -= activeChallenge.rent;
+          setGameFeedback(`🏦 أتممت صفقة ${activeChallenge.propName} وكسبت +1 بوينت!`, true);
           awardSingleGamePoint("بنك الحظ والصفقات");
+        } else {
+          monopolyCash += 500;
+          setGameFeedback(`تم دعم رصيدك بـ 500 في بنك الحظ؛ أعد المحاولة الآن.`, false);
         }
       } else {
-        monopolyCash = Math.max(0, monopolyCash - 800);
-        if (monopolyCash < 500) {
-          monopolyCash = 1500;
-          monopolyDealsWon = 0;
-          activeWinStreak = 0;
-          setGameFeedback("📉 خسرت المزايدة وهبط رصيدك بشدة؛ تم إعادة بدء الجولة من 1500!", false);
-        } else {
-          setGameFeedback(`📉 خسرت المزايدة؛ رصيدك الآن ${monopolyCash}.`, false);
-        }
+        monopolyCash += activeChallenge.rent;
+        setGameFeedback(`💵 حصّلت إيجار ${activeChallenge.propName} (+${activeChallenge.rent}) وكسبت +1 بوينت!`, true);
+        awardSingleGamePoint("بنك الحظ والصفقات");
       }
       prepareChallengeForGame(FAMILY_TWENTY_GAMES[4]);
       renderActiveGameArena(FAMILY_TWENTY_GAMES[4]);
